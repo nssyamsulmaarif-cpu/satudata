@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Logbook Pelayanan Keperawatan — RegisterOK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --border: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --primary: #0284C7;
+      --primary-dark: #0369A1;
+      --accent-orange: #F97316;
+      --photo-red: #DC2626;
+      --grid-line: #1E293B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* Toolbar Non-Cetak */
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .toolbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tb-control {
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .tb-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tb-btn:hover {
+      background: #F8FAFC;
+    }
+
+    .tb-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .tb-btn.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .tb-btn.soft {
+      background: #E0F2FE;
+      border-color: #BAE6FD;
+      color: #0369A1;
+    }
+
+    .env-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .env-badge.live {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    /* Kertas Logbook */
+    .page-stage {
+      max-width: 1400px;
+      margin: 16px auto 32px auto;
+      padding: 0 14px;
+    }
+
+    .logbook-paper {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      overflow-x: auto;
+    }
+
+    .lb-main-layout {
+      display: grid;
+      grid-template-columns: 455px 1fr;
+      gap: 14px;
+      align-items: start;
+      min-width: 1020px;
+    }
+
+    /* Kolom Kiri */
+    .lb-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lb-identity-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .lb-photo-box {
+      width: 96px;
+      min-width: 96px;
+      height: 128px;
+      background: var(--photo-red);
+      border: 1px solid #991B1B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .lb-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lb-photo-hint {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.55);
+      color: #FFFFFF;
+      font-size: 9px;
+      text-align: center;
+      padding: 3px 2px;
+    }
+
+    .lb-bio-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lb-heading-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .lb-script-title {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 0.95;
+      color: var(--accent-orange);
+    }
+
+    .lb-month-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #000000;
+      text-transform: uppercase;
+    }
+
+    .lb-bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .lb-bio-table td {
+      padding: 2px 3px;
+      vertical-align: top;
+      color: #0F172A;
+    }
+
+    .lb-bio-table td.bio-key {
+      width: 84px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .lb-bio-table td.bio-sep {
+      width: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .lb-bio-table td.bio-val {
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    /* Tabel Butir Kegiatan (Kiri Bawah) */
+    .lb-butir-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000000;
+      font-size: 11px;
+    }
+
+    .lb-butir-table th {
+      border: 1px solid #000000;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      background: #FFFFFF;
+      color: #000000;
+      letter-spacing: 0.3px;
+    }
+
+    .lb-butir-table td {
+      border: 1px solid #000000;
+      padding: 4px 6px;
+      vertical-align: middle;
+      color: #000000;
+      min-height: 22px;
+      height: 23px;
+    }
+
+    .lb-butir-table td.butir-num {
+      width: 28px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* Kolom Kanan */
+    .lb-right-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #000000;
+      letter-spacing: 0.4px;
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+    }
+
+    .lb-impl-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000000;
+      font-size: 11px;
+    }
+
+    .lb-impl-table th,
+    .lb-impl-table td {
+      border: 1px solid #000000;
+      text-align: center;
+      vertical-align: middle;
+      padding: 3px 4px;
+      color: #000000;
+    }
+
+    .lb-impl-table thead th {
+      font-weight: 700;
+      background: #FFFFFF;
+      font-size: 10.5px;
+    }
+
+    .lb-impl-table tbody td {
+      height: 22px;
+      font-size: 11px;
+    }
+
+    .lb-impl-table td.col-tgl {
+      min-width: 84px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .lb-impl-table td.col-rm {
+      min-width: 78px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .lb-impl-table td.col-butir {
+      width: 26px;
+      cursor: pointer;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .lb-impl-table td.col-butir:hover,
+    .lb-impl-table td.col-ket:hover,
+    .lb-impl-table td.col-lain:hover {
+      background: #EFF6FF;
+    }
+
+    .lb-impl-table td.col-ket {
+      width: 38px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 10px;
+      user-select: none;
+    }
+
+    .lb-impl-table td.col-lain {
+      min-width: 110px;
+      text-align: left;
+      padding: 3px 6px;
+      cursor: pointer;
+    }
+
+    .lb-impl-table tr.lb-row-jadwal td.col-lain {
+      background: #FEFCE8;
+      color: #854D0E;
+      font-weight: 700;
+    }
+
+    .lb-impl-table tr.row-spacer td {
+      height: 18px;
+      background: #FFFFFF;
+      cursor: default;
+    }
+
+    .lb-impl-table tfoot td {
+      border: 1.5px solid #000000;
+      font-weight: 800;
+      font-size: 11px;
+      height: 36px;
+      background: #FFFFFF;
+      color: #000000;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .lb-impl-table tfoot td.lb-total-label {
+      background: #9CA3AF;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+
+    .lb-sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 6px 4px 0 4px;
+      text-align: center;
+      font-size: 12px;
+      color: #000000;
+    }
+
+    .lb-sign-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .lb-sign-line {
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .lb-sign-space {
+      height: 54px;
+    }
+
+    .lb-sign-name {
+      font-weight: 600;
+    }
+
+    .lb-helper-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Modal Edit Profil & Catatan */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .form-row {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast-msg {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast-msg.success {
+      background: #065F46;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #FFFFFF;
+      }
+      .toolbar-wrap,
+      .lb-share-bar,
+      .lb-photo-hint,
+      .lb-helper-note,
+      .modal-backdrop,
+      .toast-wrap {
+        display: none !important;
+      }
+      .page-stage {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+      }
+      .logbook-paper {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        overflow: visible;
+      }
+      .lb-main-layout {
+        min-width: 0;
+        grid-template-columns: 42% 56.5%;
+        gap: 1.5%;
+      }
+    }
+
+    .lb-readonly .lb-photo-box { cursor: default; }
+    .lb-readonly .lb-photo-hint { display: none !important; }
+    .lb-readonly .lb-impl-table td.col-butir,
+    .lb-readonly .lb-impl-table td.col-ket,
+    .lb-readonly .lb-impl-table td.col-lain { cursor: default; }
+    .tb-btn.auth-purple { background: #F5F3FF; border-color: #DDD6FE; color: #6D28D9; }
+    .tb-btn.auth-logout { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .auth-pill { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 999px; background: #F3F4F6; border: 1.5px solid transparent; }
+    .auth-pill:focus-within { background: #FFFFFF; border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15); }
+    .auth-icon-left { display: inline-flex; align-items: center; color: #9CA3AF; padding-right: 10px; border-right: 1px solid #D1D5DB; flex-shrink: 0; }
+    .auth-input { border: none; background: transparent; outline: none; width: 100%; font-size: 13px; color: #111827; font-family: inherit; }
+    .auth-eye-btn { border: none; background: transparent; color: #9CA3AF; cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .auth-submit-btn { width: 100%; height: 44px; border: none; border-radius: 999px; background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%); color: #FFFFFF; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25); }
+  </style>
+</head>
+<body class="lb-readonly">
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <header class="toolbar-wrap">
+    <div class="toolbar-inner">
+      <div class="toolbar-group">
+        <button type="button" class="tb-btn" id="btnBackRegister">&larr; Kembali ke Register</button>
+        <button type="button" class="tb-btn" id="btnOpenJadwal">Jadwal OK</button>
+        <input type="month" id="lbPeriodeInput" class="tb-control" aria-label="Pilih Periode Bulan">
+        <select id="lbStaffFilter" class="tb-control" aria-label="Filter Nama Petugas"></select>
+        <span class="env-badge" id="lbEnvBadge">Pratinjau Lokal</span>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="tb-btn soft" id="btnCopyLogbookUrl" title="Salin link Logbook sesuai nama &amp; bulan yang dipilih">Copy URL</button>
+        <button type="button" class="tb-btn soft" id="btnEditBiodata" style="display:none;">Edit Biodata &amp; Butir</button>
+        <button type="button" class="tb-btn" id="btnExportLogbookCsv">Export CSV</button>
+        <button type="button" class="tb-btn primary" id="btnPrintLogbook">Cetak / Simpan PDF</button>
+        <button type="button" class="tb-btn auth-purple" id="btnLbAuthAction">Login Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal Login Admin untuk Logbook -->
+  <div class="modal-backdrop" id="lbAuthModal">
+    <div class="modal-box" style="max-width:390px; border-radius:24px; padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:11px; font-weight:700; color:#6D28D9; background:#F5F3FF; padding:3px 10px; border-radius:999px;">Mode Edit Admin</span>
+        <button type="button" class="tb-btn" id="btnCloseLbAuthModal" style="height:28px; padding:0 10px;">Tutup</button>
+      </div>
+      <h2 style="margin:6px 0 4px; font-size:22px; font-weight:800; color:#111827;" id="lbAuthTitle">Login</h2>
+      <p style="margin:0 0 14px; font-size:12.5px; color:#6B7280;" id="lbAuthSub">Masuk sebagai Admin untuk mengedit biodata, foto &amp; checklist Logbook</p>
+      <div id="lbAuthErr" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:10px; background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; font-size:12px; font-weight:600;"></div>
+      <form id="lbLoginForm" onsubmit="return false;">
+        <div class="form-row">
+          <label class="form-label" for="lbLoginUser">Username</label>
+          <div class="auth-pill">
+            <span class="auth-icon-left" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </span>
+            <input type="text" id="lbLoginUser" class="auth-input" placeholder="Username (mis. admin)" autocomplete="username" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="lbLoginPass">Password</label>
+          <div class="auth-pill">
+            <span class="auth-icon-left" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </span>
+            <input type="password" id="lbLoginPass" class="auth-input" placeholder="Password" autocomplete="current-password" required>
+            <button type="button" class="auth-eye-btn" data-toggle-pass="lbLoginPass" aria-label="Lihat password">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; margin:6px 0 14px; font-size:12px; color:#4B5563;">
+          <input type="checkbox" id="lbRememberMe" checked style="width:15px; height:15px; accent-color:#7C3AED;">
+          <label for="lbRememberMe" style="cursor:pointer;">Tetap masuk saat refresh</label>
+        </div>
+        <button type="submit" id="btnLbLoginSubmit" class="auth-submit-btn">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="lbShareUrlBar" class="lb-share-bar" style="display:none; max-width:1280px; margin:10px auto 0; padding:0 16px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:8px 12px;">
+      <span style="font-size:12px; font-weight:700; color:#1E40AF;">Link Logbook:</span>
+      <input type="text" id="inpShareLogbookUrl" class="tb-control" readonly style="flex:1; min-width:220px; background:#FFFFFF; color:#0F172A; font-size:12px;" onclick="this.select()">
+      <button type="button" class="tb-btn primary" id="btnCopyShareBarUrl" style="height:30px;">Salin</button>
+      <button type="button" class="tb-btn" id="btnCloseShareBar" style="height:30px;">Tutup</button>
+    </div>
+  </div>
+
+  <main class="page-stage">
+    <section class="logbook-paper">
+      <div class="lb-main-layout">
+        <!-- KOLOM KIRI: FOTO + BIODATA + BUTIR KEGIATAN -->
+        <div class="lb-left-col">
+          <div class="lb-identity-top">
+            <div class="lb-photo-box" id="lbPhotoBox" title="Klik untuk unggah / ganti foto pegawai">
+              <img id="lbPhotoImg" alt="Foto Pegawai" style="display:none;">
+              <svg id="lbPhotoPlaceholder" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FEE2E2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span class="lb-photo-hint">Ganti Foto</span>
+              <input type="file" id="lbPhotoInput" accept="image/*" style="display:none;">
+            </div>
+
+            <div class="lb-bio-wrap">
+              <div class="lb-heading-row">
+                <span class="lb-script-title">Logbook Kegiatan Harian</span>
+                <span class="lb-month-title" id="lbBulanHeading">BULAN : DESEMBER 2026</span>
+              </div>
+              <table class="lb-bio-table">
+                <tbody>
+                  <tr>
+                    <td class="bio-key">NAMA</td>
+                    <td class="bio-sep">:</td>
+                    <td class="bio-val" id="bioNama">Syamsul Ma'arif,S.Kep.,Ns</td>
+                  </tr>
+                  <tr>
+                    <td class="bio-key">NIP</td>
+                    <td class="bio-sep">:</td>
+                    <td class="bio-val" id="bioNip">199111132022211002</td>
+                  </tr>
+                  <tr>
+                    <td class="bio-key">JABATAN</td>
+                    <td class="bio-sep">:</td>
+                    <td class="bio-val" id="bioJabatan">AHLI PERTAMA - PERAWAT</td>
+                  </tr>
+                  <tr>
+                    <td class="bio-key">PANGKAT</td>
+                    <td class="bio-sep">:</td>
+                    <td class="bio-val" id="bioPangkat">Penata Muda Tingkat I</td>
+                  </tr>
+                  <tr>
+                    <td class="bio-key">GOL. RUANG</td>
+                    <td class="bio-sep">:</td>
+                    <td class="bio-val" id="bioGol">X</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <table class="lb-butir-table">
+            <thead>
+              <tr>
+                <th colspan="2">BUTIR KEGIATAN</th>
+              </tr>
+            </thead>
+            <tbody id="lbButirBody"></tbody>
+          </table>
+
+          <div class="lb-sign-grid" id="lbSignatureGrid">
+            <div class="lb-sign-col">
+              <div class="lb-sign-line">Mengetahui</div>
+              <div class="lb-sign-line" id="signJabatanAtasan">Kasie Keperawatan</div>
+              <div class="lb-sign-space"></div>
+              <div class="lb-sign-name" id="signNamaAtasan">SETYO WIBOWO, S.Kep., Ns</div>
+            </div>
+            <div class="lb-sign-col">
+              <div class="lb-sign-line" id="signKotaTahun">Purworejo, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2026</div>
+              <div class="lb-sign-line">&nbsp;</div>
+              <div class="lb-sign-space"></div>
+              <div class="lb-sign-name" id="signNamaPetugas">Syamsul Ma'arif,S.Kep.,Ns</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: IMPLEMENTASI BUTIR KEGIATAN -->
+        <div>
+          <h1 class="lb-right-title">IMPLEMENTASI BUTIR KEGIATAN PELAYANAN KEPERAWATAN</h1>
+          <table class="lb-impl-table">
+            <thead>
+              <tr>
+                <th rowspan="2">TGL</th>
+                <th rowspan="2">NO RM</th>
+                <th colspan="7">NOMOR BUTIR KEGIATAN</th>
+                <th colspan="3">KET.</th>
+                <th rowspan="2">KEGIATAN LAIN</th>
+              </tr>
+              <tr>
+                <th>01</th>
+                <th>02</th>
+                <th>03</th>
+                <th>04</th>
+                <th>05</th>
+                <th>06</th>
+                <th>07</th>
+                <th>READ MISI</th>
+                <th>PRB</th>
+                <th>CP</th>
+              </tr>
+            </thead>
+            <tbody id="lbImplBody"></tbody>
+            <tfoot id="lbImplFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="lb-helper-note">
+        <span id="lbRecordInfo">Menampilkan 0 pasien dari Register.</span>
+        <span>Tip: Klik sel angka (<strong>01–07</strong>), <strong>READ MISI / PRB / CP</strong>, atau kolom <strong>KEGIATAN LAIN</strong> untuk mengisi/mengubah catatan baris.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Edit Biodata & Butir Kegiatan -->
+  <div class="modal-backdrop" id="biodataModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title">Edit Biodata Pegawai &amp; Butir Kegiatan</h2>
+        <button type="button" class="tb-btn" id="btnCloseBiodataModal">Tutup</button>
+      </div>
+      <form id="biodataForm" onsubmit="return false;">
+        <div class="form-row">
+          <label class="form-label" for="inpBioNama">Nama &amp; Gelar</label>
+          <input type="text" id="inpBioNama" class="form-input" required>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="form-label" for="inpBioNip">NIP</label>
+            <input type="text" id="inpBioNip" class="form-input">
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="inpBioJabatan">Jabatan</label>
+            <input type="text" id="inpBioJabatan" class="form-input">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="form-label" for="inpBioPangkat">Pangkat</label>
+            <input type="text" id="inpBioPangkat" class="form-input">
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="inpBioGol">Gol. Ruang</label>
+            <input type="text" id="inpBioGol" class="form-input">
+          </div>
+        </div>
+
+        <div style="margin:12px 0 8px 0; font-size:12px; font-weight:700; color:#334155;">Penandatangan Logbook (Bagian Bawah)</div>
+        <div class="form-row">
+          <label class="form-label" for="inpSignKota">Kota Tempat Tanda Tangan</label>
+          <input type="text" id="inpSignKota" class="form-input" placeholder="Purworejo">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="form-label" for="inpSignJabatanAtasan">Jabatan Mengetahui</label>
+            <input type="text" id="inpSignJabatanAtasan" class="form-input" placeholder="Kasie Keperawatan">
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="inpSignNamaAtasan">Nama Pejabat Mengetahui</label>
+            <input type="text" id="inpSignNamaAtasan" class="form-input" placeholder="SETYO WIBOWO, S.Kep., Ns">
+          </div>
+        </div>
+
+        <div style="margin:12px 0 8px 0; font-size:12px; font-weight:700; color:#334155;">Daftar Butir Kegiatan (01–07)</div>
+        <div id="butirInputsWrap"></div>
+
+        <div style="display:flex; gap:8px; margin-top:14px; justify-content:flex-end;">
+          <button type="button" class="tb-btn" id="btnCancelBiodata">Batal</button>
+          <button type="submit" class="tb-btn primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit Kegiatan Lain -->
+  <div class="modal-backdrop" id="kegiatanLainModal">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="kegiatanLainTitle">Isi Kegiatan Lain</h2>
+        <button type="button" class="tb-btn" id="btnCloseKegiatanLain">Tutup</button>
+      </div>
+      <form id="kegiatanLainForm" onsubmit="return false;">
+        <input type="hidden" id="inpKegiatanRowId" value="">
+        <div class="form-row">
+          <label class="form-label" for="inpKegiatanLainText">Uraian Kegiatan Lain</label>
+          <input type="text" id="inpKegiatanLainText" class="form-input" placeholder="Misal: Edukasi pre-op / tindakan khusus">
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="tb-btn" id="btnClearKegiatanLain">Kosongkan</button>
+          <button type="submit" class="tb-btn primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var GAS_URL_STORAGE_KEY = 'registerok_gas_api_url';
+      var LOCAL_PREVIEW_STORAGE_KEY = 'registerok_local_preview_v1';
+      var LOGBOOK_PROFILE_KEY = 'registerok_logbook_profile_v1';
+      var LOGBOOK_PROFILES_MAP_KEY = 'registerok_logbook_profiles_map_v1';
+      var LOGBOOK_FOOTER_KEY = 'registerok_logbook_footer_v1';
+      var LOGBOOK_MARKS_KEY = 'registerok_logbook_marks_v1';
+      var JADWAL_STORAGE_KEY = 'registerok_jadwal_v1';
+      var ADMIN_SESSION_STORAGE_KEY = 'registerok_admin_session_v1';
+      var LOCAL_USERS_STORAGE_KEY = 'registerok_local_users_v1';
+
+      var MONTH_NAMES_ID = [
+        'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
+        'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'
+      ];
+
+      var state = {
+        isGas: (typeof google !== 'undefined' && google.script && google.script.run),
+        isAdmin: false,
+        authSession: null,
+        gasApiUrl: '',
+        webAppUrl: '',
+        periode: '',
+        staffFilter: 'semua',
+        registers: [],
+        jadwalRows: [],
+        calendarHolidays: {},
+        profilesMap: {},
+        footerMeta: {
+          kota: 'Purworejo',
+          jabatanAtasan: 'Kasie Keperawatan',
+          namaAtasan: 'SETYO WIBOWO, S.Kep., Ns'
+        },
+        profile: null,
+        marks: {}
+      };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type) {
+        var wrap = byId('toastWrap');
+        if (!wrap) return;
+        var el = document.createElement('div');
+        el.className = 'toast-msg ' + (type || '');
+        el.textContent = String(msg || '');
+        wrap.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 2800);
+      }
+
+      function getCurrentPeriode() {
+        var d = new Date();
+        var m = d.getMonth() + 1;
+        return d.getFullYear() + '-' + (m < 10 ? '0' + m : String(m));
+      }
+
+      function getDefaultProfile() {
+        return {
+          nama: "Syamsul Ma'arif,S.Kep.,Ns",
+          nip: '199111132022211002',
+          jabatan: 'AHLI PERTAMA - PERAWAT',
+          pangkat: 'Penata Muda Tingkat I',
+          golongan: 'X',
+          photoDataUrl: '',
+          butir: [
+            'Melaksanakan pengkajian dan penegakan diagnosis keperawatan kepada pasien terlaksana sesuai SOP',
+            'Melaksanakan perencanaan dan asuhan keperawatan kepada pasien sesuai SOP',
+            'Melaksanakan evaluasi asuhan keperawatan kepada pasien sesuai dengan kondis',
+            'Melaksanakan pendokumentasian asuhan keperawatan sesuai SOP',
+            '',
+            '',
+            ''
+          ]
+        };
+      }
+
+      function loadSavedProfile() {
+        var def = getDefaultProfile();
+        try {
+          var raw = localStorage.getItem(LOGBOOK_PROFILE_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              return {
+                nama: p.nama !== undefined ? p.nama : def.nama,
+                nip: p.nip !== undefined ? p.nip : def.nip,
+                jabatan: p.jabatan !== undefined ? p.jabatan : def.jabatan,
+                pangkat: p.pangkat !== undefined ? p.pangkat : def.pangkat,
+                golongan: p.golongan !== undefined ? p.golongan : def.golongan,
+                photoDataUrl: p.photoDataUrl || '',
+                butir: Array.isArray(p.butir) && p.butir.length === 7 ? p.butir : def.butir
+              };
+            }
+          }
+        } catch (err) {}
+        return def;
+      }
+
+      function loadProfilesMap() {
+        try {
+          var raw = localStorage.getItem(LOGBOOK_PROFILES_MAP_KEY);
+          if (raw) {
+            var m = JSON.parse(raw);
+            if (m && typeof m === 'object') return m;
+          }
+        } catch (err) {}
+        return {};
+      }
+
+      function normalizeStaffKey(staffFilter) {
+        var s = String(staffFilter || 'semua').trim().toLowerCase();
+        return s || 'semua';
+      }
+
+      function getProfileForStaff(staffFilter) {
+        var def = getDefaultProfile();
+        var key = normalizeStaffKey(staffFilter);
+        var map = Object.assign({}, loadProfilesMap(), state.profilesMap || {});
+        var saved = map[key];
+        if (saved && typeof saved === 'object') {
+          return {
+            nama: saved.nama || (key === 'semua' ? def.nama : staffFilter),
+            nip: saved.nip !== undefined ? saved.nip : '-',
+            jabatan: saved.jabatan !== undefined ? saved.jabatan : 'PERAWAT KAMAR OPERASI',
+            pangkat: saved.pangkat !== undefined ? saved.pangkat : '-',
+            golongan: saved.golongan !== undefined ? saved.golongan : '-',
+            photoDataUrl: saved.photoDataUrl || '',
+            butir: Array.isArray(saved.butir) && saved.butir.length === 7 ? saved.butir : def.butir.slice()
+          };
+        }
+        if (key === 'semua') {
+          return loadSavedProfile();
+        }
+        return {
+          nama: String(staffFilter || '').trim(),
+          nip: '-',
+          jabatan: 'PERAWAT KAMAR OPERASI',
+          pangkat: '-',
+          golongan: '-',
+          photoDataUrl: '',
+          butir: def.butir.slice()
+        };
+      }
+
+      function loadSavedFooterMeta() {
+        var def = {
+          kota: 'Purworejo',
+          jabatanAtasan: 'Kasie Keperawatan',
+          namaAtasan: 'SETYO WIBOWO, S.Kep., Ns'
+        };
+        try {
+          var raw = localStorage.getItem(LOGBOOK_FOOTER_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return {
+                kota: parsed.kota || def.kota,
+                jabatanAtasan: parsed.jabatanAtasan || def.jabatanAtasan,
+                namaAtasan: parsed.namaAtasan || def.namaAtasan
+              };
+            }
+          }
+        } catch (err) {}
+        return def;
+      }
+
+      function saveFooterMetaLocal(meta) {
+        state.footerMeta = meta;
+        try {
+          localStorage.setItem(LOGBOOK_FOOTER_KEY, JSON.stringify(meta));
+        } catch (err) {}
+      }
+
+      function saveProfile(prof, onDoneToast) {
+        state.profile = prof;
+        var key = normalizeStaffKey(state.staffFilter);
+        if (!state.profilesMap) state.profilesMap = {};
+        state.profilesMap[key] = prof;
+        try {
+          var map = loadProfilesMap();
+          map[key] = prof;
+          localStorage.setItem(LOGBOOK_PROFILES_MAP_KEY, JSON.stringify(map));
+          if (key === 'semua') {
+            localStorage.setItem(LOGBOOK_PROFILE_KEY, JSON.stringify(prof));
+          }
+        } catch (err) {}
+
+        if (hasLiveBackend()) {
+          callBackend('saveLogbookProfile', [{
+            staffKey: key,
+            nama: prof.nama || '',
+            nip: prof.nip || '',
+            jabatan: prof.jabatan || '',
+            pangkat: prof.pangkat || '',
+            golongan: prof.golongan || '',
+            fotoData: prof.photoDataUrl || '',
+            butir: prof.butir || [],
+            footerMeta: state.footerMeta
+          }], function (res) {
+            if (res && res.profilesMap) {
+              state.profilesMap = res.profilesMap;
+            }
+            if (onDoneToast) showToast(onDoneToast + ' (Google Sheets)', 'success');
+          }, function (err) {
+            showToast('Gagal menyimpan ke Google Sheets: ' + (err && err.message ? err.message : 'Error'), 'error');
+          });
+        } else if (onDoneToast) {
+          showToast(onDoneToast + ' (Pratinjau Lokal)', 'success');
+        }
+      }
+
+      function loadSavedMarks() {
+        try {
+          var raw = localStorage.getItem(LOGBOOK_MARKS_KEY);
+          if (raw) {
+            var m = JSON.parse(raw);
+            if (m && typeof m === 'object') return m;
+          }
+        } catch (err) {}
+        return {};
+      }
+
+      function saveMarks() {
+        try {
+          localStorage.setItem(LOGBOOK_MARKS_KEY, JSON.stringify(state.marks));
+        } catch (err) {}
+      }
+
+      function getGasApiUrl() {
+        try {
+          return String(localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function hasLiveBackend() {
+        return !!(state.isGas || getGasApiUrl());
+      }
+
+      function callBackend(methodName, argsArray, onSuccess, onFailure) {
+        var args = Array.isArray(argsArray) ? argsArray : [];
+        if (state.isGas) {
+          var runner = google.script.run
+            .withSuccessHandler(function (res) {
+              if (typeof onSuccess === 'function') onSuccess(res);
+            })
+            .withFailureHandler(function (err) {
+              if (typeof onFailure === 'function') onFailure(err);
+            });
+          runner[methodName].apply(runner, args);
+          return;
+        }
+        var apiUrl = getGasApiUrl();
+        if (!apiUrl) {
+          if (typeof onFailure === 'function') onFailure(new Error('Pratinjau lokal aktif.'));
+          return;
+        }
+        fetch(apiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: methodName, args: args })
+        }).then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        }).then(function (txt) {
+          var parsed = JSON.parse(txt);
+          if (parsed && parsed.ok === false && parsed.error) {
+            throw new Error(parsed.error);
+          }
+          if (typeof onSuccess === 'function') onSuccess(parsed);
+        }).catch(function (err) {
+          if (typeof onFailure === 'function') onFailure(err);
+        });
+      }
+
+      function buildFallbackDummyRegisters() {
+        var per = getCurrentPeriode();
+        var today = new Date();
+        var day = today.getDate();
+        var dd = day < 10 ? '0' + day : String(day);
+        var todayIso = per + '-' + dd;
+        return [
+          {
+            sourcePeriode: per, idRegister: 'REG-' + per.replace('-', '') + dd + '-001',
+            tanggalOperasi: todayIso, noRM: '00.07.75.69', namaPasien: 'SITI ASIYAH',
+            jenisTindakan: 'Appendektomi', asisten1: 'Ns. Budi Santoso', asisten2: '',
+            instrumen: 'Ns. Dedi Kurniawan', sirkuler: 'Ns. Siti Nurhaliza', penata: 'Eko Prasetyo, Amd.Kep'
+          },
+          {
+            sourcePeriode: per, idRegister: 'REG-' + per.replace('-', '') + dd + '-002',
+            tanggalOperasi: todayIso, noRM: '00.01.60.88', namaPasien: 'SITI RAHMAH',
+            jenisTindakan: 'Sectio Caesarea (SC)', asisten1: 'Ns. Rina Marlina', asisten2: 'Ns. Budi Santoso',
+            instrumen: 'Ns. Laila Sari', sirkuler: 'Ns. Wahyu Hidayat', penata: 'Fitri Handayani, Amd.Kep'
+          },
+          {
+            sourcePeriode: per, idRegister: 'REG-' + per.replace('-', '') + dd + '-003',
+            tanggalOperasi: todayIso, noRM: '00.07.86.68', namaPasien: 'ALBIFARDZAN NARENDRA RIZKI',
+            jenisTindakan: 'ORIF Clavicula', asisten1: 'Ns. Agus Pratama', asisten2: '',
+            instrumen: 'Ns. Dedi Kurniawan', sirkuler: '', penata: 'Eko Prasetyo, Amd.Kep'
+          }
+        ];
+      }
+
+      function loadLocalPreviewRegisters(periodeStr) {
+        var all = [];
+        try {
+          var raw = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.registers)) {
+              all = parsed.registers;
+            }
+          }
+        } catch (err) {}
+        if (all.length === 0) {
+          all = buildFallbackDummyRegisters();
+        }
+        return all.filter(function (r) {
+          var rp = r.sourcePeriode || String(r.tanggalOperasi || '').slice(0, 7);
+          return rp === periodeStr;
+        });
+      }
+
+      function formatPeriodeHeading(per) {
+        var parts = String(per || getCurrentPeriode()).split('-');
+        var y = parts[0] || '';
+        var mIdx = parseInt(parts[1] || '1', 10) - 1;
+        var mName = MONTH_NAMES_ID[mIdx] || 'BULAN';
+        return 'BULAN : ' + mName + ' ' + y;
+      }
+
+      function compressPhotoToSheetSafe(file, callback) {
+        var reader = new FileReader();
+        reader.onerror = function () {
+          showToast('Gagal membaca file foto.', 'error');
+        };
+        reader.onload = function (rEv) {
+          var img = new Image();
+          img.onerror = function () {
+            showToast('Format foto tidak didukung.', 'error');
+          };
+          img.onload = function () {
+            var maxW = 180;
+            var maxH = 240;
+            var w = img.width || 180;
+            var h = img.height || 240;
+            var ratio = Math.min(maxW / w, maxH / h, 1);
+            var targetW = Math.max(1, Math.round(w * ratio));
+            var targetH = Math.max(1, Math.round(h * ratio));
+
+            var canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            var qualities = [0.8, 0.65, 0.5, 0.35];
+            var outUrl = '';
+            for (var q = 0; q < qualities.length; q++) {
+              outUrl = canvas.toDataURL('image/jpeg', qualities[q]);
+              if (outUrl.length <= 35000) break;
+            }
+            callback(outUrl);
+          };
+          img.src = String(rEv.target.result || '');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function getDaysInPeriode(per) {
+        var parts = String(per || getCurrentPeriode()).split('-');
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        return new Date(y, m, 0).getDate();
+      }
+
+      function loadLocalJadwalData(periodeStr) {
+        try {
+          var raw = localStorage.getItem(JADWAL_STORAGE_KEY);
+          if (raw) {
+            var map = JSON.parse(raw);
+            var entry = map ? map[periodeStr] : null;
+            if (Array.isArray(entry)) {
+              return { rows: entry, calendarHolidays: {} };
+            }
+            if (entry && Array.isArray(entry.rows)) {
+              return { rows: entry.rows, calendarHolidays: entry.calendarHolidays || {} };
+            }
+          }
+        } catch (err) {}
+        return { rows: [], calendarHolidays: {} };
+      }
+
+      function formatJadwalReasonText(code, holLabel, staffName) {
+        var text = '';
+        if (code === 'CS') {
+          text = 'Ijin Sakit (CS)';
+        } else if (code === 'HB') {
+          text = holLabel ? ('Ambil Hari Besar (HB - ' + holLabel + ')') : 'Ambil Hari Besar (HB)';
+        } else if (code === 'CM') {
+          text = 'Cuti Melahirkan (CM)';
+        } else if (code === 'HOL') {
+          text = 'Libur Hari Besar (HB): ' + (holLabel || 'Hari Besar');
+        }
+        if (text && staffName) {
+          text += ' - ' + staffName;
+        }
+        return text;
+      }
+
+      function buildScheduleVirtualRows() {
+        var per = state.periode || getCurrentPeriode();
+        var totalDays = getDaysInPeriode(per);
+        var holMap = state.calendarHolidays || {};
+        var jRows = state.jadwalRows || [];
+        var staffRaw = String(state.staffFilter || 'semua').trim();
+        var staffLow = staffRaw.toLowerCase();
+        var out = [];
+
+        if (staffLow && staffLow !== 'semua') {
+          var matchedRow = null;
+          for (var i = 0; i < jRows.length; i++) {
+            if (String(jRows[i].namaPetugas || '').trim().toLowerCase() === staffLow) {
+              matchedRow = jRows[i];
+              break;
+            }
+          }
+          for (var d = 1; d <= totalDays; d++) {
+            var dd = d < 10 ? '0' + d : String(d);
+            var code = matchedRow && matchedRow.days ? String(matchedRow.days[d] || '').toUpperCase() : '';
+            var holLabel = holMap[d] ? String(holMap[d]) : '';
+            var reason = '';
+            if (code === 'CS' || code === 'HB' || code === 'CM') {
+              reason = formatJadwalReasonText(code, holLabel, '');
+            } else if (holLabel && code !== 'P' && code !== 'M') {
+              reason = formatJadwalReasonText('HOL', holLabel, '');
+            }
+            if (reason) {
+              out.push({
+                idRegister: 'JDW-' + per + '-' + dd + '-' + normalizeStaffKey(staffRaw),
+                tanggalOperasi: per + '-' + dd,
+                noRM: '',
+                isScheduleRow: true,
+                scheduleCode: code || 'HB',
+                autoLain: reason
+              });
+            }
+          }
+          return out;
+        }
+
+        for (var d2 = 1; d2 <= totalDays; d2++) {
+          var dd2 = d2 < 10 ? '0' + d2 : String(d2);
+          var holLbl2 = holMap[d2] ? String(holMap[d2]) : '';
+          var hasExplicitHb = false;
+          for (var r = 0; r < jRows.length; r++) {
+            var jr = jRows[r];
+            var c = jr && jr.days ? String(jr.days[d2] || '').toUpperCase() : '';
+            if (c === 'CS' || c === 'HB' || c === 'CM') {
+              if (c === 'HB') hasExplicitHb = true;
+              out.push({
+                idRegister: 'JDW-' + per + '-' + dd2 + '-' + normalizeStaffKey(jr.namaPetugas),
+                tanggalOperasi: per + '-' + dd2,
+                noRM: '',
+                isScheduleRow: true,
+                scheduleCode: c,
+                autoLain: formatJadwalReasonText(c, holLbl2, jr.namaPetugas)
+              });
+            }
+          }
+          if (holLbl2 && !hasExplicitHb) {
+            out.push({
+              idRegister: 'JDW-' + per + '-' + dd2 + '-kalender-hb',
+              tanggalOperasi: per + '-' + dd2,
+              noRM: '',
+              isScheduleRow: true,
+              scheduleCode: 'HB',
+              autoLain: formatJadwalReasonText('HOL', holLbl2, '')
+            });
+          }
+        }
+        return out;
+      }
+
+      function findScheduleRowById(idRegister) {
+        var list = buildScheduleVirtualRows();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].idRegister === idRegister) return list[i];
+        }
+        return null;
+      }
+
+      function buildMarkKey(idRegister) {
+        return (state.periode || getCurrentPeriode()) + '|' + normalizeStaffKey(state.staffFilter) + '|' + idRegister;
+      }
+
+      function getRowMarks(rowOrId) {
+        var isObj = rowOrId && typeof rowOrId === 'object';
+        var idRegister = isObj ? rowOrId.idRegister : String(rowOrId || '');
+        var isSched = (isObj && !!rowOrId.isScheduleRow) || idRegister.indexOf('JDW-') === 0;
+        var autoText = '';
+        if (isSched) {
+          autoText = isObj && rowOrId.autoLain ? rowOrId.autoLain : ((findScheduleRowById(idRegister) || {}).autoLain || '');
+        }
+
+        var lk = buildMarkKey(idRegister);
+        var existing = state.marks[lk] || state.marks[idRegister];
+        if (existing) {
+          if (isSched && !existing.lain && autoText) {
+            return Object.assign({}, existing, { lain: autoText });
+          }
+          return existing;
+        }
+        if (isSched) {
+          return {
+            b01: '', b02: '', b03: '', b04: '', b05: '', b06: '', b07: '',
+            readmisi: '', prb: '', cp: '', lain: autoText
+          };
+        }
+        return {
+          b01: '1', b02: '1', b03: '1', b04: '1', b05: '', b06: '', b07: '',
+          readmisi: '', prb: '', cp: '', lain: ''
+        };
+      }
+
+      function findRegisterRowById(idRegister) {
+        var list = state.registers || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].idRegister === idRegister) return list[i];
+        }
+        return null;
+      }
+
+      function persistSingleRowMark(idRegister, markObj) {
+        var lk = buildMarkKey(idRegister);
+        state.marks[lk] = markObj;
+        saveMarks();
+        if (!hasLiveBackend()) return;
+
+        var regItem = findRegisterRowById(idRegister) || findScheduleRowById(idRegister) || {};
+        callBackend('saveLogbookMark', [{
+          logKey: lk,
+          periode: state.periode || getCurrentPeriode(),
+          staffKey: normalizeStaffKey(state.staffFilter),
+          idRegister: idRegister,
+          tanggal: formatFullDateDisplay(regItem),
+          noRM: regItem.noRM || '',
+          b01: markObj.b01 || '',
+          b02: markObj.b02 || '',
+          b03: markObj.b03 || '',
+          b04: markObj.b04 || '',
+          b05: markObj.b05 || '',
+          b06: markObj.b06 || '',
+          b07: markObj.b07 || '',
+          readmisi: markObj.readmisi || '',
+          prb: markObj.prb || '',
+          cp: markObj.cp || '',
+          lain: markObj.lain || ''
+        }], function () {}, function (err) {
+          showToast('Gagal menyimpan tanda kegiatan ke Sheets: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
+      }
+
+      function formatFullDateDisplay(item) {
+        var iso = String((item && (item.tanggalOperasi || String(item.waktuInput || '').slice(0, 10))) || '').trim();
+        var mIso = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+        if (mIso) {
+          return mIso[3] + '-' + mIso[2] + '-' + mIso[1];
+        }
+        return iso || '-';
+      }
+
+      function splitMultiStaffString(str) {
+        var parts = String(str || '').split(',');
+        var merged = [];
+        var degreeRe = /^(a\.?\s*md|s\.?\s*kep|s\.?\s*tr|s\.?\s*km|m\.?\s*kep|m\.?\s*kes|sp\.|ns$|k\b)/i;
+        for (var i = 0; i < parts.length; i++) {
+          var seg = parts[i].trim();
+          if (!seg) continue;
+          if (merged.length > 0 && degreeRe.test(seg)) {
+            merged[merged.length - 1] = merged[merged.length - 1] + ', ' + seg;
+          } else {
+            merged.push(seg);
+          }
+        }
+        return merged;
+      }
+
+      function collectUniqueStaffNames(items, jadwalRows) {
+        var out = [];
+        var seen = {};
+        function addExact(v) {
+          var clean = String(v || '').trim();
+          if (!clean) return;
+          var low = clean.toLowerCase();
+          if (!seen[low]) {
+            seen[low] = true;
+            out.push(clean);
+          }
+        }
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          addExact(it.asisten1);
+          addExact(it.asisten2);
+          addExact(it.instrumen);
+          addExact(it.penata);
+          var sirkList = splitMultiStaffString(it.sirkuler);
+          for (var s = 0; s < sirkList.length; s++) {
+            addExact(sirkList[s]);
+          }
+        }
+        var jList = jadwalRows || [];
+        for (var j = 0; j < jList.length; j++) {
+          addExact(jList[j].namaPetugas);
+        }
+        out.sort();
+        return out;
+      }
+
+      function getFilteredRows() {
+        var items = (state.registers || []).slice();
+        var staff = String(state.staffFilter || 'semua').trim().toLowerCase();
+        if (staff && staff !== 'semua') {
+          items = items.filter(function (it) {
+            var teamStr = [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata].join(',').toLowerCase();
+            return teamStr.indexOf(staff) !== -1;
+          });
+        }
+        var combined = items.concat(buildScheduleVirtualRows());
+        combined.sort(function (a, b) {
+          var da = String(a.tanggalOperasi || a.waktuInput || '');
+          var db = String(b.tanggalOperasi || b.waktuInput || '');
+          if (da < db) return -1;
+          if (da > db) return 1;
+          var sa = a.isScheduleRow ? 1 : 0;
+          var sb = b.isScheduleRow ? 1 : 0;
+          if (sa !== sb) return sa - sb;
+          return String(a.noRM || a.autoLain || '').localeCompare(String(b.noRM || b.autoLain || ''));
+        });
+        return combined;
+      }
+
+      function readInitialUrlParams() {
+        var init = (window.__LOGBOOK_INIT__ && typeof window.__LOGBOOK_INIT__ === 'object') ? window.__LOGBOOK_INIT__ : {};
+        var staff = String(init.staff || '').trim();
+        var periode = String(init.periode || '').trim();
+        try {
+          if (window.location && window.location.search && typeof URLSearchParams !== 'undefined') {
+            var sp = new URLSearchParams(window.location.search);
+            if (!staff && sp.get('staff')) staff = String(sp.get('staff') || '').trim();
+            if (!periode && sp.get('periode')) periode = String(sp.get('periode') || '').trim();
+          }
+        } catch (e) {}
+        return {
+          staff: staff,
+          periode: /^\d{4}-\d{2}$/.test(periode) ? periode : ''
+        };
+      }
+
+      function buildShareLogbookUrl() {
+        var per = state.periode || getCurrentPeriode();
+        var staff = String(state.staffFilter || 'semua').trim();
+        var baseUrl = '';
+        if (state.isGas) {
+          baseUrl = String(state.webAppUrl || document.referrer || window.location.href || '').split('?')[0];
+          var qsGas = '?page=logbook&periode=' + encodeURIComponent(per);
+          if (staff && staff !== 'semua') {
+            qsGas += '&staff=' + encodeURIComponent(staff);
+          }
+          return baseUrl + qsGas;
+        }
+        baseUrl = (window.location.origin || '') + (window.location.pathname || 'logbook.html');
+        var qsLocal = '?periode=' + encodeURIComponent(per);
+        if (staff && staff !== 'semua') {
+          qsLocal += '&staff=' + encodeURIComponent(staff);
+        }
+        return baseUrl + qsLocal;
+      }
+
+      function syncBrowserShareUrl() {
+        var url = buildShareLogbookUrl();
+        var bar = byId('lbShareUrlBar');
+        var inp = byId('inpShareLogbookUrl');
+        if (inp) inp.value = url;
+        if (!state.isGas && window.history && window.history.replaceState) {
+          try {
+            window.history.replaceState(null, '', url);
+          } catch (e) {}
+        }
+        return url;
+      }
+
+      function copyTextToClipboard(text, onDone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            onDone(true);
+          }).catch(function () {
+            fallbackCopyText(text, onDone);
+          });
+          return;
+        }
+        fallbackCopyText(text, onDone);
+      }
+
+      function fallbackCopyText(text, onDone) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          onDone(!!ok);
+        } catch (err) {
+          onDone(false);
+        }
+      }
+
+      function handleCopyLogbookUrl() {
+        var url = syncBrowserShareUrl();
+        var bar = byId('lbShareUrlBar');
+        if (bar) bar.style.display = 'block';
+        var label = (state.staffFilter && state.staffFilter !== 'semua') ? state.staffFilter : 'Semua Petugas';
+        copyTextToClipboard(url, function (ok) {
+          if (ok) {
+            showToast('Link Logbook (' + label + ') berhasil disalin!', 'success');
+          } else {
+            showToast('Link ditampilkan di atas — silakan salin manual.', 'info');
+          }
+        });
+      }
+
+      function renderStaffFilterDropdown() {
+        var sel = byId('lbStaffFilter');
+        if (!sel) return;
+        var names = collectUniqueStaffNames(state.registers || [], state.jadwalRows || []);
+        var cur = state.staffFilter || 'semua';
+        if (cur !== 'semua') {
+          var curLow = String(cur).trim().toLowerCase();
+          var matchedName = '';
+          for (var k = 0; k < names.length; k++) {
+            if (names[k].toLowerCase() === curLow) {
+              matchedName = names[k];
+              break;
+            }
+          }
+          if (!matchedName) {
+            names.unshift(cur);
+            matchedName = cur;
+          }
+          state.staffFilter = matchedName;
+        }
+        var html = '<option value="semua">Semua Petugas (Seluruh Pasien Register)</option>';
+        for (var i = 0; i < names.length; i++) {
+          html += '<option value="' + escapeHtml(names[i]) + '">' + escapeHtml(names[i]) + '</option>';
+        }
+        sel.innerHTML = html;
+        sel.value = state.staffFilter;
+        syncBrowserShareUrl();
+      }
+
+      function renderProfileAndButir() {
+        var p = state.profile;
+        byId('lbBulanHeading').textContent = formatPeriodeHeading(state.periode);
+        byId('bioNama').textContent = p.nama || '-';
+        byId('bioNip').textContent = p.nip || '-';
+        byId('bioJabatan').textContent = p.jabatan || '-';
+        byId('bioPangkat').textContent = p.pangkat || '-';
+        byId('bioGol').textContent = p.golongan || '-';
+
+        var imgEl = byId('lbPhotoImg');
+        var phEl = byId('lbPhotoPlaceholder');
+        if (p.photoDataUrl) {
+          imgEl.src = p.photoDataUrl;
+          imgEl.style.display = 'block';
+          phEl.style.display = 'none';
+        } else {
+          imgEl.style.display = 'none';
+          phEl.style.display = 'block';
+        }
+
+        var tbody = byId('lbButirBody');
+        var bHtml = '';
+        for (var i = 0; i < 7; i++) {
+          var num = '0' + (i + 1);
+          var desc = p.butir[i] || '';
+          bHtml += '' +
+            '<tr>' +
+              '<td class="butir-num">' + escapeHtml(desc ? num : '') + '</td>' +
+              '<td>' + escapeHtml(desc) + '</td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = bHtml;
+
+        var fm = state.footerMeta || {};
+        var yearStr = String(state.periode || getCurrentPeriode()).slice(0, 4);
+        byId('signJabatanAtasan').textContent = fm.jabatanAtasan || 'Kasie Keperawatan';
+        byId('signNamaAtasan').textContent = fm.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns';
+        byId('signKotaTahun').innerHTML = escapeHtml(fm.kota || 'Purworejo') + ', &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + escapeHtml(yearStr);
+        byId('signNamaPetugas').textContent = p.nama || '-';
+      }
+
+      function renderLogbookTable() {
+        var rows = getFilteredRows();
+        var tbody = byId('lbImplBody');
+        var badgeEl = byId('lbEnvBadge');
+        if (badgeEl) {
+          if (hasLiveBackend()) {
+            badgeEl.textContent = 'Terhubung Google Sheets';
+            badgeEl.className = 'env-badge live';
+          } else {
+            badgeEl.textContent = 'Pratinjau Lokal';
+            badgeEl.className = 'env-badge';
+          }
+        }
+
+        var schedCount = 0;
+        for (var rc = 0; rc < rows.length; rc++) {
+          if (rows[rc].isScheduleRow) schedCount++;
+        }
+        var regCount = rows.length - schedCount;
+        byId('lbRecordInfo').textContent = 'Menampilkan ' + regCount + ' pasien Register' + (schedCount > 0 ? ' + ' + schedCount + ' keterangan Jadwal (Ijin Sakit / HB / Cuti)' : '') + ' periode ' + state.periode + '.';
+
+        var html = '';
+        var prevDay = '';
+        var keys = ['b01', 'b02', 'b03', 'b04', 'b05', 'b06', 'b07'];
+        var ketKeys = ['readmisi', 'prb', 'cp'];
+        var totals = { b01: 0, b02: 0, b03: 0, b04: 0, b05: 0, b06: 0, b07: 0, readmisi: 0, prb: 0, cp: 0 };
+
+        for (var i = 0; i < rows.length; i++) {
+          var item = rows[i];
+          var dateStr = formatFullDateDisplay(item);
+          if (prevDay && prevDay !== dateStr) {
+            html += '<tr class="row-spacer"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+          }
+          prevDay = dateStr;
+
+          var m = getRowMarks(item);
+          html += item.isScheduleRow ? '<tr class="lb-row-jadwal">' : '<tr>';
+          html += '<td class="col-tgl">' + escapeHtml(dateStr) + '</td>';
+          html += '<td class="col-rm">' + escapeHtml(item.noRM || '') + '</td>';
+
+          for (var b = 0; b < keys.length; b++) {
+            var k = keys[b];
+            var valStr = String(m[k] || '').trim();
+            if (valStr === '1') totals[k] += 1;
+            else if (/^\d+$/.test(valStr)) totals[k] += parseInt(valStr, 10);
+            html += '<td class="col-butir" data-mark-id="' + escapeHtml(item.idRegister) + '" data-mark-key="' + k + '">' + escapeHtml(m[k] || '') + '</td>';
+          }
+          for (var kt = 0; kt < ketKeys.length; kt++) {
+            var kk = ketKeys[kt];
+            if (String(m[kk] || '').trim()) totals[kk] += 1;
+            html += '<td class="col-ket" data-mark-id="' + escapeHtml(item.idRegister) + '" data-mark-key="' + kk + '">' + escapeHtml(m[kk] || '') + '</td>';
+          }
+          html += '<td class="col-lain" data-lain-id="' + escapeHtml(item.idRegister) + '" title="Klik untuk isi Kegiatan Lain">' + escapeHtml(m.lain || '') + '</td>';
+          html += '</tr>';
+        }
+
+        var minRows = 14;
+        for (var e = rows.length; e < minRows; e++) {
+          html += '<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+        }
+
+        tbody.innerHTML = html;
+
+        var tfoot = byId('lbImplFoot');
+        if (tfoot) {
+          var footHtml = '<tr><td colspan="2" class="lb-total-label">JUMLAH TOTAL</td>';
+          for (var tb = 0; tb < keys.length; tb++) {
+            var tk = keys[tb];
+            footHtml += '<td>' + (totals[tk] > 0 ? String(totals[tk]) : '') + '</td>';
+          }
+          for (var tkt = 0; tkt < ketKeys.length; tkt++) {
+            var tkk = ketKeys[tkt];
+            footHtml += '<td>' + (totals[tkk] > 0 ? String(totals[tkk]) : '') + '</td>';
+          }
+          footHtml += '<td></td></tr>';
+          tfoot.innerHTML = footHtml;
+        }
+      }
+
+      function fetchPeriodData(periodeStr) {
+        state.periode = periodeStr || getCurrentPeriode();
+        byId('lbPeriodeInput').value = state.periode;
+
+        if (!hasLiveBackend()) {
+          state.registers = loadLocalPreviewRegisters(state.periode);
+          var jLocal = loadLocalJadwalData(state.periode);
+          state.jadwalRows = jLocal.rows || [];
+          state.calendarHolidays = jLocal.calendarHolidays || {};
+          renderStaffFilterDropdown();
+          state.profile = getProfileForStaff(state.staffFilter);
+          renderProfileAndButir();
+          renderLogbookTable();
+          return;
+        }
+
+        callBackend('getLogbookData', [state.periode], function (res) {
+          if (res && res.ok) {
+            state.registers = res.items || [];
+            state.jadwalRows = Array.isArray(res.jadwalRows) ? res.jadwalRows : [];
+            state.calendarHolidays = (res.calendarHolidays && typeof res.calendarHolidays === 'object') ? res.calendarHolidays : {};
+            state.webAppUrl = res.webAppUrl || state.webAppUrl;
+            if (res.profilesMap && typeof res.profilesMap === 'object') {
+              state.profilesMap = res.profilesMap;
+              try { localStorage.setItem(LOGBOOK_PROFILES_MAP_KEY, JSON.stringify(res.profilesMap)); } catch (e) {}
+            }
+            if (res.marksMap && typeof res.marksMap === 'object') {
+              var mergedMarks = Object.assign({}, state.marks || {}, res.marksMap);
+              state.marks = mergedMarks;
+              saveMarks();
+            }
+            if (res.footerMeta && typeof res.footerMeta === 'object') {
+              saveFooterMetaLocal({
+                kota: res.footerMeta.kota || 'Purworejo',
+                jabatanAtasan: res.footerMeta.jabatanAtasan || 'Kasie Keperawatan',
+                namaAtasan: res.footerMeta.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns'
+              });
+            }
+            renderStaffFilterDropdown();
+            state.profile = getProfileForStaff(state.staffFilter);
+            renderProfileAndButir();
+            renderLogbookTable();
+          }
+        }, function (err) {
+          showToast('Gagal memuat Register: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
+      }
+
+      function openBiodataModal() {
+        var p = state.profile;
+        var modalTitle = document.querySelector('#biodataModal .modal-title');
+        if (modalTitle) {
+          modalTitle.textContent = 'Edit Biodata (' + (state.staffFilter === 'semua' ? 'Umum' : state.staffFilter) + ') & Butir';
+        }
+        byId('inpBioNama').value = p.nama || '';
+        byId('inpBioNip').value = p.nip || '';
+        byId('inpBioJabatan').value = p.jabatan || '';
+        byId('inpBioPangkat').value = p.pangkat || '';
+        byId('inpBioGol').value = p.golongan || '';
+
+        var fm = state.footerMeta || {};
+        byId('inpSignKota').value = fm.kota || 'Purworejo';
+        byId('inpSignJabatanAtasan').value = fm.jabatanAtasan || 'Kasie Keperawatan';
+        byId('inpSignNamaAtasan').value = fm.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns';
+
+        var wrap = byId('butirInputsWrap');
+        var html = '';
+        for (var i = 0; i < 7; i++) {
+          var num = '0' + (i + 1);
+          html += '' +
+            '<div class="form-row">' +
+              '<label class="form-label" for="inpButir' + i + '">Butir ' + num + '</label>' +
+              '<input type="text" id="inpButir' + i + '" class="form-input" value="' + escapeHtml(p.butir[i] || '') + '" placeholder="Isi uraian butir kegiatan ' + num + '">' +
+            '</div>';
+        }
+        wrap.innerHTML = html;
+        byId('biodataModal').classList.add('open');
+      }
+
+      function closeBiodataModal() {
+        byId('biodataModal').classList.remove('open');
+      }
+
+      function openKegiatanLainModal(idRegister) {
+        var m = getRowMarks(idRegister);
+        byId('inpKegiatanRowId').value = idRegister;
+        byId('inpKegiatanLainText').value = m.lain || '';
+        byId('kegiatanLainTitle').textContent = 'Kegiatan Lain (' + idRegister + ')';
+        byId('kegiatanLainModal').classList.add('open');
+        byId('inpKegiatanLainText').focus();
+      }
+
+      function closeKegiatanLainModal() {
+        byId('kegiatanLainModal').classList.remove('open');
+      }
+
+      function exportLogbookCsv() {
+        var rows = getFilteredRows();
+        var header = ['TGL', 'NO RM', '01', '02', '03', '04', '05', '06', '07', 'READ MISI', 'PRB', 'CP', 'KEGIATAN LAIN'];
+        var lines = [header.join(',')];
+        for (var i = 0; i < rows.length; i++) {
+          var it = rows[i];
+          var m = getRowMarks(it);
+          var vals = [
+            formatFullDateDisplay(it), it.noRM || '',
+            m.b01 || '', m.b02 || '', m.b03 || '', m.b04 || '', m.b05 || '', m.b06 || '', m.b07 || '',
+            m.readmisi || '', m.prb || '', m.cp || '', m.lain || ''
+          ];
+          var escaped = vals.map(function (v) {
+            var s = String(v);
+            return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+          });
+          lines.push(escaped.join(','));
+        }
+        var sumRow = ['JUMLAH TOTAL', ''];
+        var sKeys = ['b01', 'b02', 'b03', 'b04', 'b05', 'b06', 'b07', 'readmisi', 'prb', 'cp'];
+        for (var sk = 0; sk < sKeys.length; sk++) {
+          var cnt = 0;
+          for (var r2 = 0; r2 < rows.length; r2++) {
+            var mv = String(getRowMarks(rows[r2])[sKeys[sk]] || '').trim();
+            if (mv === '1' || (sKeys[sk].indexOf('b') !== 0 && mv)) cnt++;
+            else if (/^\d+$/.test(mv)) cnt += parseInt(mv, 10);
+          }
+          sumRow.push(cnt > 0 ? String(cnt) : '');
+        }
+        sumRow.push('');
+        lines.push(sumRow.join(','));
+        var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Logbook-Keperawatan-' + state.periode + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV Logbook diunduh.', 'success');
+      }
+
+      function bindEvents() {
+        byId('btnBackRegister').addEventListener('click', function () {
+          if (state.isGas && state.webAppUrl) {
+            window.location.href = state.webAppUrl;
+          } else if (state.isGas) {
+            history.back();
+          } else {
+            window.location.href = 'index.html';
+          }
+        });
+
+        byId('btnOpenJadwal').addEventListener('click', function () {
+          if (state.isGas && state.webAppUrl) {
+            var sep = state.webAppUrl.indexOf('?') === -1 ? '?' : '&';
+            window.location.href = state.webAppUrl + sep + 'page=jadwal';
+          } else {
+            window.location.href = 'jadwal.html';
+          }
+        });
+
+        byId('lbPeriodeInput').addEventListener('change', function () {
+          fetchPeriodData(byId('lbPeriodeInput').value || getCurrentPeriode());
+        });
+
+        byId('lbStaffFilter').addEventListener('change', function () {
+          state.staffFilter = byId('lbStaffFilter').value || 'semua';
+          syncBrowserShareUrl();
+          state.profile = getProfileForStaff(state.staffFilter);
+          renderProfileAndButir();
+          renderLogbookTable();
+        });
+
+        byId('btnCopyLogbookUrl').addEventListener('click', handleCopyLogbookUrl);
+        byId('btnCopyShareBarUrl').addEventListener('click', handleCopyLogbookUrl);
+        byId('btnCloseShareBar').addEventListener('click', function () {
+          var bar = byId('lbShareUrlBar');
+          if (bar) bar.style.display = 'none';
+        });
+
+        byId('lbPhotoBox').addEventListener('click', function () {
+          if (!state.isAdmin) {
+            showToast('Mode Baca aktif. Klik "Login Admin" di atas untuk mengganti foto.', 'info');
+            return;
+          }
+          byId('lbPhotoInput').click();
+        });
+
+        byId('lbPhotoInput').addEventListener('change', function (ev) {
+          if (!state.isAdmin) return;
+          var f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          compressPhotoToSheetSafe(f, function (safeDataUrl) {
+            state.profile.photoDataUrl = safeDataUrl;
+            saveProfile(state.profile, 'Foto profil Logbook disimpan');
+            renderProfileAndButir();
+          });
+        });
+
+        byId('btnEditBiodata').addEventListener('click', function () {
+          if (!state.isAdmin) {
+            openLbAuthModal();
+            return;
+          }
+          openBiodataModal();
+        });
+        byId('btnCloseBiodataModal').addEventListener('click', closeBiodataModal);
+        byId('btnCancelBiodata').addEventListener('click', closeBiodataModal);
+        byId('biodataForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var butirArr = [];
+          for (var i = 0; i < 7; i++) {
+            butirArr.push(String(byId('inpButir' + i).value || '').trim());
+          }
+          saveFooterMetaLocal({
+            kota: String(byId('inpSignKota').value || '').trim() || 'Purworejo',
+            jabatanAtasan: String(byId('inpSignJabatanAtasan').value || '').trim() || 'Kasie Keperawatan',
+            namaAtasan: String(byId('inpSignNamaAtasan').value || '').trim() || 'SETYO WIBOWO, S.Kep., Ns'
+          });
+          saveProfile({
+            nama: String(byId('inpBioNama').value || '').trim(),
+            nip: String(byId('inpBioNip').value || '').trim(),
+            jabatan: String(byId('inpBioJabatan').value || '').trim(),
+            pangkat: String(byId('inpBioPangkat').value || '').trim(),
+            golongan: String(byId('inpBioGol').value || '').trim(),
+            photoDataUrl: state.profile.photoDataUrl || '',
+            butir: butirArr
+          }, 'Biodata & Butir Kegiatan disimpan');
+          closeBiodataModal();
+          renderProfileAndButir();
+        });
+
+        byId('btnCloseKegiatanLain').addEventListener('click', closeKegiatanLainModal);
+        byId('btnClearKegiatanLain').addEventListener('click', function () {
+          byId('inpKegiatanLainText').value = '';
+        });
+        byId('kegiatanLainForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var id = byId('inpKegiatanRowId').value;
+          if (!id) return;
+          var cur = Object.assign({}, getRowMarks(id));
+          cur.lain = String(byId('inpKegiatanLainText').value || '').trim();
+          persistSingleRowMark(id, cur);
+          closeKegiatanLainModal();
+          renderLogbookTable();
+        });
+
+        byId('lbImplBody').addEventListener('click', function (ev) {
+          var markCell = ev.target.closest('[data-mark-id]');
+          if (markCell) {
+            if (!state.isAdmin) {
+              showToast('Mode Baca aktif. Klik "Login Admin" untuk mengubah checklist.', 'info');
+              return;
+            }
+            var id = markCell.getAttribute('data-mark-id');
+            var key = markCell.getAttribute('data-mark-key');
+            var cur = Object.assign({}, getRowMarks(id));
+            if (key.indexOf('b') === 0) {
+              cur[key] = cur[key] === '1' ? '' : '1';
+            } else {
+              cur[key] = cur[key] === '✓' ? '' : '✓';
+            }
+            persistSingleRowMark(id, cur);
+            renderLogbookTable();
+            return;
+          }
+
+          var lainCell = ev.target.closest('[data-lain-id]');
+          if (lainCell) {
+            if (!state.isAdmin) {
+              showToast('Mode Baca aktif. Klik "Login Admin" untuk mengisi Kegiatan Lain.', 'info');
+              return;
+            }
+            var rid = lainCell.getAttribute('data-lain-id');
+            openKegiatanLainModal(rid);
+          }
+        });
+
+        byId('btnExportLogbookCsv').addEventListener('click', exportLogbookCsv);
+        byId('btnPrintLogbook').addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      function getStoredAdminSession() {
+        var nowMs = Date.now();
+        var stores = [localStorage, sessionStorage];
+        for (var i = 0; i < stores.length; i++) {
+          try {
+            var raw = stores[i].getItem(ADMIN_SESSION_STORAGE_KEY);
+            if (!raw) continue;
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.token && Number(parsed.expiresAt || 0) > nowMs) return parsed;
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      function saveAdminSession(sess, rememberMe) {
+        state.authSession = sess;
+        var payload = JSON.stringify(sess);
+        try { localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try {
+          if (rememberMe !== false) localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, payload);
+          else sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, payload);
+        } catch (e) {}
+      }
+
+      function clearAdminSession() {
+        state.authSession = null;
+        try { localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+      }
+
+      function applyLogbookAuthUi(sess) {
+        state.isAdmin = !!(sess && sess.token);
+        state.authSession = sess || null;
+        document.body.classList.toggle('lb-readonly', !state.isAdmin);
+        var btnEdit = byId('btnEditBiodata');
+        var btnAuth = byId('btnLbAuthAction');
+        if (btnEdit) btnEdit.style.display = state.isAdmin ? 'inline-flex' : 'none';
+        if (btnAuth) {
+          if (state.isAdmin) {
+            btnAuth.textContent = 'Keluar (' + ((sess && sess.username) || 'admin') + ')';
+            btnAuth.className = 'tb-btn auth-logout';
+          } else {
+            btnAuth.textContent = 'Login Admin';
+            btnAuth.className = 'tb-btn auth-purple';
+          }
+        }
+      }
+
+      function openLbAuthModal() {
+        var err = byId('lbAuthErr');
+        if (err) { err.style.display = 'none'; err.textContent = ''; }
+        byId('lbAuthModal').classList.add('open');
+        byId('lbLoginUser').focus();
+      }
+
+      function closeLbAuthModal() {
+        byId('lbAuthModal').classList.remove('open');
+      }
+
+      function loadLocalUsersMap() {
+        try {
+          var raw = localStorage.getItem(LOCAL_USERS_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
+          }
+        } catch (e) {}
+        return { admin: { username: 'admin', pass: 'admin123' } };
+      }
+
+      function initLogbookAuth() {
+        var existing = getStoredAdminSession();
+        if (!existing) {
+          applyLogbookAuthUi(null);
+          return;
+        }
+        applyLogbookAuthUi(existing);
+        if (!hasLiveBackend()) return;
+        callBackend('verifyAdminSession', [existing.token], function (res) {
+          if (res && res.valid) {
+            existing.username = res.username || existing.username;
+            existing.expiresAt = res.expiresAt || existing.expiresAt;
+            saveAdminSession(existing, existing.rememberMe !== false);
+            applyLogbookAuthUi(existing);
+          } else {
+            clearAdminSession();
+            applyLogbookAuthUi(null);
+          }
+        }, function () {});
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var initUrl = readInitialUrlParams();
+        if (initUrl.staff) {
+          state.staffFilter = initUrl.staff;
+        }
+        state.footerMeta = loadSavedFooterMeta();
+        state.profile = getProfileForStaff(state.staffFilter);
+        state.marks = loadSavedMarks();
+        bindEvents();
+        byId('btnLbAuthAction').addEventListener('click', function () {
+          if (state.isAdmin) {
+            var tok = state.authSession ? state.authSession.token : '';
+            clearAdminSession();
+            applyLogbookAuthUi(null);
+            if (hasLiveBackend() && tok) callBackend('logoutAdmin', [tok], function () {}, function () {});
+            showToast('Mode Baca diaktifkan (Admin keluar).', 'warn');
+          } else {
+            openLbAuthModal();
+          }
+        });
+        byId('btnCloseLbAuthModal').addEventListener('click', closeLbAuthModal);
+        document.addEventListener('click', function (ev) {
+          var eyeBtn = ev.target.closest('[data-toggle-pass]');
+          if (eyeBtn) {
+            var inp = byId(eyeBtn.getAttribute('data-toggle-pass'));
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+          }
+        });
+        byId('lbLoginForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var errBox = byId('lbAuthErr');
+          errBox.style.display = 'none';
+          var u = String(byId('lbLoginUser').value || '').trim();
+          var p = String(byId('lbLoginPass').value || '');
+          var rem = !!byId('lbRememberMe').checked;
+          if (!u || !p) { errBox.textContent = 'Username & password wajib diisi.'; errBox.style.display = 'block'; return; }
+          var btn = byId('btnLbLoginSubmit');
+          btn.disabled = true; btn.textContent = 'Memeriksa...';
+          if (!hasLiveBackend()) {
+            btn.disabled = false; btn.textContent = 'Login';
+            var rec = loadLocalUsersMap()[u.toLowerCase()];
+            if (!rec || rec.pass !== p) {
+              errBox.textContent = 'Username atau password salah (Bawaan lokal: admin / admin123).';
+              errBox.style.display = 'block';
+              return;
+            }
+            var ttl = rem ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
+            var ls = { token: 'LOCAL-' + Date.now(), username: rec.username, expiresAt: Date.now() + ttl, rememberMe: rem };
+            saveAdminSession(ls, rem);
+            applyLogbookAuthUi(ls);
+            closeLbAuthModal();
+            showToast('Mode Edit Admin aktif (' + rec.username + ').', 'success');
+            return;
+          }
+          callBackend('loginAdmin', [u, p, rem], function (res) {
+            btn.disabled = false; btn.textContent = 'Login';
+            if (res && res.ok && res.token) {
+              var s = { token: res.token, username: res.username, expiresAt: res.expiresAt, rememberMe: rem };
+              saveAdminSession(s, rem);
+              applyLogbookAuthUi(s);
+              closeLbAuthModal();
+              showToast('Mode Edit Admin aktif (' + res.username + ').', 'success');
+            }
+          }, function (err) {
+            btn.disabled = false; btn.textContent = 'Login';
+            errBox.textContent = err && err.message ? err.message : 'Gagal login.';
+            errBox.style.display = 'block';
+          });
+        });
+        initLogbookAuth();
+        fetchPeriodData(initUrl.periode || getCurrentPeriode());
+      });
+    })();
+  </script>
+</body>
+</html>
