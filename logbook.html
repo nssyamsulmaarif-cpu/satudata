@@ -374,6 +374,40 @@
       cursor: default;
     }
 
+    .lb-impl-table tr.lb-row-empty-add {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .lb-impl-table tr.lb-row-empty-add:hover td {
+      background: #EFF6FF;
+    }
+
+    .lb-impl-table td.is-manual-edit {
+      cursor: pointer;
+      color: #1D4ED8;
+      font-weight: 700;
+    }
+
+    .lb-impl-table td.is-manual-edit:hover {
+      background: #EFF6FF;
+      text-decoration: underline;
+    }
+
+    .man-check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
     .lb-impl-table tfoot td {
       border: 1.5px solid #000000;
       font-weight: 800;
@@ -556,13 +590,19 @@
         grid-template-columns: 42% 56.5%;
         gap: 1.5%;
       }
+      .lb-impl-table td.is-manual-edit {
+        color: #000000 !important;
+        text-decoration: none !important;
+      }
     }
 
     .lb-readonly .lb-photo-box { cursor: default; }
     .lb-readonly .lb-photo-hint { display: none !important; }
     .lb-readonly .lb-impl-table td.col-butir,
     .lb-readonly .lb-impl-table td.col-ket,
-    .lb-readonly .lb-impl-table td.col-lain { cursor: default; }
+    .lb-readonly .lb-impl-table td.col-lain,
+    .lb-readonly .lb-impl-table tr.lb-row-empty-add,
+    .lb-readonly .lb-impl-table td.is-manual-edit { cursor: default; }
     .tb-btn.auth-purple { background: #F5F3FF; border-color: #DDD6FE; color: #6D28D9; }
     .tb-btn.auth-logout { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
     .auth-pill { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 999px; background: #F3F4F6; border: 1.5px solid transparent; }
@@ -586,6 +626,7 @@
         <span class="env-badge" id="lbEnvBadge">Pratinjau Lokal</span>
       </div>
       <div class="toolbar-group">
+        <button type="button" class="tb-btn soft" id="btnAddManualLogbook" title="Tambah baris kegiatan manual ke Logbook">+ Tambah Manual</button>
         <button type="button" class="tb-btn soft" id="btnCopyLogbookUrl" title="Salin link Logbook sesuai nama &amp; bulan yang dipilih">Copy URL</button>
         <button type="button" class="tb-btn soft" id="btnEditBiodata" style="display:none;">Edit Biodata &amp; Butir</button>
         <button type="button" class="tb-btn" id="btnExportLogbookCsv">Export CSV</button>
@@ -756,7 +797,7 @@
 
       <div class="lb-helper-note">
         <span id="lbRecordInfo">Menampilkan 0 pasien dari Register.</span>
-        <span>Tip: Klik sel angka (<strong>01–07</strong>), <strong>READ MISI / PRB / CP</strong>, atau kolom <strong>KEGIATAN LAIN</strong> untuk mengisi/mengubah catatan baris.</span>
+        <span>Tip: Klik <strong>baris kosong</strong> / tombol <strong>+ Tambah Manual</strong> untuk input manual, atau klik sel <strong>01–07</strong>, <strong>KET.</strong>, &amp; <strong>KEGIATAN LAIN</strong>.</span>
       </div>
     </section>
   </main>
@@ -842,6 +883,61 @@
     </div>
   </div>
 
+  <!-- Modal Tambah / Edit Kegiatan Manual -->
+  <div class="modal-backdrop" id="manualRowModal">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="manualRowTitle">Tambah Kegiatan Manual Logbook</h2>
+        <button type="button" class="tb-btn" id="btnCloseManualRow">Tutup</button>
+      </div>
+      <form id="manualRowForm" onsubmit="return false;">
+        <input type="hidden" id="inpManualRowId" value="">
+        <input type="hidden" id="inpManualLogKey" value="">
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="form-label" for="inpManualTanggal">Tanggal</label>
+            <input type="date" id="inpManualTanggal" class="form-input" required>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="inpManualNoRM">No. RM (Opsional)</label>
+            <input type="text" id="inpManualNoRM" class="form-input" placeholder="Misal: 00.07.75.69 atau kosongkan">
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Nomor Butir Kegiatan (01–07)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <label class="man-check-chip"><input type="checkbox" id="chkManB01"> 01</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManB02"> 02</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManB03"> 03</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManB04"> 04</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManB05"> 05</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManB06"> 06</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManB07"> 07</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Keterangan (KET.)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <label class="man-check-chip"><input type="checkbox" id="chkManReadmisi"> READ MISI</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManPrb"> PRB</label>
+            <label class="man-check-chip"><input type="checkbox" id="chkManCp"> CP</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="inpManualLain">Kegiatan Lain</label>
+          <input type="text" id="inpManualLain" class="form-input" placeholder="Misal: Sterilisasi instrumen / Rapat unit / Edukasi pre-op">
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
+          <button type="button" class="tb-btn auth-logout" id="btnDeleteManualRow" style="display:none;">Hapus Baris</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" class="tb-btn" id="btnCancelManualRow">Batal</button>
+            <button type="submit" class="tb-btn primary">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -861,6 +957,41 @@
         'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'
       ];
 
+      var OFFICIAL_STAFF_FALLBACK = [
+        'Ardian Iskandar, S.Kep., Ns',
+        'Edy Candra, Amd.Kep',
+        'Andhita Choti Kusuma, A.Md.Kep.',
+        'Tri Rahayu Wahyuningsih, AMK',
+        "Syamsul Ma'arif, S.Kep.,Ns",
+        'Riyo Nurihsan, S.Kep.,Ns',
+        'Lia Agustin Mayasari',
+        'Miranda Ayu Risang Bestari, S.Tr.Kep.,Ns',
+        'Jatmiko Arif Prabowo, A.Md. Kep.',
+        'Wahdatun Nikmah, A. Md. Kep.',
+        'Retno Kustiyah, A. Md. Kep.',
+        'Rinita Dwi Cahyani, AMK',
+        'Eka Lina Lianasari, A. Md.Kep.',
+        'Arie Kurniawan Hutomo, s. Kep.,Ns',
+        'Wiarti Handayani, s.Kep.,Ns',
+        'Astri Yana, S.Tr.Kes',
+        'Sumirat Nurcahyani, S.Tr.Kep',
+        'Ihda Kusumawati, S.Tr.Kep',
+        'Septiyanti Suryaning Putri, S.Tr.Kep',
+        'Kharisma Novita Dewi, A.Md.Kep'
+      ];
+
+      function isLegacyStaffCacheStr(raw) {
+        var s = String(raw || '');
+        if (!s) return false;
+        return (
+          s.indexOf('Ns. Budi Santoso') !== -1 ||
+          s.indexOf('Ns. Agus Pratama') !== -1 ||
+          s.indexOf('Eko Prasetyo') !== -1 ||
+          s.indexOf('Fitri Handayani') !== -1 ||
+          s.indexOf('khamami') !== -1
+        );
+      }
+
       var state = {
         isGas: (typeof google !== 'undefined' && google.script && google.script.run),
         isAdmin: false,
@@ -870,6 +1001,7 @@
         periode: '',
         staffFilter: 'semua',
         registers: [],
+        staffPool: [],
         jadwalRows: [],
         calendarHolidays: {},
         profilesMap: {},
@@ -971,11 +1103,29 @@
         return s || 'semua';
       }
 
+      function canonicalStaffCompareKey(name) {
+        return String(name || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s*,\s*/g, ',')
+          .replace(/\s*\.\s*/g, '.')
+          .replace(/\s+/g, ' ');
+      }
+
       function getProfileForStaff(staffFilter) {
         var def = getDefaultProfile();
         var key = normalizeStaffKey(staffFilter);
         var map = Object.assign({}, loadProfilesMap(), state.profilesMap || {});
         var saved = map[key];
+        if (!saved && key !== 'semua') {
+          var canonTarget = canonicalStaffCompareKey(staffFilter);
+          for (var mk in map) {
+            if (Object.prototype.hasOwnProperty.call(map, mk) && canonicalStaffCompareKey(mk) === canonTarget) {
+              saved = map[mk];
+              break;
+            }
+          }
+        }
         if (saved && typeof saved === 'object') {
           return {
             nama: saved.nama || (key === 'semua' ? def.nama : staffFilter),
@@ -1144,29 +1294,56 @@
           {
             sourcePeriode: per, idRegister: 'REG-' + per.replace('-', '') + dd + '-001',
             tanggalOperasi: todayIso, noRM: '00.07.75.69', namaPasien: 'SITI ASIYAH',
-            jenisTindakan: 'Appendektomi', asisten1: 'Ns. Budi Santoso', asisten2: '',
-            instrumen: 'Ns. Dedi Kurniawan', sirkuler: 'Ns. Siti Nurhaliza', penata: 'Eko Prasetyo, Amd.Kep'
+            jenisTindakan: 'Appendektomi', asisten1: 'Ardian Iskandar, S.Kep., Ns', asisten2: '',
+            instrumen: "Syamsul Ma'arif, S.Kep.,Ns", sirkuler: 'Tri Rahayu Wahyuningsih, AMK', penata: 'Astri Yana, S.Tr.Kes'
           },
           {
             sourcePeriode: per, idRegister: 'REG-' + per.replace('-', '') + dd + '-002',
             tanggalOperasi: todayIso, noRM: '00.01.60.88', namaPasien: 'SITI RAHMAH',
-            jenisTindakan: 'Sectio Caesarea (SC)', asisten1: 'Ns. Rina Marlina', asisten2: 'Ns. Budi Santoso',
-            instrumen: 'Ns. Laila Sari', sirkuler: 'Ns. Wahyu Hidayat', penata: 'Fitri Handayani, Amd.Kep'
+            jenisTindakan: 'Sectio Caesarea (SC)', asisten1: 'Edy Candra, Amd.Kep', asisten2: 'Andhita Choti Kusuma, A.Md.Kep.',
+            instrumen: 'Riyo Nurihsan, S.Kep.,Ns', sirkuler: 'Lia Agustin Mayasari', penata: 'Sumirat Nurcahyani, S.Tr.Kep'
           },
           {
             sourcePeriode: per, idRegister: 'REG-' + per.replace('-', '') + dd + '-003',
             tanggalOperasi: todayIso, noRM: '00.07.86.68', namaPasien: 'ALBIFARDZAN NARENDRA RIZKI',
-            jenisTindakan: 'ORIF Clavicula', asisten1: 'Ns. Agus Pratama', asisten2: '',
-            instrumen: 'Ns. Dedi Kurniawan', sirkuler: '', penata: 'Eko Prasetyo, Amd.Kep'
+            jenisTindakan: 'ORIF Clavicula', asisten1: 'Miranda Ayu Risang Bestari, S.Tr.Kep.,Ns', asisten2: '',
+            instrumen: 'Jatmiko Arif Prabowo, A.Md. Kep.', sirkuler: 'Wiarti Handayani, s.Kep.,Ns', penata: 'Kharisma Novita Dewi, A.Md.Kep'
           }
         ];
+      }
+
+      function loadLocalStaffPool() {
+        try {
+          var raw = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
+          if (raw && !isLegacyStaffCacheStr(raw)) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.masterPilihan)) {
+              var allowed = { Asisten: true, Instrumen: true, Sirkuler: true, Penata: true };
+              var list = [];
+              var seen = {};
+              for (var i = 0; i < parsed.masterPilihan.length; i++) {
+                var mp = parsed.masterPilihan[i];
+                if (!allowed[mp.kategori]) continue;
+                var val = String(mp.nilai || '').trim();
+                var low = val.toLowerCase();
+                if (!low || seen[low]) continue;
+                seen[low] = true;
+                list.push({ namaPetugas: val, peran: mp.kategori === 'Penata' ? 'Penata Anestesi' : 'Perawat OK' });
+              }
+              if (list.length > 0) return list;
+            }
+          }
+        } catch (err) {}
+        return OFFICIAL_STAFF_FALLBACK.map(function (name, idx) {
+          return { namaPetugas: name, peran: idx < 15 ? 'Perawat OK' : 'Penata Anestesi' };
+        });
       }
 
       function loadLocalPreviewRegisters(periodeStr) {
         var all = [];
         try {
           var raw = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
-          if (raw) {
+          if (raw && !isLegacyStaffCacheStr(raw)) {
             var parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.registers)) {
               all = parsed.registers;
@@ -1240,7 +1417,7 @@
       function loadLocalJadwalData(periodeStr) {
         try {
           var raw = localStorage.getItem(JADWAL_STORAGE_KEY);
-          if (raw) {
+          if (raw && !isLegacyStaffCacheStr(raw)) {
             var map = JSON.parse(raw);
             var entry = map ? map[periodeStr] : null;
             if (Array.isArray(entry)) {
@@ -1277,13 +1454,13 @@
         var holMap = state.calendarHolidays || {};
         var jRows = state.jadwalRows || [];
         var staffRaw = String(state.staffFilter || 'semua').trim();
-        var staffLow = staffRaw.toLowerCase();
+        var staffLow = canonicalStaffCompareKey(staffRaw);
         var out = [];
 
         if (staffLow && staffLow !== 'semua') {
           var matchedRow = null;
           for (var i = 0; i < jRows.length; i++) {
-            if (String(jRows[i].namaPetugas || '').trim().toLowerCase() === staffLow) {
+            if (canonicalStaffCompareKey(jRows[i].namaPetugas) === staffLow) {
               matchedRow = jRows[i];
               break;
             }
@@ -1353,6 +1530,44 @@
         return null;
       }
 
+      function getManualLogbookRows() {
+        var per = state.periode || getCurrentPeriode();
+        var staffCanon = canonicalStaffCompareKey(state.staffFilter || 'semua');
+        var marks = state.marks || {};
+        var out = [];
+        for (var k in marks) {
+          if (!Object.prototype.hasOwnProperty.call(marks, k)) continue;
+          var entry = marks[k];
+          if (!entry || typeof entry !== 'object') continue;
+          var parts = k.split('|');
+          var keyPer = entry.periode || (parts.length >= 3 ? parts[0] : '');
+          var keyStaff = entry.staffKey || (parts.length >= 3 ? parts[1] : '');
+          var keyId = entry.idRegister || (parts.length >= 3 ? parts.slice(2).join('|') : '');
+          var isMan = !!entry.isManual || keyId.indexOf('MAN-') === 0;
+          if (!isMan) continue;
+          if (keyPer !== per) continue;
+          if (staffCanon !== 'semua' && canonicalStaffCompareKey(keyStaff) !== staffCanon) continue;
+          var iso = toIsoYmdDate(entry.tanggal) || (per + '-01');
+          out.push({
+            idRegister: keyId,
+            logKey: k,
+            staffKey: keyStaff,
+            tanggalOperasi: iso,
+            noRM: entry.noRM || '',
+            isManualRow: true
+          });
+        }
+        return out;
+      }
+
+      function findManualRowById(idRegister) {
+        var list = getManualLogbookRows();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].idRegister === idRegister) return list[i];
+        }
+        return null;
+      }
+
       function buildMarkKey(idRegister) {
         return (state.periode || getCurrentPeriode()) + '|' + normalizeStaffKey(state.staffFilter) + '|' + idRegister;
       }
@@ -1366,7 +1581,8 @@
           autoText = isObj && rowOrId.autoLain ? rowOrId.autoLain : ((findScheduleRowById(idRegister) || {}).autoLain || '');
         }
 
-        var lk = buildMarkKey(idRegister);
+        var manRow = (isObj && rowOrId.isManualRow) ? rowOrId : findManualRowById(idRegister);
+        var lk = (isObj && rowOrId.logKey) ? rowOrId.logKey : ((manRow && manRow.logKey) ? manRow.logKey : buildMarkKey(idRegister));
         var existing = state.marks[lk] || state.marks[idRegister];
         if (existing) {
           if (isSched && !existing.lain && autoText) {
@@ -1395,48 +1611,84 @@
       }
 
       function persistSingleRowMark(idRegister, markObj) {
-        var lk = buildMarkKey(idRegister);
-        state.marks[lk] = markObj;
+        var manRow = findManualRowById(idRegister);
+        var regItem = findRegisterRowById(idRegister) || manRow || findScheduleRowById(idRegister) || {};
+        var lk = (manRow && manRow.logKey) ? manRow.logKey : buildMarkKey(idRegister);
+        var prevMeta = state.marks[lk] || {};
+        var isMan = !!manRow || !!prevMeta.isManual || String(idRegister || '').indexOf('MAN-') === 0;
+        var staffKeyVal = (manRow && manRow.staffKey) ? manRow.staffKey : (prevMeta.staffKey || normalizeStaffKey(state.staffFilter));
+        var tglSave = isMan
+          ? (toIsoYmdDate(markObj.tanggal || regItem.tanggalOperasi || prevMeta.tanggal) || (state.periode + '-01'))
+          : formatFullDateDisplay(regItem);
+        var rmSave = markObj.noRM !== undefined ? markObj.noRM : (regItem.noRM !== undefined ? regItem.noRM : (prevMeta.noRM || ''));
+        var storedObj = Object.assign({}, prevMeta, markObj, {
+          periode: state.periode || getCurrentPeriode(),
+          staffKey: staffKeyVal,
+          idRegister: idRegister,
+          tanggal: tglSave,
+          noRM: rmSave,
+          isManual: isMan
+        });
+        state.marks[lk] = storedObj;
         saveMarks();
         if (!hasLiveBackend()) return;
 
-        var regItem = findRegisterRowById(idRegister) || findScheduleRowById(idRegister) || {};
         callBackend('saveLogbookMark', [{
           logKey: lk,
-          periode: state.periode || getCurrentPeriode(),
-          staffKey: normalizeStaffKey(state.staffFilter),
+          periode: storedObj.periode,
+          staffKey: staffKeyVal,
           idRegister: idRegister,
-          tanggal: formatFullDateDisplay(regItem),
-          noRM: regItem.noRM || '',
-          b01: markObj.b01 || '',
-          b02: markObj.b02 || '',
-          b03: markObj.b03 || '',
-          b04: markObj.b04 || '',
-          b05: markObj.b05 || '',
-          b06: markObj.b06 || '',
-          b07: markObj.b07 || '',
-          readmisi: markObj.readmisi || '',
-          prb: markObj.prb || '',
-          cp: markObj.cp || '',
-          lain: markObj.lain || ''
+          tanggal: tglSave,
+          noRM: rmSave,
+          b01: storedObj.b01 || '',
+          b02: storedObj.b02 || '',
+          b03: storedObj.b03 || '',
+          b04: storedObj.b04 || '',
+          b05: storedObj.b05 || '',
+          b06: storedObj.b06 || '',
+          b07: storedObj.b07 || '',
+          readmisi: storedObj.readmisi || '',
+          prb: storedObj.prb || '',
+          cp: storedObj.cp || '',
+          lain: storedObj.lain || ''
         }], function () {}, function (err) {
           showToast('Gagal menyimpan tanda kegiatan ke Sheets: ' + (err && err.message ? err.message : 'Error'), 'error');
         });
       }
 
+      function toIsoYmdDate(str) {
+        var s = String(str || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s);
+        if (m) return m[3] + '-' + m[2] + '-' + m[1];
+        return '';
+      }
+
       function formatFullDateDisplay(item) {
-        var iso = String((item && (item.tanggalOperasi || String(item.waktuInput || '').slice(0, 10))) || '').trim();
-        var mIso = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+        var raw = String((item && (item.tanggalOperasi || String(item.waktuInput || '').slice(0, 10))) || '').trim();
+        var iso = toIsoYmdDate(raw);
+        var mIso = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || raw);
         if (mIso) {
           return mIso[3] + '-' + mIso[2] + '-' + mIso[1];
         }
-        return iso || '-';
+        return raw || '-';
+      }
+
+      function formatKotaAkhirBulan(kota, periodeStr) {
+        var per = String(periodeStr || getCurrentPeriode()).trim();
+        var parts = per.split('-');
+        var y = parseInt(parts[0], 10) || new Date().getFullYear();
+        var m = parseInt(parts[1], 10) || (new Date().getMonth() + 1);
+        var lastDay = new Date(y, m, 0).getDate();
+        var rawMonth = MONTH_NAMES_ID[m - 1] || '';
+        var monthTitle = rawMonth ? (rawMonth.charAt(0) + rawMonth.slice(1).toLowerCase()) : '';
+        return (kota || 'Purworejo') + ', ' + lastDay + ' ' + monthTitle + ' ' + y;
       }
 
       function splitMultiStaffString(str) {
         var parts = String(str || '').split(',');
         var merged = [];
-        var degreeRe = /^(a\.?\s*md|s\.?\s*kep|s\.?\s*tr|s\.?\s*km|m\.?\s*kep|m\.?\s*kes|sp\.|ns$|k\b)/i;
+        var degreeRe = /^(a\.?\s*md|s\.?\s*kep|s\.?\s*tr|s\.?\s*km|m\.?\s*kep|m\.?\s*kes|sp\.|sp\b|subsp\b|kl\b|k\.fer\b|amk\b|ns\b|k\b)/i;
         for (var i = 0; i < parts.length; i++) {
           var seg = parts[i].trim();
           if (!seg) continue;
@@ -1449,32 +1701,36 @@
         return merged;
       }
 
-      function collectUniqueStaffNames(items, jadwalRows) {
+      function collectUniqueStaffNames(items, jadwalRows, staffPool) {
         var out = [];
         var seen = {};
         function addExact(v) {
           var clean = String(v || '').trim();
           if (!clean) return;
-          var low = clean.toLowerCase();
+          var low = canonicalStaffCompareKey(clean);
+          if (!low) return;
           if (!seen[low]) {
             seen[low] = true;
             out.push(clean);
           }
         }
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i];
-          addExact(it.asisten1);
-          addExact(it.asisten2);
-          addExact(it.instrumen);
-          addExact(it.penata);
-          var sirkList = splitMultiStaffString(it.sirkuler);
-          for (var s = 0; s < sirkList.length; s++) {
-            addExact(sirkList[s]);
-          }
+        var pool = staffPool || [];
+        for (var p = 0; p < pool.length; p++) {
+          addExact(pool[p] && (pool[p].namaPetugas || pool[p].nilai || pool[p]));
         }
         var jList = jadwalRows || [];
         for (var j = 0; j < jList.length; j++) {
           addExact(jList[j].namaPetugas);
+        }
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var multiCols = [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata];
+          for (var mc = 0; mc < multiCols.length; mc++) {
+            var splitNames = splitMultiStaffString(multiCols[mc]);
+            for (var s = 0; s < splitNames.length; s++) {
+              addExact(splitNames[s]);
+            }
+          }
         }
         out.sort();
         return out;
@@ -1482,21 +1738,28 @@
 
       function getFilteredRows() {
         var items = (state.registers || []).slice();
-        var staff = String(state.staffFilter || 'semua').trim().toLowerCase();
-        if (staff && staff !== 'semua') {
+        var staffKey = canonicalStaffCompareKey(state.staffFilter || 'semua');
+        if (staffKey && staffKey !== 'semua') {
           items = items.filter(function (it) {
-            var teamStr = [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata].join(',').toLowerCase();
-            return teamStr.indexOf(staff) !== -1;
+            var cols = [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata];
+            for (var c = 0; c < cols.length; c++) {
+              var tokens = splitMultiStaffString(cols[c]);
+              for (var t = 0; t < tokens.length; t++) {
+                if (canonicalStaffCompareKey(tokens[t]) === staffKey) return true;
+              }
+            }
+            var teamCanon = canonicalStaffCompareKey(cols.join(','));
+            return teamCanon.indexOf(staffKey) !== -1;
           });
         }
-        var combined = items.concat(buildScheduleVirtualRows());
+        var combined = items.concat(getManualLogbookRows(), buildScheduleVirtualRows());
         combined.sort(function (a, b) {
-          var da = String(a.tanggalOperasi || a.waktuInput || '');
-          var db = String(b.tanggalOperasi || b.waktuInput || '');
+          var da = toIsoYmdDate(a.tanggalOperasi || a.waktuInput) || String(a.tanggalOperasi || a.waktuInput || '');
+          var db = toIsoYmdDate(b.tanggalOperasi || b.waktuInput) || String(b.tanggalOperasi || b.waktuInput || '');
           if (da < db) return -1;
           if (da > db) return 1;
-          var sa = a.isScheduleRow ? 1 : 0;
-          var sb = b.isScheduleRow ? 1 : 0;
+          var sa = a.isScheduleRow ? 2 : (a.isManualRow ? 1 : 0);
+          var sb = b.isScheduleRow ? 2 : (b.isManualRow ? 1 : 0);
           if (sa !== sb) return sa - sb;
           return String(a.noRM || a.autoLain || '').localeCompare(String(b.noRM || b.autoLain || ''));
         });
@@ -1599,13 +1862,13 @@
       function renderStaffFilterDropdown() {
         var sel = byId('lbStaffFilter');
         if (!sel) return;
-        var names = collectUniqueStaffNames(state.registers || [], state.jadwalRows || []);
+        var names = collectUniqueStaffNames(state.registers || [], state.jadwalRows || [], state.staffPool || []);
         var cur = state.staffFilter || 'semua';
         if (cur !== 'semua') {
-          var curLow = String(cur).trim().toLowerCase();
+          var curLow = canonicalStaffCompareKey(cur);
           var matchedName = '';
           for (var k = 0; k < names.length; k++) {
-            if (names[k].toLowerCase() === curLow) {
+            if (canonicalStaffCompareKey(names[k]) === curLow) {
               matchedName = names[k];
               break;
             }
@@ -1659,10 +1922,9 @@
         tbody.innerHTML = bHtml;
 
         var fm = state.footerMeta || {};
-        var yearStr = String(state.periode || getCurrentPeriode()).slice(0, 4);
         byId('signJabatanAtasan').textContent = fm.jabatanAtasan || 'Kasie Keperawatan';
         byId('signNamaAtasan').textContent = fm.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns';
-        byId('signKotaTahun').innerHTML = escapeHtml(fm.kota || 'Purworejo') + ', &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + escapeHtml(yearStr);
+        byId('signKotaTahun').textContent = formatKotaAkhirBulan(fm.kota || 'Purworejo', state.periode);
         byId('signNamaPetugas').textContent = p.nama || '-';
       }
 
@@ -1681,11 +1943,16 @@
         }
 
         var schedCount = 0;
+        var manualCount = 0;
         for (var rc = 0; rc < rows.length; rc++) {
           if (rows[rc].isScheduleRow) schedCount++;
+          else if (rows[rc].isManualRow) manualCount++;
         }
-        var regCount = rows.length - schedCount;
-        byId('lbRecordInfo').textContent = 'Menampilkan ' + regCount + ' pasien Register' + (schedCount > 0 ? ' + ' + schedCount + ' keterangan Jadwal (Ijin Sakit / HB / Cuti)' : '') + ' periode ' + state.periode + '.';
+        var regCount = rows.length - schedCount - manualCount;
+        var infoParts = [regCount + ' pasien Register'];
+        if (manualCount > 0) infoParts.push(manualCount + ' kegiatan manual');
+        if (schedCount > 0) infoParts.push(schedCount + ' keterangan Jadwal');
+        byId('lbRecordInfo').textContent = 'Menampilkan ' + infoParts.join(' + ') + ' periode ' + state.periode + '.';
 
         var html = '';
         var prevDay = '';
@@ -1703,8 +1970,13 @@
 
           var m = getRowMarks(item);
           html += item.isScheduleRow ? '<tr class="lb-row-jadwal">' : '<tr>';
-          html += '<td class="col-tgl">' + escapeHtml(dateStr) + '</td>';
-          html += '<td class="col-rm">' + escapeHtml(item.noRM || '') + '</td>';
+          if (item.isManualRow) {
+            html += '<td class="col-tgl is-manual-edit" data-edit-manual="' + escapeHtml(item.idRegister) + '" title="Klik untuk edit / hapus baris manual">' + escapeHtml(dateStr) + '</td>';
+            html += '<td class="col-rm is-manual-edit" data-edit-manual="' + escapeHtml(item.idRegister) + '" title="Klik untuk edit / hapus baris manual">' + escapeHtml(item.noRM || '') + '</td>';
+          } else {
+            html += '<td class="col-tgl">' + escapeHtml(dateStr) + '</td>';
+            html += '<td class="col-rm">' + escapeHtml(item.noRM || '') + '</td>';
+          }
 
           for (var b = 0; b < keys.length; b++) {
             var k = keys[b];
@@ -1724,7 +1996,9 @@
 
         var minRows = 14;
         for (var e = rows.length; e < minRows; e++) {
-          html += '<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+          html += '<tr class="lb-row-empty-add" data-add-manual="1" title="Klik baris kosong untuk tambah kegiatan manual">' +
+            '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>' +
+          '</tr>';
         }
 
         tbody.innerHTML = html;
@@ -1751,6 +2025,7 @@
 
         if (!hasLiveBackend()) {
           state.registers = loadLocalPreviewRegisters(state.periode);
+          state.staffPool = loadLocalStaffPool();
           var jLocal = loadLocalJadwalData(state.periode);
           state.jadwalRows = jLocal.rows || [];
           state.calendarHolidays = jLocal.calendarHolidays || {};
@@ -1764,6 +2039,7 @@
         callBackend('getLogbookData', [state.periode], function (res) {
           if (res && res.ok) {
             state.registers = res.items || [];
+            state.staffPool = Array.isArray(res.staffPool) ? res.staffPool : [];
             state.jadwalRows = Array.isArray(res.jadwalRows) ? res.jadwalRows : [];
             state.calendarHolidays = (res.calendarHolidays && typeof res.calendarHolidays === 'object') ? res.calendarHolidays : {};
             state.webAppUrl = res.webAppUrl || state.webAppUrl;
@@ -1839,6 +2115,144 @@
 
       function closeKegiatanLainModal() {
         byId('kegiatanLainModal').classList.remove('open');
+      }
+
+      function getDefaultDateInActivePeriode() {
+        var per = state.periode || getCurrentPeriode();
+        var d = new Date();
+        var curPer = getCurrentPeriode();
+        if (per === curPer) {
+          var dd = d.getDate() < 10 ? '0' + d.getDate() : String(d.getDate());
+          return per + '-' + dd;
+        }
+        return per + '-01';
+      }
+
+      function openManualRowModal(idRegister) {
+        var existing = idRegister ? findManualRowById(idRegister) : null;
+        var marks = existing ? getRowMarks(existing) : null;
+        byId('inpManualRowId').value = existing ? existing.idRegister : '';
+        byId('inpManualLogKey').value = existing ? existing.logKey : '';
+        byId('manualRowTitle').textContent = existing ? 'Edit / Hapus Kegiatan Manual' : 'Tambah Kegiatan Manual Logbook';
+        byId('btnDeleteManualRow').style.display = existing ? 'inline-flex' : 'none';
+
+        byId('inpManualTanggal').value = existing ? (toIsoYmdDate(existing.tanggalOperasi) || getDefaultDateInActivePeriode()) : getDefaultDateInActivePeriode();
+        byId('inpManualNoRM').value = existing ? (existing.noRM || '') : '';
+        byId('inpManualLain').value = marks ? (marks.lain || '') : '';
+
+        var bIds = ['chkManB01', 'chkManB02', 'chkManB03', 'chkManB04', 'chkManB05', 'chkManB06', 'chkManB07'];
+        var bKeys = ['b01', 'b02', 'b03', 'b04', 'b05', 'b06', 'b07'];
+        for (var i = 0; i < bIds.length; i++) {
+          var checked = marks ? (String(marks[bKeys[i]] || '').trim() === '1') : (i < 4);
+          byId(bIds[i]).checked = checked;
+        }
+        byId('chkManReadmisi').checked = marks ? !!String(marks.readmisi || '').trim() : false;
+        byId('chkManPrb').checked = marks ? !!String(marks.prb || '').trim() : false;
+        byId('chkManCp').checked = marks ? !!String(marks.cp || '').trim() : false;
+
+        byId('manualRowModal').classList.add('open');
+        byId('inpManualNoRM').focus();
+      }
+
+      function closeManualRowModal() {
+        byId('manualRowModal').classList.remove('open');
+      }
+
+      function saveManualRowForm() {
+        var tglIso = toIsoYmdDate(byId('inpManualTanggal').value);
+        if (!tglIso) {
+          showToast('Pilih tanggal kegiatan terlebih dahulu.', 'warn');
+          return;
+        }
+        var perFromDate = tglIso.slice(0, 7);
+        if (perFromDate !== state.periode) {
+          showToast('Tanggal harus berada di bulan aktif (' + state.periode + ').', 'warn');
+          return;
+        }
+        var rowId = String(byId('inpManualRowId').value || '').trim();
+        var isNew = !rowId;
+        if (!rowId) {
+          rowId = 'MAN-' + Date.now();
+        }
+        var existingRow = !isNew ? findManualRowById(rowId) : null;
+        var staffKeyVal = (existingRow && existingRow.staffKey) ? existingRow.staffKey : normalizeStaffKey(state.staffFilter);
+        var lk = String(byId('inpManualLogKey').value || '').trim() || (state.periode + '|' + staffKeyVal + '|' + rowId);
+
+        var storedObj = {
+          periode: state.periode || getCurrentPeriode(),
+          staffKey: staffKeyVal,
+          idRegister: rowId,
+          tanggal: tglIso,
+          noRM: String(byId('inpManualNoRM').value || '').trim(),
+          b01: byId('chkManB01').checked ? '1' : '',
+          b02: byId('chkManB02').checked ? '1' : '',
+          b03: byId('chkManB03').checked ? '1' : '',
+          b04: byId('chkManB04').checked ? '1' : '',
+          b05: byId('chkManB05').checked ? '1' : '',
+          b06: byId('chkManB06').checked ? '1' : '',
+          b07: byId('chkManB07').checked ? '1' : '',
+          readmisi: byId('chkManReadmisi').checked ? '✓' : '',
+          prb: byId('chkManPrb').checked ? '✓' : '',
+          cp: byId('chkManCp').checked ? '✓' : '',
+          lain: String(byId('inpManualLain').value || '').trim(),
+          isManual: true
+        };
+
+        state.marks[lk] = storedObj;
+        saveMarks();
+        closeManualRowModal();
+        renderLogbookTable();
+
+        if (!hasLiveBackend()) {
+          showToast(isNew ? 'Baris manual ditambahkan.' : 'Baris manual diperbarui.', 'success');
+          return;
+        }
+
+        callBackend('saveLogbookMark', [{
+          logKey: lk,
+          periode: storedObj.periode,
+          staffKey: storedObj.staffKey,
+          idRegister: storedObj.idRegister,
+          tanggal: storedObj.tanggal,
+          noRM: storedObj.noRM,
+          b01: storedObj.b01,
+          b02: storedObj.b02,
+          b03: storedObj.b03,
+          b04: storedObj.b04,
+          b05: storedObj.b05,
+          b06: storedObj.b06,
+          b07: storedObj.b07,
+          readmisi: storedObj.readmisi,
+          prb: storedObj.prb,
+          cp: storedObj.cp,
+          lain: storedObj.lain
+        }], function () {
+          showToast(isNew ? 'Baris manual disimpan ke Google Sheets.' : 'Perubahan baris manual disimpan.', 'success');
+        }, function (err) {
+          showToast('Gagal menyimpan baris manual ke Sheets: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
+      }
+
+      function deleteActiveManualRow() {
+        var rowId = String(byId('inpManualRowId').value || '').trim();
+        var lk = String(byId('inpManualLogKey').value || '').trim();
+        if (!rowId || !lk) return;
+
+        delete state.marks[lk];
+        saveMarks();
+        closeManualRowModal();
+        renderLogbookTable();
+
+        if (!hasLiveBackend()) {
+          showToast('Baris manual dihapus.', 'success');
+          return;
+        }
+
+        callBackend('deleteLogbookMark', [lk], function () {
+          showToast('Baris manual dihapus dari Google Sheets.', 'success');
+        }, function (err) {
+          showToast('Gagal menghapus dari Sheets: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
       }
 
       function exportLogbookCsv() {
@@ -1990,7 +2404,43 @@
           renderLogbookTable();
         });
 
+        byId('btnAddManualLogbook').addEventListener('click', function () {
+          if (!state.isAdmin) {
+            openLbAuthModal();
+            showToast('Silakan login terlebih dahulu untuk menambah kegiatan manual.', 'info');
+            return;
+          }
+          openManualRowModal('');
+        });
+        byId('btnCloseManualRow').addEventListener('click', closeManualRowModal);
+        byId('btnCancelManualRow').addEventListener('click', closeManualRowModal);
+        byId('manualRowForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          saveManualRowForm();
+        });
+        byId('btnDeleteManualRow').addEventListener('click', deleteActiveManualRow);
+
         byId('lbImplBody').addEventListener('click', function (ev) {
+          var emptyTr = ev.target.closest('tr[data-add-manual="1"]');
+          if (emptyTr) {
+            if (!state.isAdmin) {
+              showToast('Mode Baca aktif. Klik "Login Admin" untuk menambah kegiatan manual.', 'info');
+              return;
+            }
+            openManualRowModal('');
+            return;
+          }
+
+          var editManCell = ev.target.closest('[data-edit-manual]');
+          if (editManCell) {
+            if (!state.isAdmin) {
+              showToast('Mode Baca aktif. Klik "Login Admin" untuk mengedit baris manual.', 'info');
+              return;
+            }
+            openManualRowModal(editManCell.getAttribute('data-edit-manual'));
+            return;
+          }
+
           var markCell = ev.target.closest('[data-mark-id]');
           if (markCell) {
             if (!state.isAdmin) {
