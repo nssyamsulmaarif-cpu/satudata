@@ -1730,7 +1730,10 @@
   <!-- Gerbang Login & Register Admin -->
   <div id="adminAuthOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authHeadingTitle">
     <div class="auth-card">
-      <div class="auth-brand-pill">RegisterOK &bull; Kamar Operasi</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <div class="auth-brand-pill" style="margin-bottom:0;">RegisterOK &bull; Kamar Operasi</div>
+        <span id="authSheetsConnBadge" style="font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:#FEF3C7; color:#92400E;">Pratinjau Lokal</span>
+      </div>
       <h1 class="auth-title" id="authHeadingTitle">Login</h1>
       <p class="auth-subtitle" id="authSubTitle">Selamat datang kembali di aplikasi</p>
 
@@ -1741,7 +1744,7 @@
 
       <div id="authErrorBox" class="auth-error-box"></div>
       <div id="authForgotBox" class="auth-info-box">
-        Lupa password? Hubungi Admin utama untuk mereset sandi melalui tab <strong>Pengaturan &rarr; Keamanan &amp; Akun Admin</strong> atau hapus properti <code>REGISTEROK_ADMIN_USERS_JSON</code> di Script Properties Apps Script agar kembali ke bawaan (<code>admin</code> / <code>admin123</code>).
+        Lupa password? Hubungi Admin utama untuk mereset sandi melalui tab <strong>Pengaturan &rarr; Keamanan &amp; Akun Admin</strong>, atau buka Google Sheets tab <strong><code>AkunAdmin</code></strong> lalu isi password sementara pada kolom <code>PasswordHash</code>.
       </div>
 
       <!-- Form Login -->
@@ -1816,7 +1819,7 @@
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               </svg>
             </span>
-            <input type="text" id="authRegAccessCode" class="auth-input" placeholder="Kode otorisasi (bawaan: OK-ADMIN)" required>
+            <input type="text" id="authRegAccessCode" class="auth-input" placeholder="Masukkan kode akses dari Google Sheet / Admin" required>
           </div>
         </div>
 
@@ -1871,6 +1874,17 @@
           Sudah punya akun? <button type="button" class="auth-link-btn" data-auth-mode="login">Sign in</button>
         </div>
       </form>
+
+      <div id="authExternalConnWrap" style="margin-top:16px; padding-top:12px; border-top:1px solid #F3F4F6; text-align:center;">
+        <button type="button" class="auth-link-btn" id="btnToggleAuthGasConn" style="font-size:11.5px; color:#0284C7;">Atur Link Google Sheets (/exec)</button>
+        <div id="authGasConnBox" style="display:none; margin-top:10px; text-align:left; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:10px;">
+          <div style="font-size:11px; color:#475569; margin-bottom:6px;">Tempel URL Web App Apps Script (<code>/exec</code>) agar Login &amp; Register langsung tersimpan ke Google Sheets:</div>
+          <div style="display:flex; gap:6px;">
+            <input type="url" id="authGasExecInput" class="form-control" style="height:34px; font-size:11.5px; padding:0 10px; flex:1;" placeholder="https://script.google.com/macros/s/.../exec">
+            <button type="button" id="btnSaveAuthGasExec" class="btn btn-primary btn-sm" style="height:34px; padding:0 12px;">Hubungkan</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2320,24 +2334,29 @@
                 <span class="accordion-badge">9 Kolom</span>
               </summary>
               <div class="form-group">
-                <label class="form-label" for="fieldDokterOperator">Dokter Operator</label>
-                <select id="fieldDokterOperator" data-single-kat="DokterOperator" class="form-control"></select>
+                <label class="form-label" for="fieldDokterOperator">Dokter Operator (Bisa Multiple Pilihan)</label>
+                <select class="form-control" data-multi-field="fieldDokterOperator" data-multi-kat="DokterOperator" aria-label="Pilih Dokter Operator"></select>
+                <input type="text" id="fieldDokterOperator" data-multi-input="DokterOperator" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 Dokter Operator atau ketik manual">
               </div>
               <div class="form-group">
-                <label class="form-label" for="fieldDokterAnestesi">Dokter Anestesi</label>
-                <select id="fieldDokterAnestesi" data-single-kat="DokterAnestesi" class="form-control"></select>
+                <label class="form-label" for="fieldDokterAnestesi">Dokter Anestesi (Bisa Multiple Pilihan)</label>
+                <select class="form-control" data-multi-field="fieldDokterAnestesi" data-multi-kat="DokterAnestesi" aria-label="Pilih Dokter Anestesi"></select>
+                <input type="text" id="fieldDokterAnestesi" data-multi-input="DokterAnestesi" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 Dokter Anestesi atau ketik manual">
               </div>
               <div class="form-group">
-                <label class="form-label" for="fieldAsisten1">Asisten 1</label>
-                <select id="fieldAsisten1" data-single-kat="Asisten" class="form-control"></select>
+                <label class="form-label" for="fieldAsisten1">Asisten 1 (Bisa Multiple Pilihan)</label>
+                <select class="form-control" data-multi-field="fieldAsisten1" data-multi-kat="Asisten" aria-label="Pilih Asisten 1"></select>
+                <input type="text" id="fieldAsisten1" data-multi-input="Asisten" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 Asisten 1 atau ketik manual">
               </div>
               <div class="form-group">
-                <label class="form-label" for="fieldAsisten2">Asisten 2</label>
-                <select id="fieldAsisten2" data-single-kat="Asisten" class="form-control"></select>
+                <label class="form-label" for="fieldAsisten2">Asisten 2 (Bisa Multiple Pilihan)</label>
+                <select class="form-control" data-multi-field="fieldAsisten2" data-multi-kat="Asisten" aria-label="Pilih Asisten 2"></select>
+                <input type="text" id="fieldAsisten2" data-multi-input="Asisten" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 Asisten 2 atau ketik manual">
               </div>
               <div class="form-group">
-                <label class="form-label" for="fieldInstrumen">Instrumen (Perawat)</label>
-                <select id="fieldInstrumen" data-single-kat="Instrumen" class="form-control"></select>
+                <label class="form-label" for="fieldInstrumen">Instrumen / Perawat (Bisa Multiple Pilihan)</label>
+                <select class="form-control" data-multi-field="fieldInstrumen" data-multi-kat="Instrumen" aria-label="Pilih Instrumen"></select>
+                <input type="text" id="fieldInstrumen" data-multi-input="Instrumen" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 Instrumen atau ketik manual">
               </div>
               <div class="form-group">
                 <label class="form-label" for="fieldSirkuler">Sirkuler (Bisa Multiple Pilihan)</label>
@@ -2345,8 +2364,9 @@
                 <input type="text" id="fieldSirkuler" data-multi-input="Sirkuler" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 Sirkuler atau ketik manual">
               </div>
               <div class="form-group">
-                <label class="form-label" for="fieldPenata">Penata Anestesi</label>
-                <select id="fieldPenata" data-single-kat="Penata" class="form-control"></select>
+                <label class="form-label" for="fieldPenata">Penata Anestesi (Bisa Multiple Pilihan)</label>
+                <select class="form-control" data-multi-field="fieldPenata" data-multi-kat="Penata" aria-label="Pilih Penata Anestesi"></select>
+                <input type="text" id="fieldPenata" data-multi-input="Penata" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 Penata Anestesi atau ketik manual">
               </div>
               <div class="form-grid-2">
                 <div class="form-group" style="margin-bottom:0;">
@@ -2508,8 +2528,9 @@
                 <select id="fieldCauter" data-single-kat="Cauter" class="form-control"></select>
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" for="fieldPenggunaan">Penggunaan / Keterangan</label>
-                <select id="fieldPenggunaan" data-single-kat="Penggunaan" class="form-control"></select>
+                <label class="form-label" for="fieldPenggunaan">Penggunaan / Keterangan (Bisa Multiple Pilihan)</label>
+                <select class="form-control" data-multi-field="fieldPenggunaan" data-multi-kat="Penggunaan" aria-label="Pilih Penggunaan / Alat"></select>
+                <input type="text" id="fieldPenggunaan" data-multi-input="Penggunaan" class="form-control" style="margin-top:6px;" placeholder="Pilih lebih dari 1 alat atau ketik manual">
               </div>
             </details>
 
@@ -2593,7 +2614,9 @@
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="helper-text" id="registerCountLabel">Menampilkan 0 data</span>
-              <div style="display:flex; gap:6px; align-items:center;">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnFilterOwnerAll">Semua Data</button>
+                <button type="button" class="btn btn-light btn-sm" id="btnFilterOwnerMine">Inputan Saya</button>
                 <button type="button" class="btn btn-soft-blue btn-sm" id="btnResetDummyPreview" style="display:none;">Isi Data Dummy</button>
                 <button type="button" class="btn btn-light btn-sm" id="btnResetFilter">Reset Filter</button>
               </div>
@@ -3006,6 +3029,7 @@
           tanggal: '',
           status: 'semua',
           periode: getCurrentPeriode(),
+          ownerOnly: false,
           limit: 20,
           offset: 0
         },
@@ -3225,12 +3249,22 @@
 
       function parseCommaTokens(str) {
         var raw = String(str || '').split(',');
+        var merged = [];
+        var degreeRe = /^(a\.?\s*md|s\.?\s*kep|s\.?\s*tr|s\.?\s*km|m\.?\s*kep|m\.?\s*kes|sp\.|sp\b|subsp\b|kl\b|k\.fer\b|amk\b|ns\b|k\b)/i;
+        for (var r = 0; r < raw.length; r++) {
+          var seg = raw[r].trim();
+          if (!seg) continue;
+          if (merged.length > 0 && degreeRe.test(seg)) {
+            merged[merged.length - 1] = merged[merged.length - 1] + ', ' + seg;
+          } else {
+            merged.push(seg);
+          }
+        }
         var out = [];
         var seen = {};
-        for (var i = 0; i < raw.length; i++) {
-          var t = raw[i].trim();
-          if (!t) continue;
-          var low = t.toLowerCase();
+        for (var i = 0; i < merged.length; i++) {
+          var t = merged[i];
+          var low = t.toLowerCase().replace(/\s*,\s*/g, ',');
           if (!seen[low]) {
             seen[low] = true;
             out.push(t);
@@ -3246,7 +3280,7 @@
         function addOpt(v) {
           var val = String(v || '').trim();
           if (!val) return;
-          var low = val.toLowerCase();
+          var low = val.toLowerCase().replace(/\s*,\s*/g, ',').replace(/\s*\.\s*/g, '.').replace(/\s+/g, ' ');
           if (!seen[low]) {
             seen[low] = true;
             out.push(val);
@@ -3303,7 +3337,7 @@
           var selectedTokens = parseCommaTokens(valOf(targetId));
           var selectedMap = {};
           for (var s = 0; s < selectedTokens.length; s++) {
-            selectedMap[selectedTokens[s].toLowerCase()] = true;
+            selectedMap[selectedTokens[s].toLowerCase().replace(/\s*,\s*/g, ',')] = true;
           }
 
           if (options.length === 0) {
@@ -3317,7 +3351,7 @@
           var html = '<option value="">' + escapeHtml(firstLabel) + '</option>';
           for (var o = 0; o < options.length; o++) {
             var opt = options[o];
-            var isSel = !!selectedMap[opt.toLowerCase()];
+            var isSel = !!selectedMap[opt.toLowerCase().replace(/\s*,\s*/g, ',')];
             var optLabel = isSel ? ('✓ ' + opt + ' (hapus)') : opt;
             html += '<option value="' + escapeHtml(opt) + '">' + escapeHtml(optLabel) + '</option>';
           }
@@ -3329,10 +3363,11 @@
       function toggleMultiChoiceValue(targetFieldId, optVal) {
         var val = String(optVal || '').trim();
         if (!val) return;
+        var normTarget = val.toLowerCase().replace(/\s*,\s*/g, ',');
         var tokens = parseCommaTokens(valOf(targetFieldId));
         var idx = -1;
         for (var i = 0; i < tokens.length; i++) {
-          if (tokens[i].toLowerCase() === val.toLowerCase()) {
+          if (tokens[i].toLowerCase().replace(/\s*,\s*/g, ',') === normTarget) {
             idx = i;
             break;
           }
@@ -3514,35 +3549,107 @@
         var prevPer = prevDate.getFullYear() + '-' + (prevDate.getMonth() + 1 < 10 ? '0' : '') + (prevDate.getMonth() + 1);
         var prevIso = prevPer + '-18';
 
+          var perawatNames = [
+            'Ardian Iskandar, S.Kep., Ns',
+            'Edy Candra, Amd.Kep',
+            'Andhita Choti Kusuma, A.Md.Kep.',
+            'Tri Rahayu Wahyuningsih, AMK',
+            "Syamsul Ma'arif, S.Kep.,Ns",
+            'Riyo Nurihsan, S.Kep.,Ns',
+            'Lia Agustin Mayasari',
+            'Miranda Ayu Risang Bestari, S.Tr.Kep.,Ns',
+            'Jatmiko Arif Prabowo, A.Md. Kep.',
+            'Wahdatun Nikmah, A. Md. Kep.',
+            'Retno Kustiyah, A. Md. Kep.',
+            'Rinita Dwi Cahyani, AMK',
+            'Eka Lina Lianasari, A. Md.Kep.',
+            'Arie Kurniawan Hutomo, s. Kep.,Ns',
+            'Wiarti Handayani, s.Kep.,Ns'
+          ];
+          var penataNames = [
+            'Astri Yana, S.Tr.Kes',
+            'Sumirat Nurcahyani, S.Tr.Kep',
+            'Ihda Kusumawati, S.Tr.Kep',
+            'Septiyanti Suryaning Putri, S.Tr.Kep',
+            'Kharisma Novita Dewi, A.Md.Kep'
+          ];
+          var dokterBedahList = [
+            ['dr.Aziz,Sp.B', 'Bedah Umum'],
+            ['dr.Erwin,Sp.B', 'Bedah Umum'],
+            ['dr.Gilang, SP.OT', 'Orthopedi'],
+            ['dr.Basuki,Sp.OT', 'Orthopedi'],
+            ['dr.Evita,Sp.M', 'Mata'],
+            ['dr.Yusuf,Sp.THT.,KL', 'THT-KL'],
+            ['dr.Lukman,Sp.OG', 'Obstetri & Ginekologi'],
+            ['dr.Dradjat,Sp.Og.K.Fer', 'Obstetri & Ginekologi'],
+            ['dr.Deddy,Sp.BM', 'Bedah Mulut'],
+            ['dr.Amelia,Sp.M', 'Mata'],
+            ['dr. Dimas Alan Sp. THT', 'THT-KL'],
+            ['dr. Nastiti Sp. P', 'Paru']
+          ];
+          var dokterAnestesiNames = [
+            'dr.Kuncoro,Sp.An',
+            'dr.Reza,Sp.An',
+            'dr. Galang.Sp.An',
+            'DR. Hari, Sp.An'
+          ];
+          var dpjpSeedList = [];
+          var pilihanSeed = [];
+          var pSeq = 1;
+          for (var db = 0; db < dokterBedahList.length; db++) {
+            dpjpSeedList.push({
+              idDokter: 'DR-' + ('00' + (db + 1)).slice(-3),
+              namaDPJP: dokterBedahList[db][0],
+              spesialisasi: dokterBedahList[db][1],
+              statusAktif: 'Aktif'
+            });
+            pilihanSeed.push({
+              idPilihan: 'PIL-' + ('00' + pSeq).slice(-3),
+              kategori: 'DokterOperator',
+              nilai: dokterBedahList[db][0],
+              statusAktif: 'Aktif'
+            });
+            pSeq++;
+          }
+          for (var da = 0; da < dokterAnestesiNames.length; da++) {
+            pilihanSeed.push({
+              idPilihan: 'PIL-' + ('00' + pSeq).slice(-3),
+              kategori: 'DokterAnestesi',
+              nilai: dokterAnestesiNames[da],
+              statusAktif: 'Aktif'
+            });
+            pSeq++;
+          }
+          var pCats = ['Asisten', 'Instrumen', 'Sirkuler'];
+          for (var pc = 0; pc < pCats.length; pc++) {
+            for (var pn = 0; pn < perawatNames.length; pn++) {
+              pilihanSeed.push({ idPilihan: 'PIL-' + ('00' + pSeq).slice(-3), kategori: pCats[pc], nilai: perawatNames[pn], statusAktif: 'Aktif' });
+              pSeq++;
+            }
+          }
+          for (var pt = 0; pt < penataNames.length; pt++) {
+            pilihanSeed.push({ idPilihan: 'PIL-' + ('00' + pSeq).slice(-3), kategori: 'Penata', nilai: penataNames[pt], statusAktif: 'Aktif' });
+            pSeq++;
+          }
+          var extraOpts = [
+            ['Cauter', 'Cauter Flexibel'], ['Cauter', 'Cauter Bedah Putih'],
+            ['Cauter', 'Monopolar'], ['Cauter', 'Bipolar'],
+            ['Penggunaan', 'Alat Laparoscopy'],
+            ['Penggunaan', 'Alat Colonoscopy'],
+            ['Penggunaan', 'Alat Sonoca'],
+            ['Penggunaan', 'Microscop'],
+            ['Penggunaan', 'Alat Phaco'],
+            ['Penggunaan', 'Alat Urologi'],
+            ['Penggunaan', 'Generator Sonic']
+          ];
+          for (var eo = 0; eo < extraOpts.length; eo++) {
+            pilihanSeed.push({ idPilihan: 'PIL-' + ('00' + pSeq).slice(-3), kategori: extraOpts[eo][0], nilai: extraOpts[eo][1], statusAktif: 'Aktif' });
+            pSeq++;
+          }
+
         return {
-          dpjpList: [
-            { idDokter: 'DR-001', namaDPJP: 'dr. AZIS AIMADUDDIN AL ISLAMY, Sp.B', spesialisasi: 'Bedah Umum', statusAktif: 'Aktif' },
-            { idDokter: 'DR-002', namaDPJP: 'dr. DRADJAT KOERNIAWAN, Sp.OG (K)', spesialisasi: 'Obstetri & Ginekologi', statusAktif: 'Aktif' },
-            { idDokter: 'DR-003', namaDPJP: 'dr. Hendra Gunawan, Sp.OT', spesialisasi: 'Orthopedi', statusAktif: 'Aktif' }
-          ],
-          masterPilihan: [
-            { idPilihan: 'PIL-001', kategori: 'DokterOperator', nilai: 'dr. AZIS AIMADUDDIN AL ISLAMY, Sp.B', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-002', kategori: 'DokterOperator', nilai: 'dr. DRADJAT KOERNIAWAN, Sp.OG (K)', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-003', kategori: 'DokterOperator', nilai: 'dr. Hendra Gunawan, Sp.OT', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-004', kategori: 'DokterAnestesi', nilai: 'dr. Hendra Wijaya, Sp.An', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-005', kategori: 'DokterAnestesi', nilai: 'dr. Maya Sari, Sp.An', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-006', kategori: 'Asisten', nilai: 'Ns. Budi Santoso', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-007', kategori: 'Asisten', nilai: 'Ns. Rina Marlina', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-008', kategori: 'Asisten', nilai: 'Ns. Agus Pratama', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-009', kategori: 'Instrumen', nilai: 'Ns. Dedi Kurniawan', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-010', kategori: 'Instrumen', nilai: 'Ns. Laila Sari', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-011', kategori: 'Sirkuler', nilai: 'Ns. Siti Nurhaliza', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-012', kategori: 'Sirkuler', nilai: 'Ns. Wahyu Hidayat', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-013', kategori: 'Penata', nilai: 'Eko Prasetyo, Amd.Kep', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-014', kategori: 'Penata', nilai: 'Fitri Handayani, Amd.Kep', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-015', kategori: 'Cauter', nilai: 'Cauter Flexibel', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-016', kategori: 'Cauter', nilai: 'Cauter Bedah Putih', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-017', kategori: 'Cauter', nilai: 'Monopolar', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-018', kategori: 'Cauter', nilai: 'Bipolar', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-019', kategori: 'Penggunaan', nilai: 'Operasi Elektif', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-020', kategori: 'Penggunaan', nilai: 'Operasi CITO', statusAktif: 'Aktif' },
-            { idPilihan: 'PIL-021', kategori: 'Penggunaan', nilai: 'Paket OK Standar', statusAktif: 'Aktif' }
-          ],
+          dpjpList: dpjpSeedList,
+          masterPilihan: pilihanSeed,
           yearArchives: [
             { tahun: todayIso.slice(0, 4), spreadsheetId: 'LOCAL-MASTER', spreadsheetUrl: '', namaFile: 'RegisterOK Kamar Operasi - ' + todayIso.slice(0, 4) + ' (Pratinjau)', dibuatPada: todayIso }
           ],
@@ -3553,14 +3660,14 @@
               noRM: '00.07.75.69', namaPasien: 'SITI ASIYAH', noRegistrasi: '261207.0010',
               tanggalRegistrasi: '07-12-2026 05:28:24', noKunjungan: '1020401012612070012',
               waktuMasuk: '07-12-2026 08:29:31', ruangan: 'Kamar Operasi',
-              dpjp: 'dr. AZIS AIMADUDDIN AL ISLAMY, Sp.B', penjamin: 'BPJS / JKN',
+              dpjp: 'dr.Aziz,Sp.B', penjamin: 'BPJS / JKN',
               noKartuPenjamin: '0002321291744', kelas: 'Kelas II', noSEP: '0146R0211226V001795',
               diagnosa: 'Appendisitis Akut', jenisTindakan: 'Appendektomi', jenisAnestesi: '',
               statusOperasi: 'Selesai', catatan: 'Kondisi stabil pasca operasi', sumberScan: 'Barcode + Stiker',
               nik: '3306084509920001', tanggalLahir: '05-09-1992', jenisKelamin: 'P', alamat: 'KUTOARJO PURWOREJO',
-              tanggalOperasi: todayIso, dokterOperator: 'dr. AZIS AIMADUDDIN AL ISLAMY, Sp.B',
-              dokterAnestesi: 'dr. Hendra Wijaya, Sp.An', asisten1: 'Ns. Budi Santoso', asisten2: '',
-              instrumen: 'Ns. Dedi Kurniawan', sirkuler: 'Ns. Siti Nurhaliza', penata: 'Eko Prasetyo, Amd.Kep',
+              tanggalOperasi: todayIso, dokterOperator: 'dr.Aziz,Sp.B',
+              dokterAnestesi: 'dr.Kuncoro,Sp.An', asisten1: 'Ardian Iskandar, S.Kep., Ns', asisten2: '',
+              instrumen: "Syamsul Ma'arif, S.Kep.,Ns", sirkuler: 'Tri Rahayu Wahyuningsih, AMK', penata: 'Astri Yana, S.Tr.Kes',
               timeOut: '08:40 / Ya', needleHolder: '2', scapleHandle: '1', kleamForceps: '4', kocherForceps: '2',
               pincetAnatomis: '2', pincetCirugis: '2', hak: 'Hak Sedang 2', rectangle: '1', bowl: '2',
               kidneyTray: '1', babcock: '1', elice: '0', dukKleam: '4', spongeHolding: '1',
@@ -3568,21 +3675,21 @@
               kassaXRay: '10', kassaPotong: '5', darmkast: '2', benang: 'Vicryl 2-0, Silk 3-0',
               spuit1: '10cc x2', bisturi1: 'No. 15', cauter: 'Cauter Flexibel', netralCauter: 'Paha kiri',
               spuit2: '5cc x1', bisturi2: 'No. 11', bhpLainnya: 'Handscoon 2 psg', kamarOperasi: 'OK 1',
-              penggunaan: 'Operasi Elektif', signOut: '09:30 / Ya'
+              penggunaan: 'Alat Laparoscopy', signOut: '09:30 / Ya', penginput: 'admin'
             },
             {
               sourcePeriode: per, idRegister: 'REG-' + ymd + '-002', waktuInput: todayIso + ' 08:15:00',
               noRM: '00.01.60.88', namaPasien: 'SITI RAHMAH', noRegistrasi: '261210.0021',
               tanggalRegistrasi: '10-12-2026 07:15:00', noKunjungan: '1020401012612100021',
               waktuMasuk: '10-12-2026 08:50:00', ruangan: 'Kasuari',
-              dpjp: 'dr. DRADJAT KOERNIAWAN, Sp.OG (K)', penjamin: 'BPJS / JKN',
+              dpjp: 'dr.Dradjat,Sp.Og.K.Fer', penjamin: 'BPJS / JKN',
               noKartuPenjamin: '0001988123456', kelas: 'Kelas I', noSEP: '0146R021226V002110',
               diagnosa: 'G2P1A0 Hamil Aterm BSC', jenisTindakan: 'Sectio Caesarea (SC)', jenisAnestesi: '',
               statusOperasi: 'Berlangsung', catatan: 'Bayi lahir selamat, lanjut jahit uterus', sumberScan: 'Kamera Live',
               nik: '3306075510030001', tanggalLahir: '15-10-2003', jenisKelamin: 'P', alamat: 'SUMBRESARI 01/09 BANYUURIP PURWOREJO',
-              tanggalOperasi: todayIso, dokterOperator: 'dr. DRADJAT KOERNIAWAN, Sp.OG (K)',
-              dokterAnestesi: 'dr. Maya Sari, Sp.An', asisten1: 'Ns. Rina Marlina', asisten2: 'Ns. Budi Santoso',
-              instrumen: 'Ns. Laila Sari', sirkuler: 'Ns. Wahyu Hidayat', penata: 'Fitri Handayani, Amd.Kep',
+              tanggalOperasi: todayIso, dokterOperator: 'dr.Dradjat,Sp.Og.K.Fer',
+              dokterAnestesi: 'dr.Reza,Sp.An', asisten1: 'Edy Candra, Amd.Kep', asisten2: 'Andhita Choti Kusuma, A.Md.Kep.',
+              instrumen: 'Riyo Nurihsan, S.Kep.,Ns', sirkuler: 'Lia Agustin Mayasari', penata: 'Sumirat Nurcahyani, S.Tr.Kep',
               timeOut: '09:05 / Ya', needleHolder: '3', scapleHandle: '1', kleamForceps: '6', kocherForceps: '4',
               pincetAnatomis: '2', pincetCirugis: '2', hak: 'Hak Besar 2', rectangle: '2', bowl: '2',
               kidneyTray: '1', babcock: '0', elice: '2', dukKleam: '6', spongeHolding: '2',
@@ -3590,21 +3697,21 @@
               kassaXRay: '20', kassaPotong: '10', darmkast: '4', benang: 'Chromic 1, Vicryl 1',
               spuit1: '10cc x2', bisturi1: 'No. 10', cauter: 'Cauter Bedah Putih, Monopolar', netralCauter: 'Paha kanan',
               spuit2: '5cc x2', bisturi2: '0', bhpLainnya: 'Kateter Urin + Suction Tubing', kamarOperasi: 'OK 2',
-              penggunaan: 'Operasi CITO, Paket OK Standar', signOut: ''
+              penggunaan: 'Alat Sonoca, Generator Sonic', signOut: '', penginput: 'admin'
             },
             {
               sourcePeriode: per, idRegister: 'REG-' + ymd + '-003', waktuInput: todayIso + ' 09:05:00',
               noRM: '00.07.86.68', namaPasien: 'ALBIFARDZAN NARENDRA RIZKI', noRegistrasi: '261210.0033',
               tanggalRegistrasi: '10-12-2026 09:00:00', noKunjungan: '1020401012612100033',
               waktuMasuk: '10-12-2026 09:45:00', ruangan: 'Kamar Operasi',
-              dpjp: 'dr. Hendra Gunawan, Sp.OT', penjamin: 'BPJS / JKN',
+              dpjp: 'dr.Gilang, SP.OT', penjamin: 'BPJS / JKN',
               noKartuPenjamin: '0003799038641', kelas: 'Kelas III', noSEP: '0146R021226V001734',
               diagnosa: 'Fraktur Clavicula Dextra', jenisTindakan: 'ORIF Clavicula', jenisAnestesi: '',
               statusOperasi: 'Menunggu', catatan: 'Menunggu jadwal masuk OK 3', sumberScan: 'Smart Paste',
               nik: '3306121804190002', tanggalLahir: '18-04-2019', jenisKelamin: 'L', alamat: 'BAYAN PURWOREJO',
-              tanggalOperasi: todayIso, dokterOperator: 'dr. Hendra Gunawan, Sp.OT',
-              dokterAnestesi: 'dr. Hendra Wijaya, Sp.An', asisten1: 'Ns. Agus Pratama', asisten2: '',
-              instrumen: 'Ns. Dedi Kurniawan', sirkuler: '', penata: 'Eko Prasetyo, Amd.Kep',
+              tanggalOperasi: todayIso, dokterOperator: 'dr.Gilang, SP.OT',
+              dokterAnestesi: 'dr. Galang.Sp.An', asisten1: 'Miranda Ayu Risang Bestari, S.Tr.Kep.,Ns', asisten2: '',
+              instrumen: 'Jatmiko Arif Prabowo, A.Md. Kep.', sirkuler: 'Wiarti Handayani, s.Kep.,Ns', penata: 'Kharisma Novita Dewi, A.Md.Kep',
               timeOut: '', needleHolder: '', scapleHandle: '', kleamForceps: '', kocherForceps: '',
               pincetAnatomis: '', pincetCirugis: '', hak: '', rectangle: '', bowl: '',
               kidneyTray: '', babcock: '', elice: '', dukKleam: '', spongeHolding: '',
@@ -3612,21 +3719,21 @@
               kassaXRay: '', kassaPotong: '', darmkast: '', benang: '',
               spuit1: '', bisturi1: '', cauter: 'Cauter Flexibel', netralCauter: '',
               spuit2: '', bisturi2: '', bhpLainnya: 'Set Plate & Screw', kamarOperasi: 'OK 3',
-              penggunaan: 'Operasi Elektif', signOut: ''
+              penggunaan: 'Alat Urologi', signOut: '', penginput: 'admin'
             },
             {
               sourcePeriode: prevPer, idRegister: 'REG-' + prevIso.replace(/-/g, '') + '-001', waktuInput: prevIso + ' 11:20:00',
               noRM: '00.05.41.12', namaPasien: 'SLAMET WIDODO', noRegistrasi: '261118.0005',
               tanggalRegistrasi: '18-11-2026 10:00:00', noKunjungan: '1020401012611180005',
               waktuMasuk: '18-11-2026 11:15:00', ruangan: 'Cempaka',
-              dpjp: 'dr. AZIS AIMADUDDIN AL ISLAMY, Sp.B', penjamin: 'Umum / Pribadi',
+              dpjp: 'dr.Aziz,Sp.B', penjamin: 'Umum / Pribadi',
               noKartuPenjamin: '', kelas: 'VIP', noSEP: '',
               diagnosa: 'Cholelithiasis', jenisTindakan: 'Laparoskopi Kolesistektomi', jenisAnestesi: '',
               statusOperasi: 'Selesai', catatan: 'Arsip bulan sebelumnya (dummy)', sumberScan: 'Manual',
               nik: '3306011002780003', tanggalLahir: '10-02-1978', jenisKelamin: 'L', alamat: 'PURWOREJO KOTA',
-              tanggalOperasi: prevIso, dokterOperator: 'dr. AZIS AIMADUDDIN AL ISLAMY, Sp.B',
-              dokterAnestesi: 'dr. Maya Sari, Sp.An', asisten1: 'Ns. Budi Santoso', asisten2: '',
-              instrumen: 'Ns. Laila Sari', sirkuler: 'Ns. Siti Nurhaliza', penata: 'Eko Prasetyo, Amd.Kep',
+              tanggalOperasi: prevIso, dokterOperator: 'dr.Aziz,Sp.B',
+              dokterAnestesi: 'DR. Hari, Sp.An', asisten1: 'Ardian Iskandar, S.Kep., Ns', asisten2: '',
+              instrumen: 'Wahdatun Nikmah, A. Md. Kep.', sirkuler: 'Rinita Dwi Cahyani, AMK', penata: 'Kharisma Novita Dewi, A.Md.Kep',
               timeOut: '11:25 / Ya', needleHolder: '2', scapleHandle: '1', kleamForceps: '2', kocherForceps: '2',
               pincetAnatomis: '2', pincetCirugis: '2', hak: 'Hak Kecil 2', rectangle: '1', bowl: '1',
               kidneyTray: '1', babcock: '1', elice: '0', dukKleam: '4', spongeHolding: '1',
@@ -3634,7 +3741,7 @@
               kassaXRay: '10', kassaPotong: '5', darmkast: '0', benang: 'Vicryl 3-0',
               spuit1: '10cc x1', bisturi1: 'No. 11', cauter: 'Cauter Flexibel, Bipolar', netralCauter: 'Paha kiri',
               spuit2: '0', bisturi2: '0', bhpLainnya: 'Clip Titanium', kamarOperasi: 'RR',
-              penggunaan: 'Paket OK Standar', signOut: '12:45 / Ya'
+              penggunaan: 'Alat Laparoscopy, Microscop', signOut: '12:45 / Ya', penginput: 'admin'
             }
           ]
         };
@@ -3711,7 +3818,18 @@
             var rawSaved = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
             if (rawSaved) {
               var parsed = JSON.parse(rawSaved);
-              if (parsed && Array.isArray(parsed.registers) && parsed.registers.length > 0) {
+              var isLegacyDummy = rawSaved.indexOf('Ns. Budi Santoso') !== -1 ||
+                rawSaved.indexOf('Ns. Agus Pratama') !== -1 ||
+                rawSaved.indexOf('Eko Prasetyo') !== -1 ||
+                rawSaved.indexOf('Fitri Handayani') !== -1 ||
+                rawSaved.indexOf('khamami') !== -1 ||
+                rawSaved.indexOf('Hendra Wijaya') !== -1 ||
+                rawSaved.indexOf('Maya Sari') !== -1 ||
+                rawSaved.indexOf('Hendra Gunawan') !== -1 ||
+                rawSaved.indexOf('AZIS AIMADUDDIN') !== -1 ||
+                rawSaved.indexOf('Operasi Elektif') !== -1 ||
+                rawSaved.indexOf('Wiarti Handayani') === -1;
+              if (parsed && Array.isArray(parsed.registers) && parsed.registers.length > 0 && !isLegacyDummy) {
                 appState.dpjpList = parsed.dpjpList || seed.dpjpList;
                 appState.masterPilihan = parsed.masterPilihan || seed.masterPilihan;
                 appState.pilihanByKategori = {};
@@ -3915,8 +4033,10 @@
               (item.timeOut ? '<div class="meta-row"><span class="meta-key">Time Out</span><span class="meta-val">' + escapeHtml(item.timeOut) + '</span></div>' : '') +
             '</div>' +
             '<div class="patient-card-footer">' +
-              '<span style="font-size:11px; color:var(--text-muted);">Sheet: ' + escapeHtml(item.sourcePeriode || appState.activePeriode || '-') + '</span>' +
-              '<span style="font-size:11px; font-weight:600; color:var(--primary);">Ketuk untuk Detail / Edit</span>' +
+              '<span style="font-size:11px; color:var(--text-muted);">Sheet: ' + escapeHtml(item.sourcePeriode || appState.activePeriode || '-') + ' • Oleh: ' + escapeHtml(item.penginput || 'admin') + '</span>' +
+              (canCurrentUserEditRecord(item)
+                ? '<div style="display:flex; gap:6px; align-items:center;"><button type="button" class="btn btn-soft-blue btn-sm" style="padding:3px 9px; font-size:11px;" data-action="edit-record" data-id="' + escapeHtml(item.idRegister) + '">Edit</button><span style="font-size:11px; font-weight:600; color:var(--primary);">Detail</span></div>'
+                : '<span style="font-size:11px; font-weight:600; color:var(--text-muted);">Baca saja (Milik ' + escapeHtml(item.penginput || 'admin') + ')</span>') +
             '</div>' +
           '</article>';
       }
@@ -3968,6 +4088,7 @@
         cols.push(['Penjamin', 'penjamin', '']);
         cols.push(['No. SEP', 'noSEP', 'mono']);
         cols.push(['NIK', 'nik', 'mono']);
+        cols.push(['Penginput', 'penginput', '']);
         cols.push(['ID Register', 'idRegister', 'mono']);
         return cols;
       }
@@ -3980,12 +4101,17 @@
           if (cols[c][2].indexOf('col-sticky-1') !== -1) thCls = ' class="col-sticky-1"';
           else if (cols[c][2].indexOf('col-sticky-2') !== -1) thCls = ' class="col-sticky-2"';
           thead += '<th' + thCls + '>' + escapeHtml(cols[c][0]) + '</th>';
+          if (c === 1) {
+            thead += '<th style="min-width:128px;">Aksi</th>';
+          }
         }
         thead += '</tr></thead>';
 
         var tbody = '<tbody>';
         for (var r = 0; r < items.length; r++) {
           var item = items[r];
+          var editable = canCurrentUserEditRecord(item);
+          var ownerLabel = String(item.penginput || '').trim() || 'admin';
           tbody += '<tr data-action="open-detail" data-id="' + escapeHtml(item.idRegister) + '" title="Ketuk untuk Detail / Edit">';
           for (var c2 = 0; c2 < cols.length; c2++) {
             var key = cols[c2][1];
@@ -4000,6 +4126,16 @@
               cellHtml = escapeHtml(rawVal || '');
             }
             tbody += '<td' + (cls && cls !== 'col-status' ? ' class="' + cls + '"' : '') + '>' + cellHtml + '</td>';
+            if (c2 === 1) {
+              tbody += '<td style="white-space:nowrap;">' +
+                '<div style="display:flex; gap:4px; align-items:center;">' +
+                  '<button type="button" class="btn btn-light btn-sm" style="padding:3px 7px; font-size:11px;" data-action="open-detail" data-id="' + escapeHtml(item.idRegister) + '">Detail</button>' +
+                  (editable
+                    ? '<button type="button" class="btn btn-soft-blue btn-sm" style="padding:3px 8px; font-size:11px;" data-action="edit-record" data-id="' + escapeHtml(item.idRegister) + '">Edit</button>'
+                    : '<span style="font-size:11px; color:var(--text-muted); padding:0 4px;" title="Hanya penginput (' + escapeHtml(ownerLabel) + ') atau Admin yang dapat mengedit">Milik ' + escapeHtml(ownerLabel) + '</span>') +
+                '</div>' +
+              '</td>';
+            }
           }
           tbody += '</tr>';
         }
@@ -4013,26 +4149,44 @@
         var loadMoreWrap = byId('loadMoreWrap');
         var btnTable = byId('btnRegViewTable');
         var btnCard = byId('btnRegViewCard');
+        var btnOwnerAll = byId('btnFilterOwnerAll');
+        var btnOwnerMine = byId('btnFilterOwnerMine');
 
         if (btnTable && btnCard) {
           btnTable.className = 'btn btn-sm ' + (appState.registerViewMode === 'table' ? 'btn-primary' : 'btn-light');
           btnCard.className = 'btn btn-sm ' + (appState.registerViewMode === 'card' ? 'btn-primary' : 'btn-light');
         }
+        if (btnOwnerAll && btnOwnerMine) {
+          btnOwnerAll.className = 'btn btn-sm ' + (!appState.filters.ownerOnly ? 'btn-primary' : 'btn-light');
+          btnOwnerMine.className = 'btn btn-sm ' + (appState.filters.ownerOnly ? 'btn-primary' : 'btn-light');
+        }
 
-        countLabel.textContent = 'Menampilkan ' + appState.registers.length + ' dari ' + appState.totalFiltered + ' data';
+        var displayList = appState.registers;
+        if (appState.filters.ownerOnly) {
+          var meLow = getCurrentActorUsername().toLowerCase();
+          displayList = appState.registers.filter(function (x) {
+            return String((x && x.penginput) || '').trim().toLowerCase() === meLow;
+          });
+          countLabel.textContent = 'Menampilkan ' + displayList.length + ' inputan saya (' + (getCurrentActorUsername() || '-') + ') dari ' + appState.registers.length + ' data termuat';
+        } else {
+          countLabel.textContent = 'Menampilkan ' + appState.registers.length + ' dari ' + appState.totalFiltered + ' data';
+        }
 
-        if (appState.registers.length === 0) {
-          container.innerHTML = '<div class="empty-state">Tidak ada data yang cocok dengan filter pencarian.</div>';
+        if (displayList.length === 0) {
+          var emptyMsg = appState.filters.ownerOnly
+            ? 'Belum ada data register yang diinput oleh akun "' + escapeHtml(getCurrentActorUsername() || '-') + '" pada filter ini.'
+            : 'Tidak ada data yang cocok dengan filter pencarian.';
+          container.innerHTML = '<div class="empty-state">' + emptyMsg + '</div>';
           loadMoreWrap.style.display = 'none';
           return;
         }
 
         if (appState.registerViewMode === 'table') {
-          container.innerHTML = buildRegisterTableHtml(appState.registers);
+          container.innerHTML = buildRegisterTableHtml(displayList);
         } else {
           var html = '';
-          for (var i = 0; i < appState.registers.length; i++) {
-            html += buildPatientCardHtml(appState.registers[i]);
+          for (var i = 0; i < displayList.length; i++) {
+            html += buildPatientCardHtml(displayList[i]);
           }
           container.innerHTML = html;
         }
@@ -5395,7 +5549,9 @@
           statusOperasi: valOf('fieldStatusOperasi') || 'Menunggu',
           catatan: valOf('fieldCatatan'),
           sumberScan: valOf('fieldSumberScan') || 'Manual',
-          tanggalOperasi: tglOperasi
+          tanggalOperasi: tglOperasi,
+          authToken: (appState.authSession && appState.authSession.token) || '',
+          penginput: (appState.authSession && appState.authSession.username) || ''
         };
 
         var extraLists = [TEAM_FIELDS, INSTRUMEN_FIELDS, BHP_FIELDS];
@@ -5439,6 +5595,7 @@
             for (var i = 0; i < appState.localAllRegisters.length; i++) {
               if (appState.localAllRegisters[i].idRegister === editingId) {
                 payload.waktuInput = appState.localAllRegisters[i].waktuInput;
+                payload.penginput = appState.localAllRegisters[i].penginput || payload.penginput || 'admin';
                 appState.localAllRegisters[i] = payload;
                 break;
               }
@@ -5446,6 +5603,7 @@
           } else {
             payload.idRegister = appState.nextId;
             payload.waktuInput = new Date().toISOString().slice(0, 19).replace('T', ' ');
+            payload.penginput = payload.penginput || 'admin';
             appState.localAllRegisters.unshift(payload);
             appState.nextId = formatLocalNextId();
           }
@@ -5661,7 +5819,8 @@
           ['Instrumen Bedah', buildNonEmptySummaryList(found, INSTRUMEN_FIELDS) || '-'],
           ['Kassa & BHP', buildNonEmptySummaryList(found, BHP_FIELDS) || '-'],
           ['Catatan', found.catatan || '-'],
-          ['Sumber Input', found.sumberScan || '-']
+          ['Sumber Input', found.sumberScan || '-'],
+          ['Penginput', found.penginput || '-']
         ];
 
         var infoHtml = '<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">';
@@ -5674,20 +5833,32 @@
         }
         infoHtml += '</div>';
 
+        var canEdit = canCurrentUserEditRecord(found);
+        var ownerText = String(found.penginput || '').trim() || 'admin';
         var statusOptions = ['Menunggu', 'Berlangsung', 'Selesai', 'Batal'];
-        var statusHtml = '<div class="section-divider">Ubah Status Operasi Cepat</div><div class="status-pill-group">';
-        for (var s = 0; s < statusOptions.length; s++) {
-          var stName = statusOptions[s];
-          var isCur = found.statusOperasi === stName;
-          statusHtml += '<button type="button" class="btn ' + (isCur ? 'btn-primary' : 'btn-light') + ' btn-sm" data-action="quick-status" data-status="' + escapeHtml(stName) + '" data-id="' + escapeHtml(found.idRegister) + '">' + escapeHtml(stName) + '</button>';
-        }
-        statusHtml += '</div>';
+        var statusHtml = '';
+        var actionsHtml = '';
 
-        var actionsHtml = '' +
-          '<div style="display:flex; gap:8px; margin-top:14px;">' +
-            '<button type="button" class="btn btn-soft-blue" style="flex:1;" data-action="edit-record" data-id="' + escapeHtml(found.idRegister) + '">Edit Lengkap</button>' +
-            '<button type="button" class="btn btn-danger-soft" style="flex:1;" data-action="delete-record" data-id="' + escapeHtml(found.idRegister) + '">Hapus</button>' +
-          '</div>';
+        if (canEdit) {
+          statusHtml = '<div class="section-divider">Ubah Status Operasi Cepat</div><div class="status-pill-group">';
+          for (var s = 0; s < statusOptions.length; s++) {
+            var stName = statusOptions[s];
+            var isCur = found.statusOperasi === stName;
+            statusHtml += '<button type="button" class="btn ' + (isCur ? 'btn-primary' : 'btn-light') + ' btn-sm" data-action="quick-status" data-status="' + escapeHtml(stName) + '" data-id="' + escapeHtml(found.idRegister) + '">' + escapeHtml(stName) + '</button>';
+          }
+          statusHtml += '</div>';
+
+          actionsHtml = '' +
+            '<div style="display:flex; gap:8px; margin-top:14px;">' +
+              '<button type="button" class="btn btn-soft-blue" style="flex:1;" data-action="edit-record" data-id="' + escapeHtml(found.idRegister) + '">Edit Lengkap</button>' +
+              '<button type="button" class="btn btn-danger-soft" style="flex:1;" data-action="delete-record" data-id="' + escapeHtml(found.idRegister) + '">Hapus</button>' +
+            '</div>';
+        } else {
+          actionsHtml = '' +
+            '<div style="margin-top:14px; padding:10px 12px; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0; font-size:12px; color:#475569;">' +
+              '<strong>Mode Baca Saja:</strong> Data ini diinput oleh <strong>' + escapeHtml(ownerText) + '</strong>. Hanya akun penginput atau <strong>Admin</strong> yang dapat mengubah atau menghapus register ini.' +
+            '</div>';
+        }
 
         byId('modalTitle').textContent = found.namaPasien;
         byId('modalBody').innerHTML = infoHtml + statusHtml + actionsHtml;
@@ -5701,6 +5872,10 @@
 
       function handleQuickStatusChange(idRegister, newStatus, btnEl) {
         var targetItem = findRegisterById(idRegister);
+        if (!canCurrentUserEditRecord(targetItem)) {
+          showToast(getEditDeniedMessage(targetItem), 'warn');
+          return;
+        }
         var sourcePeriode = (targetItem && targetItem.sourcePeriode) ? targetItem.sourcePeriode : appState.activePeriode;
 
         if (!hasLiveBackend()) {
@@ -5719,8 +5894,9 @@
           return;
         }
 
+        var authToken = (appState.authSession && appState.authSession.token) || '';
         setButtonBusy(btnEl, true, '...', newStatus);
-        callBackend('updateRegisterStatus', [idRegister, newStatus, sourcePeriode], function (res) {
+        callBackend('updateRegisterStatus', [idRegister, newStatus, sourcePeriode, authToken], function (res) {
           if (res && res.ok && res.item) {
             for (var i = 0; i < appState.registers.length; i++) {
               if (appState.registers[i].idRegister === res.item.idRegister) {
@@ -5742,6 +5918,10 @@
       function loadRecordIntoEditForm(idRegister) {
         var item = findRegisterById(idRegister);
         if (!item) return;
+        if (!canCurrentUserEditRecord(item)) {
+          showToast(getEditDeniedMessage(item), 'warn');
+          return;
+        }
 
         closeDetailModal();
         setVal('fieldEditingId', item.idRegister);
@@ -5791,6 +5971,10 @@
 
       function executeDeleteRecord(idRegister) {
         var targetItem = findRegisterById(idRegister);
+        if (!canCurrentUserEditRecord(targetItem)) {
+          showToast(getEditDeniedMessage(targetItem), 'warn');
+          return;
+        }
         var sourcePeriode = (targetItem && targetItem.sourcePeriode) ? targetItem.sourcePeriode : appState.activePeriode;
 
         if (!hasLiveBackend()) {
@@ -5805,7 +5989,8 @@
           return;
         }
 
-        callBackend('deleteRegister', [idRegister, sourcePeriode], function (res) {
+        var authToken = (appState.authSession && appState.authSession.token) || '';
+        callBackend('deleteRegister', [idRegister, sourcePeriode, authToken], function (res) {
           if (res && res.ok) {
             appState.registers = appState.registers.filter(function (x) {
               return x.idRegister !== idRegister;
@@ -6113,6 +6298,41 @@
       /* =====================================================================
        * KEAMANAN & AUTENTIKASI ADMIN (TAHAN REFRESH + LOGIN & REGISTER)
        * ===================================================================== */
+      function getCurrentActorUsername() {
+        var u = appState.authSession && appState.authSession.username;
+        return String(u || '').trim();
+      }
+
+      function getCurrentActorRole() {
+        var sess = appState.authSession;
+        if (!sess) return 'Petugas';
+        var uLow = String(sess.username || '').trim().toLowerCase();
+        var rLow = String(sess.role || '').trim().toLowerCase();
+        if (uLow === 'admin' || rLow === 'admin') return 'Admin';
+        return 'Petugas';
+      }
+
+      function formatActorBadgeText(sess) {
+        if (!sess || !sess.username) return 'Admin';
+        var uLow = String(sess.username).trim().toLowerCase();
+        var rLow = String(sess.role || '').trim().toLowerCase();
+        var roleLabel = (uLow === 'admin' || rLow === 'admin') ? 'Admin' : 'Petugas';
+        return sess.username + ' (' + roleLabel + ')';
+      }
+
+      function canCurrentUserEditRecord(item) {
+        if (!appState.authSession || !appState.authSession.username) return false;
+        if (getCurrentActorRole() === 'Admin') return true;
+        var actorLow = getCurrentActorUsername().toLowerCase();
+        var ownerLow = String((item && item.penginput) || '').trim().toLowerCase();
+        return Boolean(actorLow && ownerLow && actorLow === ownerLow);
+      }
+
+      function getEditDeniedMessage(item) {
+        var owner = String((item && item.penginput) || 'admin').trim() || 'admin';
+        return 'Hanya penginput (' + owner + ') atau Admin yang dapat mengedit/menghapus data ini.';
+      }
+
       function getStoredAdminSession() {
         var nowMs = Date.now();
         var sources = [localStorage, sessionStorage];
@@ -6142,7 +6362,7 @@
           }
         } catch (e) {}
         var badge = byId('adminUserBadge');
-        if (badge) badge.textContent = (sess && sess.username) ? sess.username : 'Admin';
+        if (badge) badge.textContent = formatActorBadgeText(sess);
       }
 
       function clearAdminSession() {
@@ -6159,7 +6379,7 @@
             if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
           }
         } catch (e) {}
-        var initMap = { admin: { username: 'admin', pass: 'admin123' } };
+        var initMap = { admin: { username: 'admin', pass: 'admin123', role: 'Admin' } };
         try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(initMap)); } catch (e) {}
         return initMap;
       }
@@ -6203,7 +6423,7 @@
       function unlockAppAfterAuth(sess, isFreshLogin) {
         appState.authSession = sess;
         var badge = byId('adminUserBadge');
-        if (badge) badge.textContent = (sess && sess.username) ? sess.username : 'Admin';
+        if (badge) badge.textContent = formatActorBadgeText(sess);
         byId('adminAuthOverlay').classList.remove('open');
         byId('appShellRoot').style.display = 'block';
         if (isFreshLogin) {
@@ -6215,8 +6435,27 @@
         clearAdminSession();
         byId('appShellRoot').style.display = 'none';
         setAuthMode('login');
+        updateAuthSheetsConnUi();
         byId('adminAuthOverlay').classList.add('open');
         if (msg) showAuthError(msg);
+      }
+
+      function updateAuthSheetsConnUi() {
+        var badge = byId('authSheetsConnBadge');
+        var extWrap = byId('authExternalConnWrap');
+        var inp = byId('authGasExecInput');
+        if (inp) inp.value = getGasApiUrl();
+        if (extWrap) extWrap.style.display = appState.isGas ? 'none' : 'block';
+        if (!badge) return;
+        if (hasLiveBackend()) {
+          badge.textContent = 'Terhubung Google Sheets';
+          badge.style.background = '#D1FAE5';
+          badge.style.color = '#065F46';
+        } else {
+          badge.textContent = 'Pratinjau Lokal';
+          badge.style.background = '#FEF3C7';
+          badge.style.color = '#92400E';
+        }
       }
 
       function handleAdminLoginSubmit(ev) {
@@ -6242,22 +6481,24 @@
             return;
           }
           var ttl = remember ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
-          var localSess = { token: 'LOCAL-' + Date.now(), username: rec.username, expiresAt: Date.now() + ttl, rememberMe: remember };
+          var localRole = (rec.username.toLowerCase() === 'admin' || String(rec.role || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas';
+          var localSess = { token: 'LOCAL-' + Date.now(), username: rec.username, role: localRole, expiresAt: Date.now() + ttl, rememberMe: remember };
           appState.authRegCode = getLocalRegCode();
           saveAdminSession(localSess, remember);
           unlockAppAfterAuth(localSess, true);
-          showToast('Selamat datang, ' + rec.username + '!', 'success');
+          showToast('Selamat datang, ' + rec.username + ' (' + localRole + ')!', 'success');
           return;
         }
 
         callBackend('loginAdmin', [uname, pass, remember], function (res) {
           setButtonBusy(btn, false, '', 'Login');
           if (res && res.ok && res.token) {
-            var sess = { token: res.token, username: res.username, expiresAt: res.expiresAt, rememberMe: remember };
+            var resRole = res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+            var sess = { token: res.token, username: res.username, role: resRole, expiresAt: res.expiresAt, rememberMe: remember };
             appState.authRegCode = res.regCode || 'OK-ADMIN';
             saveAdminSession(sess, remember);
             unlockAppAfterAuth(sess, true);
-            showToast('Login berhasil sebagai ' + res.username + '.', 'success');
+            showToast('Login berhasil sebagai ' + res.username + ' (' + resRole + ').', 'success');
           }
         }, function (err) {
           setButtonBusy(btn, false, '', 'Login');
@@ -6297,7 +6538,7 @@
         if (!hasLiveBackend()) {
           setButtonBusy(btn, false, '', 'Sign up');
           if (regCode !== getLocalRegCode()) {
-            showAuthError('Kode Akses Unit tidak sesuai (bawaan: ' + getLocalRegCode() + ').');
+            showAuthError('Kode Akses Unit tidak sesuai. Hubungi Admin atau periksa Pengaturan.');
             return;
           }
           var users = loadLocalUsersMap();
@@ -6306,20 +6547,22 @@
             showAuthError('Username "' + uname + '" sudah terdaftar. Silakan Login.');
             return;
           }
-          users[low] = { username: uname, pass: pass };
+          var regRole = (low === 'admin') ? 'Admin' : 'Petugas';
+          users[low] = { username: uname, pass: pass, role: regRole };
           saveLocalUsersMap(users);
-          var localSess = { token: 'LOCAL-' + Date.now(), username: uname, expiresAt: Date.now() + (7 * 24 * 3600 * 1000), rememberMe: true };
+          var localSess = { token: 'LOCAL-' + Date.now(), username: uname, role: regRole, expiresAt: Date.now() + (7 * 24 * 3600 * 1000), rememberMe: true };
           appState.authRegCode = getLocalRegCode();
           saveAdminSession(localSess, true);
           unlockAppAfterAuth(localSess, true);
-          showToast('Akun ' + uname + ' berhasil didaftarkan!', 'success');
+          showToast('Akun ' + uname + ' (' + regRole + ') berhasil didaftarkan!', 'success');
           return;
         }
 
         callBackend('registerAdmin', [uname, pass, regCode, true], function (res) {
           setButtonBusy(btn, false, '', 'Sign up');
           if (res && res.ok && res.token) {
-            var sess = { token: res.token, username: res.username, expiresAt: res.expiresAt, rememberMe: true };
+            var resRole = res.role || 'Petugas';
+            var sess = { token: res.token, username: res.username, role: resRole, expiresAt: res.expiresAt, rememberMe: true };
             appState.authRegCode = res.regCode || regCode;
             saveAdminSession(sess, true);
             unlockAppAfterAuth(sess, true);
@@ -6429,10 +6672,12 @@
         callBackend('verifyAdminSession', [existing.token], function (res) {
           if (res && res.valid) {
             existing.username = res.username || existing.username;
+            existing.role = res.role || existing.role || ((String(existing.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
             existing.expiresAt = res.expiresAt || existing.expiresAt;
             appState.authRegCode = res.regCode || 'OK-ADMIN';
             saveAdminSession(existing, existing.rememberMe !== false);
             renderSettingsView();
+            renderAllViews();
           } else {
             lockAppToLogin('Sesi login telah berakhir. Silakan login kembali.');
           }
@@ -6628,8 +6873,17 @@
             fetchFilteredRegisters(false);
           }
         });
+        byId('btnFilterOwnerAll').addEventListener('click', function () {
+          appState.filters.ownerOnly = false;
+          renderRegisterList();
+        });
+        byId('btnFilterOwnerMine').addEventListener('click', function () {
+          appState.filters.ownerOnly = true;
+          renderRegisterList();
+        });
         byId('btnResetFilter').addEventListener('click', function () {
           var curP = getCurrentPeriode();
+          appState.filters.ownerOnly = false;
           setVal('filterQuery', '');
           setVal('filterTanggal', '');
           setVal('filterStatus', 'semua');
@@ -6661,6 +6915,30 @@
         byId('btnAuthForgotInfo').addEventListener('click', function () {
           var box = byId('authForgotBox');
           if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        });
+        byId('btnToggleAuthGasConn').addEventListener('click', function () {
+          var box = byId('authGasConnBox');
+          if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        });
+        byId('btnSaveAuthGasExec').addEventListener('click', function () {
+          var rawUrl = String(byId('authGasExecInput').value || '').trim();
+          if (rawUrl && rawUrl.indexOf('http') !== 0) {
+            showAuthError('Masukkan URL Web App Apps Script yang valid (diawali https://).');
+            return;
+          }
+          appState.gasApiUrl = rawUrl;
+          try {
+            if (rawUrl) localStorage.setItem(GAS_URL_STORAGE_KEY, rawUrl);
+            else localStorage.removeItem(GAS_URL_STORAGE_KEY);
+          } catch (e) {}
+          updateAuthSheetsConnUi();
+          if (rawUrl) {
+            byId('authGasConnBox').style.display = 'none';
+            showAuthError('');
+            showToast('Terhubung ke Google Sheets! Silakan Login / Register.', 'success');
+          } else {
+            showToast('Koneksi Google Sheets dilepas (Mode Pratinjau Lokal).', 'warn');
+          }
         });
         document.addEventListener('click', function (ev) {
           var modeBtn = ev.target.closest('[data-auth-mode]');
@@ -6727,6 +7005,11 @@
           } else if (action === 'edit-record' && id) {
             loadRecordIntoEditForm(id);
           } else if (action === 'delete-record' && id) {
+            var delTarget = findRegisterById(id);
+            if (!canCurrentUserEditRecord(delTarget)) {
+              showToast(getEditDeniedMessage(delTarget), 'warn');
+              return;
+            }
             openConfirm('Hapus Register', 'Hapus permanen data pasien ' + id + ' dari Google Sheets?', function () {
               executeDeleteRecord(id);
             });
