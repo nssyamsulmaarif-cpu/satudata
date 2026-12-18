@@ -605,12 +605,32 @@
     .lb-readonly .lb-impl-table td.is-manual-edit { cursor: default; }
     .tb-btn.auth-purple { background: #F5F3FF; border-color: #DDD6FE; color: #6D28D9; }
     .tb-btn.auth-logout { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
-    .auth-pill { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 999px; background: #F3F4F6; border: 1.5px solid transparent; }
-    .auth-pill:focus-within { background: #FFFFFF; border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15); }
-    .auth-icon-left { display: inline-flex; align-items: center; color: #9CA3AF; padding-right: 10px; border-right: 1px solid #D1D5DB; flex-shrink: 0; }
-    .auth-input { border: none; background: transparent; outline: none; width: 100%; font-size: 13px; color: #111827; font-family: inherit; }
-    .auth-eye-btn { border: none; background: transparent; color: #9CA3AF; cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .auth-submit-btn { width: 100%; height: 44px; border: none; border-radius: 999px; background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%); color: #FFFFFF; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25); }
+    #lbAuthModal { background: radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.25), rgba(4, 22, 29, 0.85)); backdrop-filter: blur(6px); }
+    #lbAuthModal .modal-box {
+      background: linear-gradient(155deg, rgba(9, 44, 54, 0.94), rgba(14, 74, 75, 0.9));
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      color: #FFFFFF;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    #lbAuthModal .form-label { color: #CCFBF1; }
+    .lb-or-mini-stage { width: 100%; max-width: 260px; height: 86px; margin: 0 auto 4px; }
+    .lb-or-eye-closed { opacity: 0; transition: opacity 0.2s ease; }
+    .lb-or-eye-open { opacity: 1; transition: opacity 0.2s ease; }
+    #lbAuthModal.or-privacy .lb-or-eye-closed { opacity: 1; }
+    #lbAuthModal.or-privacy .lb-or-eye-open { opacity: 0; }
+    #lbAuthModal.or-privacy .lb-or-lamp { opacity: 0.35; }
+    .lb-or-lamp { transition: opacity 0.3s ease; }
+    @keyframes orEkgTrace { 0% { stroke-dashoffset: 120; } 100% { stroke-dashoffset: 0; } }
+    .or-ekg-svg { width: 64px; height: 22px; flex-shrink: 0; }
+    .or-ekg-trace { stroke-dasharray: 48 72; animation: orEkgTrace 1.05s linear infinite; }
+    .auth-pill { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.11); border: 1.5px solid rgba(255, 255, 255, 0.22); }
+    .auth-pill:focus-within { background: rgba(255, 255, 255, 0.18); border-color: #5EEAD4; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22); }
+    .auth-icon-left { display: inline-flex; align-items: center; color: #5EEAD4; padding-right: 10px; border-right: 1px solid rgba(255, 255, 255, 0.2); flex-shrink: 0; }
+    .auth-input { border: none; background: transparent; outline: none; width: 100%; font-size: 13px; color: #FFFFFF; font-family: inherit; }
+    .auth-input::placeholder { color: rgba(255, 255, 255, 0.48); }
+    .auth-eye-btn { border: none; background: transparent; color: rgba(255, 255, 255, 0.72); cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .auth-submit-btn { width: 100%; height: 46px; border: none; border-radius: 999px; background: linear-gradient(135deg, #2DD4BF 0%, #059669 100%); color: #042F2E; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 22px rgba(20, 184, 166, 0.35); }
+    .auth-submit-btn:disabled { opacity: 0.9; background: linear-gradient(135deg, #0F766E 0%, #115E59 100%); color: #CCFBF1; cursor: wait; }
   </style>
 </head>
 <body class="lb-readonly">
@@ -638,20 +658,29 @@
     </div>
   </header>
 
-  <!-- Modal Login Admin untuk Logbook -->
+  <!-- Modal Login Kamar Operasi untuk Logbook -->
   <div class="modal-backdrop" id="lbAuthModal">
-    <div class="modal-box" style="max-width:390px; border-radius:24px; padding:24px;">
+    <div class="modal-box" style="max-width:400px; border-radius:26px; padding:22px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:11px; font-weight:700; color:#6D28D9; background:#F5F3FF; padding:3px 10px; border-radius:999px;">Mode Edit Admin</span>
-        <button type="button" class="tb-btn" id="btnCloseLbAuthModal" style="height:28px; padding:0 10px;">Tutup</button>
+        <span id="lbOrPrivPill" style="font-size:11px; font-weight:700; color:#99F6E4; background:rgba(15,118,110,0.45); border:1px solid rgba(94,234,212,0.35); padding:3px 10px; border-radius:999px;">Tim Kamar Operasi</span>
+        <button type="button" class="tb-btn" id="btnCloseLbAuthModal" style="height:28px; padding:0 10px; background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.25); color:#FFFFFF;">Tutup</button>
       </div>
-      <h2 style="margin:6px 0 4px; font-size:22px; font-weight:800; color:#111827;" id="lbAuthTitle">Login</h2>
-      <p style="margin:0 0 10px; font-size:12.5px; color:#6B7280;" id="lbAuthSub">Masuk sebagai Admin atau Personel (Perawat / Penata Anestesi)</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#F3F4F6; padding:4px; border-radius:999px; margin-bottom:12px;">
+      <!-- [PLACEHOLDER LOTTIE / RIVE] Ganti SVG di bawah dengan animasi Lottie (.json) atau Rive (.riv) jika aset sudah tersedia -->
+      <div class="lb-or-mini-stage" aria-hidden="true">
+        <svg viewBox="0 0 260 88" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <ellipse class="lb-or-lamp" cx="130" cy="8" rx="90" ry="28" fill="rgba(94,234,212,0.18)"/>
+          <g><rect x="28" y="54" width="44" height="32" rx="14" fill="#0F766E"/><circle cx="50" cy="36" r="15" fill="#F3C6A5"/><path d="M34 32 Q35 18 50 18 Q65 18 66 32 Q50 28 34 32 Z" fill="#14B8A6"/><rect x="38" y="38" width="24" height="13" rx="6" fill="#E0F2FE"/><circle cx="45" cy="32" r="1.8" fill="#0F172A" class="lb-or-eye-open"/><circle cx="55" cy="32" r="1.8" fill="#0F172A" class="lb-or-eye-open"/><path d="M42 32 Q45 35 48 32" fill="none" stroke="#0F172A" stroke-width="1.6" class="lb-or-eye-closed"/><path d="M52 32 Q55 35 58 32" fill="none" stroke="#0F172A" stroke-width="1.6" class="lb-or-eye-closed"/></g>
+          <g><rect x="104" y="48" width="52" height="38" rx="16" fill="#059669"/><circle cx="130" cy="29" r="17" fill="#F6D0B5"/><path d="M112 25 Q113 9 130 9 Q147 9 148 25 Q130 20 112 25 Z" fill="#34D399"/><rect x="116" y="31" width="28" height="15" rx="7" fill="#E0F2FE"/><circle cx="124" cy="25" r="2" fill="#0F172A" class="lb-or-eye-open"/><circle cx="136" cy="25" r="2" fill="#0F172A" class="lb-or-eye-open"/><path d="M121 25 Q124 28 127 25" fill="none" stroke="#0F172A" stroke-width="1.8" class="lb-or-eye-closed"/><path d="M133 25 Q136 28 139 25" fill="none" stroke="#0F172A" stroke-width="1.8" class="lb-or-eye-closed"/></g>
+          <g><rect x="188" y="54" width="44" height="32" rx="14" fill="#0369A1"/><circle cx="210" cy="36" r="15" fill="#E8B796"/><path d="M194 32 Q195 18 210 18 Q225 18 226 32 Q210 28 194 32 Z" fill="#38BDF8"/><rect x="198" y="38" width="24" height="13" rx="6" fill="#E0F2FE"/><circle cx="205" cy="32" r="1.8" fill="#0F172A" class="lb-or-eye-open"/><circle cx="215" cy="32" r="1.8" fill="#0F172A" class="lb-or-eye-open"/><path d="M202 32 Q205 35 208 32" fill="none" stroke="#0F172A" stroke-width="1.6" class="lb-or-eye-closed"/><path d="M212 32 Q215 35 218 32" fill="none" stroke="#0F172A" stroke-width="1.6" class="lb-or-eye-closed"/></g>
+        </svg>
+      </div>
+      <h2 style="margin:2px 0 4px; font-size:21px; font-weight:800; color:#FFFFFF;" id="lbAuthTitle">Login</h2>
+      <p style="margin:0 0 10px; font-size:12px; color:rgba(255,255,255,0.78);" id="lbAuthSub">Masuk sebagai Admin atau Personel (Perawat / Penata Anestesi)</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:rgba(0,0,0,0.24); padding:4px; border-radius:999px; margin-bottom:12px;">
         <button type="button" id="lbAuthTabPass" class="tb-btn primary" style="height:32px; border-radius:999px; border:none;" data-lb-auth-tab="pass">Username</button>
-        <button type="button" id="lbAuthTabBc" class="tb-btn" style="height:32px; border-radius:999px; border:none; background:transparent; color:#4B5563;" data-lb-auth-tab="barcode">Kode Barcode</button>
+        <button type="button" id="lbAuthTabBc" class="tb-btn" style="height:32px; border-radius:999px; border:none; background:transparent; color:rgba(255,255,255,0.75);" data-lb-auth-tab="barcode">Kode Barcode</button>
       </div>
-      <div id="lbAuthErr" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:10px; background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; font-size:12px; font-weight:600;"></div>
+      <div id="lbAuthErr" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:10px; background:rgba(239,68,68,0.22); border:1px solid rgba(252,165,165,0.55); color:#FEE2E2; font-size:12px; font-weight:600;"></div>
       <form id="lbLoginForm" onsubmit="return false;">
         <div class="form-row">
           <label class="form-label" for="lbLoginUser">Username</label>
@@ -674,8 +703,8 @@
             </button>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:7px; margin:6px 0 14px; font-size:12px; color:#4B5563;">
-          <input type="checkbox" id="lbRememberMe" checked style="width:15px; height:15px; accent-color:#7C3AED;">
+        <div style="display:flex; align-items:center; gap:7px; margin:6px 0 14px; font-size:12px; color:rgba(255,255,255,0.8);">
+          <input type="checkbox" id="lbRememberMe" checked style="width:15px; height:15px; accent-color:#14B8A6;">
           <label for="lbRememberMe" style="cursor:pointer;">Tetap masuk saat refresh</label>
         </div>
         <button type="submit" id="btnLbLoginSubmit" class="auth-submit-btn">Login</button>
@@ -986,8 +1015,9 @@
             <option value="minimal">Tampilkan semua operasi tanpa dibatasi</option>
           </select>
         </div>
-        <p style="margin:0 0 14px; font-size:11.5px; color:#64748B; line-height:1.45;">Contoh: bila dalam 1 bulan petugas mengikuti <strong>64</strong> operasi di Register dan target diatur <strong>16</strong>, sistem otomatis mengambil <strong>16 sampel operasi secara acak</strong> dari tanggal petugas bertugas lalu mengurutkannya per tanggal.</p>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <p style="margin:0 0 14px; font-size:11.5px; color:#64748B; line-height:1.45;">Target bisa diatur <strong>berbeda untuk masing-masing personel</strong> Perawat OK &amp; Penata Anestesi. Contoh: bila total ada <strong>64</strong> operasi dan target diatur <strong>16</strong>, sistem mengambil <strong>16 sampel acak per tanggal</strong> lalu mengurutkannya sesuai tanggal.</p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px;">
+          <button type="button" class="tb-btn sm" id="btnResetTargetDefault" style="display:none; margin-right:auto;">Pakai Bawaan Bagian</button>
           <button type="button" class="tb-btn" id="btnCancelTargetModal">Batal</button>
           <button type="submit" class="tb-btn primary">Terapkan Target</button>
         </div>
@@ -1069,7 +1099,9 @@
           jabatanAtasanPenata: 'Kasie Penunjang',
           namaAtasanPenata: '',
           jumlahRmLogbook: '14',
-          modeRmLogbook: 'acak'
+          modeRmLogbook: 'acak',
+          jumlahRmLogbookPenata: '14',
+          modeRmLogbookPenata: 'acak'
         },
         randomNonce: 1,
         randomRmOrderMap: {},
@@ -1197,6 +1229,8 @@
             pangkat: saved.pangkat !== undefined ? saved.pangkat : '-',
             golongan: saved.golongan !== undefined ? saved.golongan : '-',
             photoDataUrl: saved.photoDataUrl || '',
+            targetJumlah: saved.targetJumlah ? String(saved.targetJumlah) : '',
+            targetMode: saved.targetMode ? String(saved.targetMode) : '',
             butir: Array.isArray(saved.butir) && saved.butir.length === 7 ? saved.butir : def.butir.slice()
           };
         }
@@ -1209,6 +1243,8 @@
               pangkat: '-',
               golongan: '-',
               photoDataUrl: '',
+              targetJumlah: '',
+              targetMode: '',
               butir: def.butir.slice()
             };
           }
@@ -1221,6 +1257,8 @@
           pangkat: '-',
           golongan: '-',
           photoDataUrl: '',
+          targetJumlah: '',
+          targetMode: '',
           butir: def.butir.slice()
         };
       }
@@ -1233,7 +1271,9 @@
           jabatanAtasanPenata: 'Kasie Penunjang',
           namaAtasanPenata: '',
           jumlahRmLogbook: '14',
-          modeRmLogbook: 'acak'
+          modeRmLogbook: 'acak',
+          jumlahRmLogbookPenata: '14',
+          modeRmLogbookPenata: 'acak'
         };
         try {
           var raw = localStorage.getItem(LOGBOOK_FOOTER_KEY);
@@ -1247,7 +1287,9 @@
                 jabatanAtasanPenata: parsed.jabatanAtasanPenata || def.jabatanAtasanPenata,
                 namaAtasanPenata: parsed.namaAtasanPenata !== undefined ? String(parsed.namaAtasanPenata || '') : def.namaAtasanPenata,
                 jumlahRmLogbook: parsed.jumlahRmLogbook || def.jumlahRmLogbook,
-                modeRmLogbook: parsed.modeRmLogbook || def.modeRmLogbook
+                modeRmLogbook: parsed.modeRmLogbook || def.modeRmLogbook,
+                jumlahRmLogbookPenata: parsed.jumlahRmLogbookPenata || parsed.jumlahRmLogbook || def.jumlahRmLogbookPenata,
+                modeRmLogbookPenata: parsed.modeRmLogbookPenata || parsed.modeRmLogbook || def.modeRmLogbookPenata
               };
             }
           }
@@ -1263,29 +1305,38 @@
       }
 
       function saveProfile(prof, onDoneToast) {
-        state.profile = prof;
+        var copyProf = Object.assign({}, prof || {});
+        if (copyProf.targetJumlah === undefined) {
+          copyProf.targetJumlah = (state.profile && state.profile.targetJumlah) ? String(state.profile.targetJumlah) : '';
+        }
+        if (copyProf.targetMode === undefined) {
+          copyProf.targetMode = (state.profile && state.profile.targetMode) ? String(state.profile.targetMode) : '';
+        }
+        state.profile = copyProf;
         var key = normalizeStaffKey(state.staffFilter);
         if (!state.profilesMap) state.profilesMap = {};
-        state.profilesMap[key] = prof;
+        state.profilesMap[key] = copyProf;
         try {
           var map = loadProfilesMap();
-          map[key] = prof;
+          map[key] = copyProf;
           localStorage.setItem(LOGBOOK_PROFILES_MAP_KEY, JSON.stringify(map));
           if (key === 'semua') {
-            localStorage.setItem(LOGBOOK_PROFILE_KEY, JSON.stringify(prof));
+            localStorage.setItem(LOGBOOK_PROFILE_KEY, JSON.stringify(copyProf));
           }
         } catch (err) {}
 
         if (hasLiveBackend()) {
           callBackend('saveLogbookProfile', [{
             staffKey: key,
-            nama: prof.nama || '',
-            nip: prof.nip || '',
-            jabatan: prof.jabatan || '',
-            pangkat: prof.pangkat || '',
-            golongan: prof.golongan || '',
-            fotoData: prof.photoDataUrl || '',
-            butir: prof.butir || [],
+            nama: copyProf.nama || '',
+            nip: copyProf.nip || '',
+            jabatan: copyProf.jabatan || '',
+            pangkat: copyProf.pangkat || '',
+            golongan: copyProf.golongan || '',
+            fotoData: copyProf.photoDataUrl || '',
+            targetJumlah: copyProf.targetJumlah || '',
+            targetMode: copyProf.targetMode || '',
+            butir: copyProf.butir || [],
             footerMeta: state.footerMeta
           }], function (res) {
             if (res && res.profilesMap) {
@@ -1499,14 +1550,16 @@
       function loadLocalJadwalData(periodeStr) {
         try {
           var raw = localStorage.getItem(JADWAL_STORAGE_KEY);
-          if (raw && !isLegacyStaffCacheStr(raw)) {
+          if (raw) {
             var map = JSON.parse(raw);
             var entry = map ? map[periodeStr] : null;
-            if (Array.isArray(entry)) {
-              return { rows: entry, calendarHolidays: {} };
-            }
-            if (entry && Array.isArray(entry.rows)) {
-              return { rows: entry.rows, calendarHolidays: entry.calendarHolidays || {} };
+            if (entry && !isLegacyStaffCacheStr(JSON.stringify(entry))) {
+              if (Array.isArray(entry)) {
+                return { rows: entry, calendarHolidays: {} };
+              }
+              if (entry && Array.isArray(entry.rows)) {
+                return { rows: entry.rows, calendarHolidays: entry.calendarHolidays || {} };
+              }
             }
           }
         } catch (err) {}
@@ -1517,6 +1570,8 @@
         var text = '';
         if (code === 'S' || code === 'CS') {
           text = 'Sakit (S)';
+        } else if (code === 'L') {
+          text = holLabel ? ('Libur (L - ' + holLabel + ')') : 'Libur (L)';
         } else if (code === 'HB') {
           text = holLabel ? ('Ambil Hari Besar (HB - ' + holLabel + ')') : 'Ambil Hari Besar (HB)';
         } else if (code === 'HOL') {
@@ -1551,7 +1606,7 @@
             var code = (rawCode === 'CS') ? 'S' : rawCode;
             var holLabel = holMap[d] ? String(holMap[d]) : '';
             var reason = '';
-            if (code === 'S' || code === 'HB') {
+            if (code === 'S' || code === 'HB' || code === 'L') {
               reason = formatJadwalReasonText(code, holLabel, '');
             } else if (holLabel && code !== 'P' && code !== 'M') {
               reason = formatJadwalReasonText('HOL', holLabel, '');
@@ -1580,7 +1635,7 @@
             if (onlyPenata && !isPenataRoleLabel(jr && jr.peran)) continue;
             var rawC = jr && jr.days ? String(jr.days[d2] || '').toUpperCase() : '';
             var c = (rawC === 'CS') ? 'S' : rawC;
-            if (c === 'S' || c === 'HB') {
+            if (c === 'S' || c === 'HB' || c === 'L') {
               if (c === 'HB') hasExplicitHb = true;
               out.push({
                 idRegister: 'JDW-' + per + '-' + dd2 + '-' + normalizeStaffKey(jr.namaPetugas),
@@ -1904,17 +1959,37 @@
       }
 
       function getLogbookRowConfig() {
+        var staffKey = normalizeStaffKey(state.staffFilter);
+        if (staffKey && staffKey !== 'semua') {
+          var pObj = state.profile || getProfileForStaff(state.staffFilter);
+          var pNum = parseInt(pObj && pObj.targetJumlah, 10);
+          if (!isNaN(pNum) && pNum >= 1) {
+            if (pNum > 500) pNum = 500;
+            var pModeLow = String((pObj && pObj.targetMode) || 'acak').trim().toLowerCase();
+            var pMode = (pModeLow === 'minimal' || pModeLow === 'batasi') ? pModeLow : 'acak';
+            return { count: pNum, mode: pMode, source: 'personel', label: 'khusus ' + state.staffFilter };
+          }
+        }
+
+        var isPenataCtx = isCurrentLogbookPenataContext();
         var fm = state.footerMeta || {};
-        var countRaw = fm.jumlahRmLogbook;
-        var modeRaw = fm.modeRmLogbook;
+        var countRaw = isPenataCtx ? (fm.jumlahRmLogbookPenata || fm.jumlahRmLogbook) : fm.jumlahRmLogbook;
+        var modeRaw = isPenataCtx ? (fm.modeRmLogbookPenata || fm.modeRmLogbook) : fm.modeRmLogbook;
         if (!hasLiveBackend()) {
           try {
             var rawPrev = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
             if (rawPrev) {
               var parsedPrev = JSON.parse(rawPrev);
               if (parsedPrev && parsedPrev.settings) {
-                if (parsedPrev.settings.jumlahRmLogbook) countRaw = parsedPrev.settings.jumlahRmLogbook;
-                if (parsedPrev.settings.modeRmLogbook) modeRaw = parsedPrev.settings.modeRmLogbook;
+                if (isPenataCtx) {
+                  if (parsedPrev.settings.jumlahRmLogbookPenata) countRaw = parsedPrev.settings.jumlahRmLogbookPenata;
+                  else if (parsedPrev.settings.jumlahRmLogbook) countRaw = parsedPrev.settings.jumlahRmLogbook;
+                  if (parsedPrev.settings.modeRmLogbookPenata) modeRaw = parsedPrev.settings.modeRmLogbookPenata;
+                  else if (parsedPrev.settings.modeRmLogbook) modeRaw = parsedPrev.settings.modeRmLogbook;
+                } else {
+                  if (parsedPrev.settings.jumlahRmLogbook) countRaw = parsedPrev.settings.jumlahRmLogbook;
+                  if (parsedPrev.settings.modeRmLogbook) modeRaw = parsedPrev.settings.modeRmLogbook;
+                }
               }
             }
           } catch (e) {}
@@ -1924,7 +1999,12 @@
         if (n > 500) n = 500;
         var mLow = String(modeRaw || 'acak').trim().toLowerCase();
         var mode = (mLow === 'minimal' || mLow === 'batasi') ? mLow : 'acak';
-        return { count: n, mode: mode };
+        return {
+          count: n,
+          mode: mode,
+          source: isPenataCtx ? 'penata' : 'perawat',
+          label: isPenataCtx ? 'bawaan Penata Anestesi' : 'bawaan Perawat OK'
+        };
       }
 
       function stratifiedRandomSampleByDate(regItems, targetCount, capToCount) {
@@ -2311,8 +2391,8 @@
         if (manualCount > 0) infoParts.push(manualCount + ' kegiatan manual');
         if (schedCount > 0) infoParts.push(schedCount + ' keterangan Jadwal');
         var limitNote = (rowCfg.mode === 'minimal')
-          ? (' (tanpa batas, min. ' + rowCfg.count + ' baris)')
-          : (' (target ' + rowCfg.count + ' tindakan/bulan)');
+          ? (' (tanpa batas, min. ' + rowCfg.count + ' baris • ' + (rowCfg.label || '') + ')')
+          : (' (target ' + rowCfg.count + '/bulan • ' + (rowCfg.label || '') + ')');
         byId('lbRecordInfo').textContent = 'Menampilkan ' + infoParts.join(' + ') + ' periode ' + state.periode + limitNote + '.';
 
         var html = '';
@@ -2421,7 +2501,9 @@
                 jabatanAtasanPenata: res.footerMeta.jabatanAtasanPenata || 'Kasie Penunjang',
                 namaAtasanPenata: res.footerMeta.namaAtasanPenata !== undefined ? String(res.footerMeta.namaAtasanPenata || '') : '',
                 jumlahRmLogbook: res.footerMeta.jumlahRmLogbook || '14',
-                modeRmLogbook: res.footerMeta.modeRmLogbook || 'acak'
+                modeRmLogbook: res.footerMeta.modeRmLogbook || 'acak',
+                jumlahRmLogbookPenata: res.footerMeta.jumlahRmLogbookPenata || res.footerMeta.jumlahRmLogbook || '14',
+                modeRmLogbookPenata: res.footerMeta.modeRmLogbookPenata || res.footerMeta.modeRmLogbook || 'acak'
               });
             }
             renderStaffFilterDropdown();
@@ -2702,14 +2784,33 @@
         byId('btnTargetTindakan').addEventListener('click', function () {
           var cfg = getLogbookRowConfig();
           var matchedTotal = getFilteredRegisterItems().length;
-          var staffTxt = (state.staffFilter && state.staffFilter !== 'semua') ? state.staffFilter : 'Semua Petugas';
+          var isPerPerson = (normalizeStaffKey(state.staffFilter) !== 'semua');
+          var staffTxt = isPerPerson ? state.staffFilter : (isCurrentLogbookPenataContext() ? 'Semua Penata Anestesi' : 'Semua Perawat OK');
           byId('inpLbTargetJumlah').value = String(cfg.count);
           byId('selLbTargetMode').value = cfg.mode;
           var statEl = byId('lbTargetStatBox');
           if (statEl) {
-            statEl.textContent = 'Petugas: ' + staffTxt + ' | Total operasi di Register bulan ' + state.periode + ': ' + matchedTotal + ' tindakan. Atur target di bawah untuk mengambil sampel otomatis.';
+            var scopeTxt = isPerPerson
+              ? ('Target KHUSUS personel "' + staffTxt + '" (tidak memengaruhi petugas lain)')
+              : ('Target BAWAAN bagian ' + (isCurrentLogbookPenataContext() ? 'Penata Anestesi' : 'Perawat OK'));
+            statEl.textContent = scopeTxt + ' | Total operasi bulan ' + state.periode + ': ' + matchedTotal + ' tindakan.';
+          }
+          var resetBtn = byId('btnResetTargetDefault');
+          if (resetBtn) {
+            resetBtn.style.display = (isPerPerson && cfg.source === 'personel') ? 'inline-flex' : 'none';
           }
           byId('targetTindakanModal').classList.add('open');
+        });
+        byId('btnResetTargetDefault').addEventListener('click', function () {
+          if (normalizeStaffKey(state.staffFilter) === 'semua') return;
+          var prof = Object.assign({}, state.profile || getProfileForStaff(state.staffFilter), {
+            targetJumlah: '',
+            targetMode: ''
+          });
+          saveProfile(prof, 'Target dikembalikan ke bawaan bagian');
+          state.randomNonce = (state.randomNonce || 1) + 1;
+          byId('targetTindakanModal').classList.remove('open');
+          renderLogbookTable();
         });
         byId('btnCloseTargetModal').addEventListener('click', function () {
           byId('targetTindakanModal').classList.remove('open');
@@ -2737,30 +2838,50 @@
           if (nVal > 500) nVal = 500;
           var modeVal = String(byId('selLbTargetMode').value || 'acak');
           if (modeVal !== 'minimal' && modeVal !== 'batasi') modeVal = 'acak';
-          var nextFm = Object.assign({}, state.footerMeta || {}, {
-            jumlahRmLogbook: String(nVal),
-            modeRmLogbook: modeVal
-          });
+
+          var isPerPerson = (normalizeStaffKey(state.staffFilter) !== 'semua');
+          if (isPerPerson) {
+            var nextProf = Object.assign({}, state.profile || getProfileForStaff(state.staffFilter), {
+              targetJumlah: String(nVal),
+              targetMode: modeVal
+            });
+            saveProfile(nextProf, 'Target khusus ' + state.staffFilter + ' (' + (modeVal === 'minimal' ? 'Semua' : nVal) + ') disimpan');
+            state.randomNonce = (state.randomNonce || 1) + 1;
+            byId('targetTindakanModal').classList.remove('open');
+            renderLogbookTable();
+            return;
+          }
+
+          var isPenataCtx = isCurrentLogbookPenataContext();
+          var patchMeta = isPenataCtx
+            ? { jumlahRmLogbookPenata: String(nVal), modeRmLogbookPenata: modeVal }
+            : { jumlahRmLogbook: String(nVal), modeRmLogbook: modeVal };
+          var nextFm = Object.assign({}, state.footerMeta || {}, patchMeta);
           saveFooterMetaLocal(nextFm);
           try {
             var rawPrev = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
             var parsedPrev = rawPrev ? JSON.parse(rawPrev) : {};
             if (!parsedPrev.settings) parsedPrev.settings = {};
-            parsedPrev.settings.jumlahRmLogbook = String(nVal);
-            parsedPrev.settings.modeRmLogbook = modeVal;
+            if (isPenataCtx) {
+              parsedPrev.settings.jumlahRmLogbookPenata = String(nVal);
+              parsedPrev.settings.modeRmLogbookPenata = modeVal;
+            } else {
+              parsedPrev.settings.jumlahRmLogbook = String(nVal);
+              parsedPrev.settings.modeRmLogbook = modeVal;
+            }
             localStorage.setItem(LOCAL_PREVIEW_STORAGE_KEY, JSON.stringify(parsedPrev));
           } catch (e) {}
           state.randomNonce = (state.randomNonce || 1) + 1;
           byId('targetTindakanModal').classList.remove('open');
           renderLogbookTable();
           if (hasLiveBackend()) {
-            callBackend('savePengaturan', [{ jumlahRmLogbook: String(nVal), modeRmLogbook: modeVal }], function () {
-              showToast('Target ' + (modeVal === 'minimal' ? 'Semua Operasi' : (nVal + ' tindakan/bulan')) + ' disimpan ke Google Sheets.', 'success');
+            callBackend('savePengaturan', [patchMeta], function () {
+              showToast('Target bawaan ' + (isPenataCtx ? 'Penata Anestesi' : 'Perawat OK') + ' disimpan ke Google Sheets.', 'success');
             }, function () {
               showToast('Target tindakan diterapkan pada tampilan ini.', 'success');
             });
           } else {
-            showToast('Target ' + (modeVal === 'minimal' ? 'Semua Operasi' : (nVal + ' tindakan/bulan')) + ' diterapkan.', 'success');
+            showToast('Target bawaan ' + (isPenataCtx ? 'Penata Anestesi' : 'Perawat OK') + ' diterapkan.', 'success');
           }
         });
         byId('btnReshuffleRm').addEventListener('click', function () {
@@ -3098,9 +3219,36 @@
           var eyeBtn = ev.target.closest('[data-toggle-pass]');
           if (eyeBtn) {
             var inp = byId(eyeBtn.getAttribute('data-toggle-pass'));
-            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+            if (inp) {
+              inp.type = inp.type === 'password' ? 'text' : 'password';
+              inp.focus();
+              syncLbOrPrivacy();
+            }
           }
         });
+        function syncLbOrPrivacy() {
+          var ov = byId('lbAuthModal');
+          if (!ov) return;
+          var act = document.activeElement;
+          var isPriv = !!(act && ov.contains(act) && act.tagName === 'INPUT' && act.type === 'password');
+          ov.classList.toggle('or-privacy', isPriv);
+          var pill = byId('lbOrPrivPill');
+          if (pill) pill.textContent = isPriv ? 'Mode Privasi • Mata Tertutup' : 'Tim Kamar Operasi';
+        }
+        function setLbBtnEkgBusy(btn, busy, busyLabel, idleLabel) {
+          if (!btn) return;
+          btn.disabled = !!busy;
+          if (busy) {
+            btn.innerHTML = '<svg class="or-ekg-svg" viewBox="0 0 64 22" fill="none"><path d="M0 12 L14 12 L19 8 L24 15 L29 2 L35 19 L40 12 L48 8 L53 12 L64 12" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="or-ekg-trace" d="M0 12 L14 12 L19 8 L24 15 L29 2 L35 19 L40 12 L48 8 L53 12 L64 12" stroke="#99F6E4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + escapeHtml(busyLabel || 'Memverifikasi...') + '</span>';
+          } else {
+            btn.textContent = idleLabel || 'Login';
+          }
+        }
+        var lbModalEl = byId('lbAuthModal');
+        if (lbModalEl) {
+          lbModalEl.addEventListener('focusin', syncLbOrPrivacy);
+          lbModalEl.addEventListener('focusout', function () { setTimeout(syncLbOrPrivacy, 40); });
+        }
         byId('lbBarcodeForm').addEventListener('submit', function (ev) {
           ev.preventDefault();
           var errBox = byId('lbAuthErr');
@@ -3109,9 +3257,9 @@
           var rem = !!byId('lbRememberMe').checked;
           if (!bcCode) { errBox.textContent = 'Kode Barcode wajib diisi.'; errBox.style.display = 'block'; return; }
           var btn = byId('btnLbBarcodeSubmit');
-          btn.disabled = true; btn.textContent = 'Memeriksa...';
+          setLbBtnEkgBusy(btn, true, 'Memeriksa Barcode...', 'Masuk dengan Barcode');
           if (!hasLiveBackend()) {
-            btn.disabled = false; btn.textContent = 'Masuk dengan Barcode';
+            setLbBtnEkgBusy(btn, false, '', 'Masuk dengan Barcode');
             var uMap = loadLocalUsersMap();
             var matched = null;
             var lowBc = bcCode.toLowerCase();
@@ -3141,7 +3289,7 @@
             return;
           }
           callBackend('loginWithBarcode', [bcCode, rem], function (res) {
-            btn.disabled = false; btn.textContent = 'Masuk dengan Barcode';
+            setLbBtnEkgBusy(btn, false, '', 'Masuk dengan Barcode');
             if (res && res.ok && res.token) {
               var sBc = {
                 token: res.token,
@@ -3158,7 +3306,7 @@
               showToast('Login Barcode aktif: ' + (res.namaPersonel || res.username), 'success');
             }
           }, function (err) {
-            btn.disabled = false; btn.textContent = 'Masuk dengan Barcode';
+            setLbBtnEkgBusy(btn, false, '', 'Masuk dengan Barcode');
             errBox.textContent = err && err.message ? err.message : 'Kode Barcode tidak valid.';
             errBox.style.display = 'block';
           });
@@ -3172,9 +3320,9 @@
           var rem = !!byId('lbRememberMe').checked;
           if (!u || !p) { errBox.textContent = 'Username & password wajib diisi.'; errBox.style.display = 'block'; return; }
           var btn = byId('btnLbLoginSubmit');
-          btn.disabled = true; btn.textContent = 'Memeriksa...';
+          setLbBtnEkgBusy(btn, true, 'Memverifikasi...', 'Login');
           if (!hasLiveBackend()) {
-            btn.disabled = false; btn.textContent = 'Login';
+            setLbBtnEkgBusy(btn, false, '', 'Login');
             var rec = loadLocalUsersMap()[u.toLowerCase()];
             if (!rec || rec.pass !== p) {
               errBox.textContent = 'Username atau password salah (Bawaan lokal: admin / admin123).';
@@ -3194,7 +3342,7 @@
             return;
           }
           callBackend('loginAdmin', [u, p, rem], function (res) {
-            btn.disabled = false; btn.textContent = 'Login';
+            setLbBtnEkgBusy(btn, false, '', 'Login');
             if (res && res.ok && res.token) {
               var resRole = res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
               var s = { token: res.token, username: res.username, role: resRole, namaPersonel: res.namaPersonel || '', kodeBarcode: res.kodeBarcode || '', expiresAt: res.expiresAt, rememberMe: rem };
@@ -3204,7 +3352,7 @@
               showToast('Mode Edit aktif (' + (res.namaPersonel || res.username) + ' • ' + resRole + ').', 'success');
             }
           }, function (err) {
-            btn.disabled = false; btn.textContent = 'Login';
+            setLbBtnEkgBusy(btn, false, '', 'Login');
             errBox.textContent = err && err.message ? err.message : 'Gagal login.';
             errBox.style.display = 'block';
           });
