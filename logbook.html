@@ -646,7 +646,11 @@
         <button type="button" class="tb-btn" id="btnCloseLbAuthModal" style="height:28px; padding:0 10px;">Tutup</button>
       </div>
       <h2 style="margin:6px 0 4px; font-size:22px; font-weight:800; color:#111827;" id="lbAuthTitle">Login</h2>
-      <p style="margin:0 0 14px; font-size:12.5px; color:#6B7280;" id="lbAuthSub">Masuk sebagai Admin untuk mengedit biodata, foto &amp; checklist Logbook</p>
+      <p style="margin:0 0 10px; font-size:12.5px; color:#6B7280;" id="lbAuthSub">Masuk sebagai Admin atau Personel (Perawat / Penata Anestesi)</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#F3F4F6; padding:4px; border-radius:999px; margin-bottom:12px;">
+        <button type="button" id="lbAuthTabPass" class="tb-btn primary" style="height:32px; border-radius:999px; border:none;" data-lb-auth-tab="pass">Username</button>
+        <button type="button" id="lbAuthTabBc" class="tb-btn" style="height:32px; border-radius:999px; border:none; background:transparent; color:#4B5563;" data-lb-auth-tab="barcode">Kode Barcode</button>
+      </div>
       <div id="lbAuthErr" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:10px; background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; font-size:12px; font-weight:600;"></div>
       <form id="lbLoginForm" onsubmit="return false;">
         <div class="form-row">
@@ -675,6 +679,18 @@
           <label for="lbRememberMe" style="cursor:pointer;">Tetap masuk saat refresh</label>
         </div>
         <button type="submit" id="btnLbLoginSubmit" class="auth-submit-btn">Login</button>
+      </form>
+      <form id="lbBarcodeForm" onsubmit="return false;" style="display:none;">
+        <div class="form-row">
+          <label class="form-label" for="lbBarcodeInput">Kode Barcode Personel</label>
+          <div class="auth-pill">
+            <span class="auth-icon-left" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+            </span>
+            <input type="text" id="lbBarcodeInput" class="auth-input" placeholder="Scan atau ketik kode (mis. OKP-001)" autocomplete="off">
+          </div>
+        </div>
+        <button type="submit" id="btnLbBarcodeSubmit" class="auth-submit-btn">Masuk dengan Barcode</button>
       </form>
     </div>
   </div>
@@ -2153,6 +2169,27 @@
       function renderStaffFilterDropdown() {
         var sel = byId('lbStaffFilter');
         if (!sel) return;
+        var lockedStaff = getLockedPersonnelName();
+        if (lockedStaff) {
+          var poolNames = collectUniqueStaffNames(state.registers || [], state.jadwalRows || [], state.staffPool || []);
+          var lockCanon = canonicalStaffCompareKey(lockedStaff);
+          var canonicalMatch = lockedStaff;
+          for (var p = 0; p < poolNames.length; p++) {
+            if (canonicalStaffCompareKey(poolNames[p]) === lockCanon) {
+              canonicalMatch = poolNames[p];
+              break;
+            }
+          }
+          state.staffFilter = canonicalMatch;
+          sel.innerHTML = '<option value="' + escapeHtml(canonicalMatch) + '">' + escapeHtml(canonicalMatch) + ' (Akun Terkunci)</option>';
+          sel.value = canonicalMatch;
+          sel.disabled = true;
+          sel.title = 'Terkunci khusus Logbook sesuai personel yang login';
+          syncBrowserShareUrl();
+          return;
+        }
+        sel.disabled = false;
+        sel.title = 'Filter Nama Petugas';
         var onlyPenata = isAnestesiAdminActive();
         var names = collectUniqueStaffNames(state.registers || [], state.jadwalRows || [], state.staffPool || []);
         var cur = state.staffFilter || 'semua';
@@ -2924,7 +2961,17 @@
         if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') return 'Admin';
         if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah' || (!rLow && (uLow === 'admin_bedah' || uLow === 'bedah'))) return 'Admin Bedah';
         if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi' || (!rLow && (uLow === 'admin_anestesi' || uLow === 'anestesi'))) return 'Admin Anestesi';
+        if (rLow === 'perawat ok' || rLow === 'perawat_ok' || rLow === 'perawat') return 'Perawat OK';
+        if (rLow === 'penata anestesi' || rLow === 'penata_anestesi' || rLow === 'penata') return 'Penata Anestesi';
         return 'Petugas';
+      }
+
+      function getLockedPersonnelName(sess) {
+        var s = sess || state.authSession;
+        if (!s || !s.token) return '';
+        var role = getCurrentLogbookRole(s);
+        if (role === 'Admin' || role === 'Admin Bedah' || role === 'Admin Anestesi') return '';
+        return String(s.namaPersonel || '').trim();
       }
 
       function applyLogbookAuthUi(sess) {
@@ -2932,6 +2979,10 @@
         state.authSession = sess || null;
         document.body.classList.toggle('lb-readonly', !state.isAdmin);
         var role = state.isAdmin ? getCurrentLogbookRole(sess) : '';
+        var lockedName = state.isAdmin ? getLockedPersonnelName(sess) : '';
+        if (lockedName) {
+          state.staffFilter = lockedName;
+        }
         var btnBack = byId('btnBackRegister');
         if (btnBack) btnBack.style.display = (role === 'Admin Bedah' || role === 'Admin Anestesi') ? 'none' : 'inline-flex';
         var btnEdit = byId('btnEditBiodata');
@@ -2939,7 +2990,8 @@
         if (btnEdit) btnEdit.style.display = state.isAdmin ? 'inline-flex' : 'none';
         if (btnAuth) {
           if (state.isAdmin) {
-            btnAuth.textContent = 'Keluar (' + ((sess && sess.username) || 'admin') + ')';
+            var dispUser = lockedName ? String(lockedName).split(',')[0].trim() : ((sess && sess.username) || 'admin');
+            btnAuth.textContent = 'Keluar (' + dispUser + ')';
             btnAuth.className = 'tb-btn auth-logout';
           } else {
             btnAuth.textContent = 'Login Admin';
@@ -2994,6 +3046,8 @@
           if (res && res.valid) {
             existing.username = res.username || existing.username;
             existing.role = res.role || existing.role || ((String(existing.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+            existing.namaPersonel = res.namaPersonel !== undefined ? res.namaPersonel : (existing.namaPersonel || '');
+            existing.kodeBarcode = res.kodeBarcode !== undefined ? res.kodeBarcode : (existing.kodeBarcode || '');
             existing.expiresAt = res.expiresAt || existing.expiresAt;
             saveAdminSession(existing, existing.rememberMe !== false);
             applyLogbookAuthUi(existing);
@@ -3026,11 +3080,88 @@
         });
         byId('btnCloseLbAuthModal').addEventListener('click', closeLbAuthModal);
         document.addEventListener('click', function (ev) {
+          var lbTabBtn = ev.target.closest('[data-lb-auth-tab]');
+          if (lbTabBtn) {
+            var isBc = lbTabBtn.getAttribute('data-lb-auth-tab') === 'barcode';
+            byId('lbLoginForm').style.display = isBc ? 'none' : 'block';
+            byId('lbBarcodeForm').style.display = isBc ? 'block' : 'none';
+            byId('lbAuthTabPass').className = isBc ? 'tb-btn' : 'tb-btn primary';
+            byId('lbAuthTabPass').style.background = isBc ? 'transparent' : '';
+            byId('lbAuthTabPass').style.color = isBc ? '#4B5563' : '';
+            byId('lbAuthTabBc').className = isBc ? 'tb-btn primary' : 'tb-btn';
+            byId('lbAuthTabBc').style.background = isBc ? '' : 'transparent';
+            byId('lbAuthTabBc').style.color = isBc ? '' : '#4B5563';
+            byId('lbAuthErr').style.display = 'none';
+            if (isBc) byId('lbBarcodeInput').focus();
+            return;
+          }
           var eyeBtn = ev.target.closest('[data-toggle-pass]');
           if (eyeBtn) {
             var inp = byId(eyeBtn.getAttribute('data-toggle-pass'));
             if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
           }
+        });
+        byId('lbBarcodeForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var errBox = byId('lbAuthErr');
+          errBox.style.display = 'none';
+          var bcCode = String(byId('lbBarcodeInput').value || '').trim();
+          var rem = !!byId('lbRememberMe').checked;
+          if (!bcCode) { errBox.textContent = 'Kode Barcode wajib diisi.'; errBox.style.display = 'block'; return; }
+          var btn = byId('btnLbBarcodeSubmit');
+          btn.disabled = true; btn.textContent = 'Memeriksa...';
+          if (!hasLiveBackend()) {
+            btn.disabled = false; btn.textContent = 'Masuk dengan Barcode';
+            var uMap = loadLocalUsersMap();
+            var matched = null;
+            var lowBc = bcCode.toLowerCase();
+            for (var k in uMap) {
+              if (!Object.prototype.hasOwnProperty.call(uMap, k)) continue;
+              if (String(uMap[k].kodeBarcode || '').trim().toLowerCase() === lowBc) { matched = uMap[k]; break; }
+            }
+            if (!matched) {
+              errBox.textContent = 'Kode Barcode tidak ditemukan. Buat kode di Pengaturan Admin.';
+              errBox.style.display = 'block';
+              return;
+            }
+            var ttl = rem ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
+            var lsBc = {
+              token: 'LOCAL-' + Date.now(),
+              username: matched.username,
+              role: matched.role || 'Petugas',
+              namaPersonel: matched.namaPersonel || '',
+              kodeBarcode: matched.kodeBarcode || bcCode,
+              expiresAt: Date.now() + ttl,
+              rememberMe: rem
+            };
+            saveAdminSession(lsBc, rem);
+            applyLogbookAuthUi(lsBc);
+            closeLbAuthModal();
+            showToast('Login Barcode aktif: ' + (matched.namaPersonel || matched.username), 'success');
+            return;
+          }
+          callBackend('loginWithBarcode', [bcCode, rem], function (res) {
+            btn.disabled = false; btn.textContent = 'Masuk dengan Barcode';
+            if (res && res.ok && res.token) {
+              var sBc = {
+                token: res.token,
+                username: res.username,
+                role: res.role || 'Petugas',
+                namaPersonel: res.namaPersonel || '',
+                kodeBarcode: res.kodeBarcode || bcCode,
+                expiresAt: res.expiresAt,
+                rememberMe: rem
+              };
+              saveAdminSession(sBc, rem);
+              applyLogbookAuthUi(sBc);
+              closeLbAuthModal();
+              showToast('Login Barcode aktif: ' + (res.namaPersonel || res.username), 'success');
+            }
+          }, function (err) {
+            btn.disabled = false; btn.textContent = 'Masuk dengan Barcode';
+            errBox.textContent = err && err.message ? err.message : 'Kode Barcode tidak valid.';
+            errBox.style.display = 'block';
+          });
         });
         byId('lbLoginForm').addEventListener('submit', function (ev) {
           ev.preventDefault();
@@ -3054,23 +3185,23 @@
             var rLow = String(rec.role || '').trim().toLowerCase();
             var localRole = (rec.username.toLowerCase() === 'admin' || rLow === 'admin')
               ? 'Admin'
-              : (rLow === 'admin bedah' || rLow === 'admin_bedah' ? 'Admin Bedah' : (rLow === 'admin anestesi' || rLow === 'admin_anestesi' ? 'Admin Anestesi' : 'Petugas'));
-            var ls = { token: 'LOCAL-' + Date.now(), username: rec.username, role: localRole, expiresAt: Date.now() + ttl, rememberMe: rem };
+              : (rLow === 'admin bedah' || rLow === 'admin_bedah' ? 'Admin Bedah' : (rLow === 'admin anestesi' || rLow === 'admin_anestesi' ? 'Admin Anestesi' : (rLow === 'perawat ok' || rLow === 'perawat_ok' || rLow === 'perawat' ? 'Perawat OK' : (rLow === 'penata anestesi' || rLow === 'penata_anestesi' || rLow === 'penata' ? 'Penata Anestesi' : 'Petugas'))));
+            var ls = { token: 'LOCAL-' + Date.now(), username: rec.username, role: localRole, namaPersonel: rec.namaPersonel || '', kodeBarcode: rec.kodeBarcode || '', expiresAt: Date.now() + ttl, rememberMe: rem };
             saveAdminSession(ls, rem);
             applyLogbookAuthUi(ls);
             closeLbAuthModal();
-            showToast('Mode Edit Admin aktif (' + rec.username + ' • ' + localRole + ').', 'success');
+            showToast('Mode Edit aktif (' + (rec.namaPersonel || rec.username) + ' • ' + localRole + ').', 'success');
             return;
           }
           callBackend('loginAdmin', [u, p, rem], function (res) {
             btn.disabled = false; btn.textContent = 'Login';
             if (res && res.ok && res.token) {
               var resRole = res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
-              var s = { token: res.token, username: res.username, role: resRole, expiresAt: res.expiresAt, rememberMe: rem };
+              var s = { token: res.token, username: res.username, role: resRole, namaPersonel: res.namaPersonel || '', kodeBarcode: res.kodeBarcode || '', expiresAt: res.expiresAt, rememberMe: rem };
               saveAdminSession(s, rem);
               applyLogbookAuthUi(s);
               closeLbAuthModal();
-              showToast('Mode Edit Admin aktif (' + res.username + ' • ' + resRole + ').', 'success');
+              showToast('Mode Edit aktif (' + (res.namaPersonel || res.username) + ' • ' + resRole + ').', 'success');
             }
           }, function (err) {
             btn.disabled = false; btn.textContent = 'Login';
