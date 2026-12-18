@@ -60,6 +60,7 @@
       min-height: 100vh;
       padding-bottom: calc(var(--nav-height) + 24px);
       background: var(--bg);
+      overflow-x: clip;
     }
 
     @media (min-width: 840px) {
@@ -98,15 +99,17 @@
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px 12px;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex: 1 1 200px;
       min-width: 0;
     }
 
@@ -124,6 +127,7 @@
     }
 
     .brand-text {
+      flex: 1 1 auto;
       min-width: 0;
     }
 
@@ -133,21 +137,49 @@
       color: var(--text);
       margin: 0;
       line-height: 1.25;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: break-word;
     }
 
     .brand-subtitle {
       font-size: 12px;
       color: var(--text-muted);
       margin: 0;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: break-word;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .top-actions {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .env-pill,
+      .btn-logout-chip {
+        white-space: nowrap;
+        font-size: 11px;
+        padding: 3px 8px;
+      }
+      .top-actions .icon-btn {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+      }
     }
 
     .icon-btn {
@@ -715,9 +747,10 @@
 
     .period-banner {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px 8px;
       padding: 8px 12px;
       border-radius: var(--radius-sm);
       background: #F5F3FF;
@@ -725,6 +758,7 @@
       color: #4C1D95;
       font-size: 12px;
       font-weight: 600;
+      margin-bottom: 12px;
     }
 
     .archive-item {
@@ -1249,6 +1283,108 @@
       gap: 8px;
     }
 
+    /* Portal Khusus Admin Bedah & Admin Anestesi (2 Menu: Jadwal & Logbook) */
+    .division-portal-wrap {
+      padding: 12px 0 24px;
+    }
+
+    .division-portal-hero {
+      background: linear-gradient(135deg, #F5F3FF 0%, #EFF6FF 100%);
+      border: 1px solid #DDD6FE;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .division-portal-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6D28D9;
+      background: #FFFFFF;
+      border: 1px solid #DDD6FE;
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 8px;
+    }
+
+    .division-portal-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .division-portal-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .division-portal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .division-portal-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .division-portal-card {
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+
+    .division-portal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.1);
+    }
+
+    .division-portal-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .division-portal-card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .division-portal-card-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .division-portal-card-cta {
+      margin-top: auto;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
@@ -1268,7 +1404,7 @@
       max-width: 560px;
       height: var(--nav-height);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding: 4px 6px;
     }
 
@@ -1874,17 +2010,6 @@
           Sudah punya akun? <button type="button" class="auth-link-btn" data-auth-mode="login">Sign in</button>
         </div>
       </form>
-
-      <div id="authExternalConnWrap" style="margin-top:16px; padding-top:12px; border-top:1px solid #F3F4F6; text-align:center;">
-        <button type="button" class="auth-link-btn" id="btnToggleAuthGasConn" style="font-size:11.5px; color:#0284C7;">Atur Link Google Sheets (/exec)</button>
-        <div id="authGasConnBox" style="display:none; margin-top:10px; text-align:left; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:10px;">
-          <div style="font-size:11px; color:#475569; margin-bottom:6px;">Tempel URL Web App Apps Script (<code>/exec</code>) agar Login &amp; Register langsung tersimpan ke Google Sheets:</div>
-          <div style="display:flex; gap:6px;">
-            <input type="url" id="authGasExecInput" class="form-control" style="height:34px; font-size:11.5px; padding:0 10px; flex:1;" placeholder="https://script.google.com/macros/s/.../exec">
-            <button type="button" id="btnSaveAuthGasExec" class="btn btn-primary btn-sm" style="height:34px; padding:0 12px;">Hubungkan</button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -1910,7 +2035,8 @@
       <div class="top-actions">
         <span class="env-pill" id="aiStatusPill">OCR Lokal</span>
         <span class="env-pill" id="adminUserBadge" style="background:#F5F3FF; color:#6D28D9;">Admin</span>
-        <button type="button" class="btn-logout-chip" id="btnAdminLogout" title="Keluar dari akun Admin">Keluar</button>
+        <button type="button" class="btn-logout-chip" id="btnOpenSettingsPage" data-action="open-settings" style="background:#EFF6FF; border-color:#BAE6FD; color:#0369A1;" title="Buka Halaman Pengaturan Akun Admin, User &amp; Sistem">Pengaturan</button>
+        <button type="button" class="btn-logout-chip" id="btnAdminLogout" title="Keluar dari akun">Keluar</button>
         <button type="button" class="icon-btn" id="btnRefreshAll" title="Sinkronkan Data Terbaru" aria-label="Sinkronkan Data Terbaru">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 4 23 10 17 10"></polyline>
@@ -1922,6 +2048,45 @@
     </header>
 
     <main class="main-content">
+      <!-- VIEW PORTAL KHUSUS ADMIN BEDAH & ANESTESI (HANYA JADWAL & LOGBOOK) -->
+      <section id="view-division-portal" class="view-section">
+        <div class="division-portal-wrap">
+          <div class="division-portal-hero">
+            <span class="division-portal-kicker" id="divisionPortalRoleTag">Admin Bagian</span>
+            <h2 class="division-portal-title" id="divisionPortalTitle">Menu Khusus Jadwal &amp; Logbook</h2>
+            <p class="division-portal-sub" id="divisionPortalSub">Akun ini hanya memiliki akses ke 2 menu utama: Jadwal Kamar Operasi dan Logbook Kegiatan Harian.</p>
+          </div>
+          <div class="division-portal-grid">
+            <button type="button" class="division-portal-card" id="btnPortalOpenJadwal" data-action="open-jadwal">
+              <span class="division-portal-icon" style="background:#EEF2FF; color:#4338CA;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+              <span class="division-portal-card-title">1. Jadwal</span>
+              <span class="division-portal-card-desc" id="divisionPortalJadwalDesc">Kelola jadwal dinas Pagi, Middle / Cito, Libur, HB, dan Sakit per bagian.</span>
+              <span class="division-portal-card-cta">Buka Jadwal &rarr;</span>
+            </button>
+            <button type="button" class="division-portal-card" id="btnPortalOpenLogbook" data-action="open-logbook">
+              <span class="division-portal-icon" style="background:#ECFDF5; color:#047857;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </span>
+              <span class="division-portal-card-title">2. Logbook</span>
+              <span class="division-portal-card-desc">Pantau, lengkapi checklist butir kegiatan harian, dan cetak Logbook PDF.</span>
+              <span class="division-portal-card-cta">Buka Logbook &rarr;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- VIEW 1: BERANDA -->
       <section id="view-home" class="view-section active">
         <div class="period-banner">
@@ -2630,204 +2795,6 @@
           </div>
         </div>
       </section>
-
-      <!-- VIEW 4: PENGATURAN & MASTER DPJP -->
-      <section id="view-settings" class="view-section">
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-              </svg>
-              Identitas Unit &amp; Ruangan
-            </h2>
-          </div>
-
-          <form id="settingsForm" onsubmit="return false;">
-            <div class="form-group">
-              <label class="form-label" for="setNamaUnit">Nama Unit / Aplikasi</label>
-              <input type="text" id="setNamaUnit" class="form-control" placeholder="Instalasi Kamar Operasi">
-            </div>
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label class="form-label" for="setRuanganDefault">Ruangan Bawaan</label>
-                <input type="text" id="setRuanganDefault" class="form-control" placeholder="Kamar Operasi">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="setTargetHarian">Target Harian</label>
-                <input type="number" id="setTargetHarian" class="form-control" placeholder="15">
-              </div>
-            </div>
-            <button type="submit" id="btnSaveSettings" class="btn btn-primary btn-block">Simpan Pengaturan Unit</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                <path d="M2 17l10 5 10-5"></path>
-                <path d="M2 12l10 5 10-5"></path>
-              </svg>
-              Mode Pembacaan Foto AI Vision (Opsional)
-            </h2>
-          </div>
-          <p class="helper-text" style="margin-top:0; font-size:12px; color:var(--text-secondary);">
-            Tanpa API Key, foto label tetap dibaca memakai OCR browser gratis. Jika Anda memasang <strong>Gemini API Key</strong> (gratis dari Google AI Studio), pembacaan foto layar monitor miring dan stiker kecil akan jauh lebih akurat. Kunci disimpan aman di <em>Script Properties</em> Google Apps Script.
-          </p>
-          <div id="aiKeyStatusText" class="helper-text" style="margin-bottom:10px; font-weight:600;">Status: Belum terpasang (OCR Offline Aktif)</div>
-          <form id="aiKeyForm" onsubmit="return false;">
-            <div class="input-with-action">
-              <input type="password" id="inputGeminiKey" class="form-control mono" placeholder="Tempel GEMINI_API_KEY baru...">
-              <button type="submit" id="btnSaveAiKey" class="btn btn-primary btn-sm">Simpan</button>
-            </div>
-            <div style="margin-top:8px;">
-              <button type="button" id="btnClearAiKey" class="btn btn-light btn-sm">Hapus API Key (Pakai OCR Offline)</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B21B6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              Arsip Google Sheets Per Tahun
-            </h2>
-          </div>
-          <p class="helper-text" style="margin-top:0; font-size:12px; color:var(--text-secondary);">
-            Setiap bulan disimpan ke tab sheet terpisah (<span class="mono">YYYY-MM</span>). Ketika input tanggal memasuki tahun baru, sistem otomatis membuat file Google Spreadsheet baru dan mencatatnya di sini.
-          </p>
-          <div id="yearArchivesContainer"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              Daftar Dokter (DPJP)
-            </h2>
-          </div>
-          <form id="dpjpForm" onsubmit="return false;">
-            <div class="form-group">
-              <label class="form-label" for="inputNewDpjp">Nama DPJP + Gelar</label>
-              <input type="text" id="inputNewDpjp" class="form-control" placeholder="dr. Nama Dokter, Sp.B" required>
-            </div>
-            <div class="input-with-action">
-              <input type="text" id="inputNewSpec" class="form-control" placeholder="Spesialisasi (contoh: Bedah Umum)">
-              <button type="submit" id="btnAddDpjp" class="btn btn-primary btn-sm">Tambah</button>
-            </div>
-          </form>
-          <div id="dpjpListContainer" class="dpjp-chip-list"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B21B6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 11 12 14 22 4"></polyline>
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-              </svg>
-              Master Pilihan Tim, Cauter &amp; Penggunaan
-            </h2>
-          </div>
-          <p class="helper-text" style="margin-top:0; font-size:12px; color:var(--text-secondary);">
-            Kelola daftar opsi multiple pilihan yang tersimpan di tab <span class="mono">MasterPilihan</span> Google Sheets (juga bisa ditambah/diedit langsung di spreadsheet).
-          </p>
-          <form id="pilihanForm" onsubmit="return false;">
-            <div class="form-group">
-              <label class="form-label" for="inputPilihanKategori">Kategori Pilihan</label>
-              <select id="inputPilihanKategori" class="form-control">
-                <option value="DokterOperator">Dokter Operator</option>
-                <option value="DokterAnestesi">Dokter Anestesi</option>
-                <option value="Asisten">Asisten (1 &amp; 2)</option>
-                <option value="Instrumen">Instrumen (Perawat)</option>
-                <option value="Sirkuler">Sirkuler</option>
-                <option value="Penata">Penata Anestesi</option>
-                <option value="Cauter">Cauter</option>
-                <option value="Penggunaan">Penggunaan / Keterangan</option>
-              </select>
-            </div>
-            <div class="input-with-action">
-              <input type="text" id="inputPilihanNilai" class="form-control" placeholder="Ketik nama atau opsi baru..." required>
-              <button type="submit" id="btnAddPilihan" class="btn btn-primary btn-sm">Tambah</button>
-            </div>
-          </form>
-          <div id="pilihanListContainer" class="dpjp-chip-list"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-              Keamanan &amp; Akun Admin
-            </h2>
-          </div>
-          <p class="helper-text" style="margin-top:0; font-size:12px; color:var(--text-secondary);">
-            Akun aktif: <strong id="settingsActiveAdminName">admin</strong>. Ubah username, password, atau <strong>Kode Akses Unit</strong> untuk pendaftaran akun baru di sini.
-          </p>
-          <form id="adminCredsForm" onsubmit="return false;">
-            <div class="form-group">
-              <label class="form-label" for="authCurPassword">Password Saat Ini (Wajib)</label>
-              <input type="password" id="authCurPassword" class="form-control" placeholder="Masukkan password saat ini" required>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label class="form-label" for="authSetNewUsername">Username Admin Baru</label>
-                <input type="text" id="authSetNewUsername" class="form-control" placeholder="Biarkan tetap bila tidak diubah">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="authSetNewRegCode">Kode Akses Register Unit</label>
-                <input type="text" id="authSetNewRegCode" class="form-control" placeholder="Misal: OK-ADMIN">
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="authSetNewPassword">Password Baru (Opsional)</label>
-              <input type="password" id="authSetNewPassword" class="form-control" placeholder="Kosongkan jika password tidak diubah (min. 4 karakter)">
-            </div>
-            <button type="submit" id="btnSaveAdminCreds" class="btn btn-primary btn-block" style="background:#7C3AED;">Simpan Kredensial Admin</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-              </svg>
-              Koneksi Backend GAS (Hosting HTTPS / HP)
-            </h2>
-          </div>
-          <p class="helper-text" style="margin-top:0; font-size:12px; color:var(--text-secondary);">
-            Agar <strong>Kamera Live &amp; Pemindai Frame</strong> bisa dibuka di HP tanpa diblokir <em>iframe</em> Google, unggah berkas <code>index.html</code> ini ke hosting HTTPS gratis (misal Netlify Drop / GitHub Pages / Vercel), lalu tempel <strong>URL Web App Google Apps Script</strong> (berakhiran <code>/exec</code>) di bawah ini.
-          </p>
-          <div id="gasApiStatusText" class="helper-text" style="margin-bottom:10px; font-weight:600;">Mode: Menunggu koneksi</div>
-          <form id="gasApiForm" onsubmit="return false;">
-            <div class="form-group">
-              <input type="url" id="inputGasApiUrl" class="form-control mono" placeholder="https://script.google.com/macros/s/.../exec">
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="submit" id="btnSaveGasApi" class="btn btn-primary btn-sm" style="flex:1;">Simpan &amp; Hubungkan</button>
-              <button type="button" id="btnClearGasApi" class="btn btn-light btn-sm">Putus</button>
-            </div>
-          </form>
-        </div>
-      </section>
     </main>
 
     <!-- Bottom Navigation -->
@@ -2856,14 +2823,6 @@
             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
           </svg>
           <span>Register</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="settings">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="1"></circle>
-            <circle cx="19" cy="12" r="1"></circle>
-            <circle cx="5" cy="12" r="1"></circle>
-          </svg>
-          <span>Lainnya</span>
         </button>
       </div>
     </nav>
@@ -3487,6 +3446,9 @@
        * NAVIGASI TAB INSTAN (TANPA RE-FETCH)
        * ===================================================================== */
       function switchTab(tabName) {
+        if (typeof isDivisionAdminRole === 'function' && isDivisionAdminRole() && tabName !== 'division-portal') {
+          tabName = 'division-portal';
+        }
         if (tabName !== 'scan') {
           stopWebcamStream();
         }
@@ -3886,6 +3848,25 @@
         window.location.href = 'jadwal.html';
       }
 
+      function openPengaturanPage() {
+        if (typeof isDivisionAdminRole === 'function' && isDivisionAdminRole()) {
+          showToast('Halaman Pengaturan disembunyikan untuk akun Admin Bedah & Admin Anestesi.', 'warn');
+          return;
+        }
+        syncLocalPreviewToStorage();
+        if (appState.isGas) {
+          var baseUrl = appState.webAppUrl || '';
+          if (baseUrl) {
+            var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+            window.open(baseUrl + sep + 'page=pengaturan', '_blank');
+          } else {
+            showToast('Tambahkan ?page=pengaturan di akhir URL Web App Apps Script untuk membuka halaman Pengaturan.', 'info');
+          }
+          return;
+        }
+        window.location.href = 'pengaturan.html';
+      }
+
       function loadBootstrap(forceRefresh) {
         appState.gasApiUrl = getGasApiUrl();
         if (!hasLiveBackend()) {
@@ -4203,97 +4184,7 @@
         dl.innerHTML = html;
       }
 
-      function renderSettingsView() {
-        setVal('setNamaUnit', appState.settings.namaUnit || '');
-        setVal('setRuanganDefault', appState.settings.ruanganDefault || '');
-        setVal('setTargetHarian', appState.settings.targetHarian || '');
-
-        var aiText = byId('aiKeyStatusText');
-        if (aiText) {
-          if (appState.aiConfigured) {
-            aiText.textContent = 'Status: AI Vision Aktif (' + (appState.aiKeyMask || 'Tersimpan aman') + ')';
-            aiText.style.color = '#065F46';
-          } else {
-            aiText.textContent = 'Status: Belum terpasang (OCR Offline Aktif)';
-            aiText.style.color = '#64748B';
-          }
-        }
-
-        var gasStatusEl = byId('gasApiStatusText');
-        var adminUserEl = byId('settingsActiveAdminName');
-        if (adminUserEl) {
-          adminUserEl.textContent = (appState.authSession && appState.authSession.username) || 'admin';
-        }
-        var setUserEl = byId('authSetNewUsername');
-        if (setUserEl && !setUserEl.value) {
-          setUserEl.value = (appState.authSession && appState.authSession.username) || 'admin';
-        }
-        var setCodeEl = byId('authSetNewRegCode');
-        if (setCodeEl && !setCodeEl.value) {
-          setCodeEl.value = appState.authRegCode || 'OK-ADMIN';
-        }
-        var gasUrlInput = byId('inputGasApiUrl');
-        if (gasUrlInput) {
-          gasUrlInput.value = getGasApiUrl();
-        }
-        if (gasStatusEl) {
-          if (appState.isGas) {
-            gasStatusEl.textContent = 'Mode: Berjalan langsung di Google Apps Script (Iframe Google).';
-            gasStatusEl.style.color = '#0369A1';
-          } else if (getGasApiUrl()) {
-            gasStatusEl.textContent = 'Mode: Terhubung ke Google Sheets via API Eksternal (Kamera Live HP Aktif).';
-            gasStatusEl.style.color = '#065F46';
-          } else {
-            gasStatusEl.textContent = 'Mode: Pratinjau Lokal (Belum terhubung ke Google Sheets).';
-            gasStatusEl.style.color = '#92400E';
-          }
-        }
-
-        var archivesEl = byId('yearArchivesContainer');
-        if (archivesEl) {
-          var archives = appState.yearArchives || [];
-          if (archives.length === 0) {
-            archivesEl.innerHTML = '<div class="helper-text">Arsip aktif pada Spreadsheet tahun berjalan (' + escapeHtml(getCurrentPeriode().slice(0, 4)) + ').</div>';
-          } else {
-            var aHtml = '';
-            for (var k = 0; k < archives.length; k++) {
-              var arc = archives[k];
-              aHtml += '' +
-                '<div class="archive-item">' +
-                  '<div style="min-width:0;">' +
-                    '<div style="font-size:13px; font-weight:700;">Tahun ' + escapeHtml(arc.tahun) + '</div>' +
-                    '<div style="font-size:11px; color:var(--text-muted); word-break:break-word;">' + escapeHtml(arc.namaFile || 'Spreadsheet Tahun ' + arc.tahun) + '</div>' +
-                  '</div>' +
-                  (arc.spreadsheetUrl ? '<a href="' + escapeHtml(arc.spreadsheetUrl) + '" target="_blank" rel="noopener" class="btn btn-soft-blue btn-sm">Buka Sheet</a>' : '<span class="accordion-badge">Aktif</span>') +
-                '</div>';
-            }
-            archivesEl.innerHTML = aHtml;
-          }
-        }
-
-        renderMasterPilihanList();
-
-        var listEl = byId('dpjpListContainer');
-        if (!listEl) return;
-        if (appState.dpjpList.length === 0) {
-          listEl.innerHTML = '<div class="helper-text">Belum ada data master DPJP.</div>';
-          return;
-        }
-
-        var html = '';
-        for (var i = 0; i < appState.dpjpList.length; i++) {
-          var d = appState.dpjpList[i];
-          html += '' +
-            '<div class="dpjp-item">' +
-              '<div style="min-width:0;">' +
-                '<div style="font-size:13px; font-weight:600; word-break:break-word;">' + escapeHtml(d.namaDPJP) + '</div>' +
-                '<div style="font-size:11px; color:var(--text-muted);">' + escapeHtml(d.spesialisasi || '-') + ' &bull; ' + escapeHtml(d.idDokter) + '</div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-danger-soft btn-sm" data-action="delete-dpjp" data-id="' + escapeHtml(d.idDokter) + '">Hapus</button>' +
-            '</div>';
-        }
-        listEl.innerHTML = html;
-      }
+      function renderSettingsView() {}
 
       /* =====================================================================
        * PARSER LABEL SIMRS (TEKS MENTAH / HASIL OCR)
@@ -6308,21 +6199,64 @@
         if (!sess) return 'Petugas';
         var uLow = String(sess.username || '').trim().toLowerCase();
         var rLow = String(sess.role || '').trim().toLowerCase();
-        if (uLow === 'admin' || rLow === 'admin') return 'Admin';
+        if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') return 'Admin';
+        if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah') return 'Admin Bedah';
+        if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi') return 'Admin Anestesi';
         return 'Petugas';
+      }
+
+      function isDivisionAdminRole() {
+        var r = getCurrentActorRole();
+        return r === 'Admin Bedah' || r === 'Admin Anestesi';
+      }
+
+      function applyRoleUiMode() {
+        var role = getCurrentActorRole();
+        var isDivAdmin = (role === 'Admin Bedah' || role === 'Admin Anestesi');
+        var bottomNav = document.querySelector('.bottom-nav');
+        var btnSettings = byId('btnOpenSettingsPage');
+        var aiPill = byId('aiStatusPill');
+        var btnRefresh = byId('btnRefreshAll');
+        var subTitle = byId('headerSubTitle');
+
+        if (bottomNav) bottomNav.style.display = isDivAdmin ? 'none' : 'flex';
+        if (btnSettings) btnSettings.style.display = isDivAdmin ? 'none' : 'inline-flex';
+        if (aiPill) aiPill.style.display = isDivAdmin ? 'none' : 'inline-flex';
+        if (btnRefresh) btnRefresh.style.display = isDivAdmin ? 'none' : 'inline-flex';
+        if (subTitle) subTitle.textContent = isDivAdmin ? 'Portal Jadwal & Logbook' : 'Register Pasien Scan Label';
+
+        if (isDivAdmin) {
+          var roleTag = byId('divisionPortalRoleTag');
+          var titleEl = byId('divisionPortalTitle');
+          var jadwalDesc = byId('divisionPortalJadwalDesc');
+          if (roleTag) roleTag.textContent = role;
+          if (titleEl) titleEl.textContent = 'Menu ' + role + ' (2 Pilihan)';
+          if (jadwalDesc) {
+            jadwalDesc.textContent = role === 'Admin Anestesi'
+              ? 'Kelola Jadwal Penata Anestesi (Pagi, Middle / Cito, Libur, HB, Sakit).'
+              : 'Kelola Jadwal Bedah / Perawat OK (Pagi, Middle / Cito, Libur, HB, Sakit).';
+          }
+          switchTab('division-portal');
+        } else if (appState.activeTab === 'division-portal') {
+          switchTab('home');
+        }
       }
 
       function formatActorBadgeText(sess) {
         if (!sess || !sess.username) return 'Admin';
         var uLow = String(sess.username).trim().toLowerCase();
         var rLow = String(sess.role || '').trim().toLowerCase();
-        var roleLabel = (uLow === 'admin' || rLow === 'admin') ? 'Admin' : 'Petugas';
+        var roleLabel = 'Petugas';
+        if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') roleLabel = 'Admin';
+        else if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah') roleLabel = 'Admin Bedah';
+        else if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi') roleLabel = 'Admin Anestesi';
         return sess.username + ' (' + roleLabel + ')';
       }
 
       function canCurrentUserEditRecord(item) {
         if (!appState.authSession || !appState.authSession.username) return false;
-        if (getCurrentActorRole() === 'Admin') return true;
+        var r = getCurrentActorRole();
+        if (r === 'Admin' || r === 'Admin Bedah' || r === 'Admin Anestesi') return true;
         var actorLow = getCurrentActorUsername().toLowerCase();
         var ownerLow = String((item && item.penginput) || '').trim().toLowerCase();
         return Boolean(actorLow && ownerLow && actorLow === ownerLow);
@@ -6379,7 +6313,11 @@
             if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
           }
         } catch (e) {}
-        var initMap = { admin: { username: 'admin', pass: 'admin123', role: 'Admin' } };
+        var initMap = {
+          admin: { username: 'admin', pass: 'admin123', role: 'Admin' },
+          admin_bedah: { username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah' },
+          admin_anestesi: { username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi' }
+        };
         try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(initMap)); } catch (e) {}
         return initMap;
       }
@@ -6426,7 +6364,8 @@
         if (badge) badge.textContent = formatActorBadgeText(sess);
         byId('adminAuthOverlay').classList.remove('open');
         byId('appShellRoot').style.display = 'block';
-        if (isFreshLogin) {
+        applyRoleUiMode();
+        if (isFreshLogin && !isDivisionAdminRole()) {
           loadBootstrap(false);
         }
       }
@@ -6442,10 +6381,6 @@
 
       function updateAuthSheetsConnUi() {
         var badge = byId('authSheetsConnBadge');
-        var extWrap = byId('authExternalConnWrap');
-        var inp = byId('authGasExecInput');
-        if (inp) inp.value = getGasApiUrl();
-        if (extWrap) extWrap.style.display = appState.isGas ? 'none' : 'block';
         if (!badge) return;
         if (hasLiveBackend()) {
           badge.textContent = 'Terhubung Google Sheets';
@@ -6481,7 +6416,10 @@
             return;
           }
           var ttl = remember ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
-          var localRole = (rec.username.toLowerCase() === 'admin' || String(rec.role || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas';
+          var rLow = String(rec.role || '').trim().toLowerCase();
+          var localRole = (rec.username.toLowerCase() === 'admin' || rLow === 'admin')
+            ? 'Admin'
+            : (rLow === 'admin bedah' || rLow === 'admin_bedah' ? 'Admin Bedah' : (rLow === 'admin anestesi' || rLow === 'admin_anestesi' ? 'Admin Anestesi' : 'Petugas'));
           var localSess = { token: 'LOCAL-' + Date.now(), username: rec.username, role: localRole, expiresAt: Date.now() + ttl, rememberMe: remember };
           appState.authRegCode = getLocalRegCode();
           saveAdminSession(localSess, remember);
@@ -6676,6 +6614,7 @@
             existing.expiresAt = res.expiresAt || existing.expiresAt;
             appState.authRegCode = res.regCode || 'OK-ADMIN';
             saveAdminSession(existing, existing.rememberMe !== false);
+            applyRoleUiMode();
             renderSettingsView();
             renderAllViews();
           } else {
@@ -6899,46 +6838,12 @@
         });
         byId('btnExportCsv').addEventListener('click', handleExportCsv);
 
-        // Settings & DPJP & Koneksi GAS Eksternal
-        byId('settingsForm').addEventListener('submit', handleSaveSettings);
-        byId('aiKeyForm').addEventListener('submit', handleSaveAiKey);
-        byId('btnClearAiKey').addEventListener('click', handleClearAiKey);
-        byId('dpjpForm').addEventListener('submit', handleAddDpjp);
-        byId('pilihanForm').addEventListener('submit', handleAddPilihan);
-        byId('inputPilihanKategori').addEventListener('change', renderMasterPilihanList);
-        byId('gasApiForm').addEventListener('submit', handleSaveGasApiUrl);
-        byId('btnClearGasApi').addEventListener('click', handleClearGasApiUrl);
-        byId('adminCredsForm').addEventListener('submit', handleSaveAdminCreds);
         byId('btnAdminLogout').addEventListener('click', handleAdminLogout);
         byId('adminLoginForm').addEventListener('submit', handleAdminLoginSubmit);
         byId('adminRegisterForm').addEventListener('submit', handleAdminRegisterSubmit);
         byId('btnAuthForgotInfo').addEventListener('click', function () {
           var box = byId('authForgotBox');
           if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
-        });
-        byId('btnToggleAuthGasConn').addEventListener('click', function () {
-          var box = byId('authGasConnBox');
-          if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
-        });
-        byId('btnSaveAuthGasExec').addEventListener('click', function () {
-          var rawUrl = String(byId('authGasExecInput').value || '').trim();
-          if (rawUrl && rawUrl.indexOf('http') !== 0) {
-            showAuthError('Masukkan URL Web App Apps Script yang valid (diawali https://).');
-            return;
-          }
-          appState.gasApiUrl = rawUrl;
-          try {
-            if (rawUrl) localStorage.setItem(GAS_URL_STORAGE_KEY, rawUrl);
-            else localStorage.removeItem(GAS_URL_STORAGE_KEY);
-          } catch (e) {}
-          updateAuthSheetsConnUi();
-          if (rawUrl) {
-            byId('authGasConnBox').style.display = 'none';
-            showAuthError('');
-            showToast('Terhubung ke Google Sheets! Silakan Login / Register.', 'success');
-          } else {
-            showToast('Koneksi Google Sheets dilepas (Mode Pratinjau Lokal).', 'warn');
-          }
         });
         document.addEventListener('click', function (ev) {
           var modeBtn = ev.target.closest('[data-auth-mode]');
@@ -6984,6 +6889,8 @@
             openLogbookPage();
           } else if (action === 'open-jadwal') {
             openJadwalPage();
+          } else if (action === 'open-settings') {
+            openPengaturanPage();
           } else if (action === 'set-reg-view') {
             var mode = targetEl.getAttribute('data-mode');
             if (mode === 'table' || mode === 'card') {
