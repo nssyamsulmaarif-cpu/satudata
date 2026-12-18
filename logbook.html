@@ -627,6 +627,8 @@
       </div>
       <div class="toolbar-group">
         <button type="button" class="tb-btn soft" id="btnAddManualLogbook" title="Tambah baris kegiatan manual ke Logbook">+ Tambah Manual</button>
+        <button type="button" class="tb-btn soft" id="btnTargetTindakan" title="Atur jumlah total tindakan / sampel operasi yang ditampilkan per bulan">Target Tindakan: <strong id="lbTargetBadgeTxt">14</strong></button>
+        <button type="button" class="tb-btn soft" id="btnReshuffleRm" style="display:none;" title="Acak ulang urutan nomor RM sesuai petugas di Register">Acak Ulang RM</button>
         <button type="button" class="tb-btn soft" id="btnCopyLogbookUrl" title="Salin link Logbook sesuai nama &amp; bulan yang dipilih">Copy URL</button>
         <button type="button" class="tb-btn soft" id="btnEditBiodata" style="display:none;">Edit Biodata &amp; Butir</button>
         <button type="button" class="tb-btn" id="btnExportLogbookCsv">Export CSV</button>
@@ -938,6 +940,45 @@
     </div>
   </div>
 
+  <!-- Modal Pengaturan Target Jumlah Tindakan / Sampel Operasi Bulanan -->
+  <div class="modal-backdrop" id="targetTindakanModal">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Atur Target Jumlah Tindakan (1 Bulan)</h2>
+        <button type="button" class="tb-btn" id="btnCloseTargetModal">Tutup</button>
+      </div>
+      <div id="lbTargetStatBox" style="margin-bottom:12px; padding:10px 12px; border-radius:10px; background:#F0F9FF; border:1px solid #BAE6FD; color:#0369A1; font-size:12px; font-weight:600; line-height:1.45;"></div>
+      <form id="targetTindakanForm" onsubmit="return false;">
+        <div class="form-row">
+          <label class="form-label" for="inpLbTargetJumlah">Target Jumlah Tindakan / Operasi Ditampilkan (1–500)</label>
+          <input type="number" id="inpLbTargetJumlah" class="form-input" min="1" max="500" value="14" required>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+            <button type="button" class="tb-btn sm soft" data-target-preset="10">10</button>
+            <button type="button" class="tb-btn sm soft" data-target-preset="14">14</button>
+            <button type="button" class="tb-btn sm soft" data-target-preset="16">16</button>
+            <button type="button" class="tb-btn sm soft" data-target-preset="20">20</button>
+            <button type="button" class="tb-btn sm soft" data-target-preset="30">30</button>
+            <button type="button" class="tb-btn sm soft" data-target-preset="50">50</button>
+            <button type="button" class="tb-btn sm" data-target-preset="semua">Semua Operasi</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="selLbTargetMode">Cara Pengambilan Sampel Jika Total Melebihi Target</label>
+          <select id="selLbTargetMode" class="form-input">
+            <option value="acak">Acak proporsional per tanggal (sesuai nama petugas di Register)</option>
+            <option value="batasi">Urut tanggal dari awal bulan (maks. target)</option>
+            <option value="minimal">Tampilkan semua operasi tanpa dibatasi</option>
+          </select>
+        </div>
+        <p style="margin:0 0 14px; font-size:11.5px; color:#64748B; line-height:1.45;">Contoh: bila dalam 1 bulan petugas mengikuti <strong>64</strong> operasi di Register dan target diatur <strong>16</strong>, sistem otomatis mengambil <strong>16 sampel operasi secara acak</strong> dari tanggal petugas bertugas lalu mengurutkannya per tanggal.</p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="tb-btn" id="btnCancelTargetModal">Batal</button>
+          <button type="submit" class="tb-btn primary">Terapkan Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1008,8 +1049,14 @@
         footerMeta: {
           kota: 'Purworejo',
           jabatanAtasan: 'Kasie Keperawatan',
-          namaAtasan: 'SETYO WIBOWO, S.Kep., Ns'
+          namaAtasan: 'SETYO WIBOWO, S.Kep., Ns',
+          jabatanAtasanPenata: 'Kasie Penunjang',
+          namaAtasanPenata: '',
+          jumlahRmLogbook: '14',
+          modeRmLogbook: 'acak'
         },
+        randomNonce: 1,
+        randomRmOrderMap: {},
         profile: null,
         marks: {}
       };
@@ -1130,7 +1177,7 @@
           return {
             nama: saved.nama || (key === 'semua' ? def.nama : staffFilter),
             nip: saved.nip !== undefined ? saved.nip : '-',
-            jabatan: saved.jabatan !== undefined ? saved.jabatan : 'PERAWAT KAMAR OPERASI',
+            jabatan: saved.jabatan !== undefined ? saved.jabatan : (isSelectedStaffPenata(staffFilter) ? 'PENATA ANESTESI' : 'PERAWAT KAMAR OPERASI'),
             pangkat: saved.pangkat !== undefined ? saved.pangkat : '-',
             golongan: saved.golongan !== undefined ? saved.golongan : '-',
             photoDataUrl: saved.photoDataUrl || '',
@@ -1138,12 +1185,23 @@
           };
         }
         if (key === 'semua') {
+          if (isAnestesiAdminActive()) {
+            return {
+              nama: '-',
+              nip: '-',
+              jabatan: 'PENATA ANESTESI',
+              pangkat: '-',
+              golongan: '-',
+              photoDataUrl: '',
+              butir: def.butir.slice()
+            };
+          }
           return loadSavedProfile();
         }
         return {
           nama: String(staffFilter || '').trim(),
           nip: '-',
-          jabatan: 'PERAWAT KAMAR OPERASI',
+          jabatan: isSelectedStaffPenata(staffFilter) ? 'PENATA ANESTESI' : 'PERAWAT KAMAR OPERASI',
           pangkat: '-',
           golongan: '-',
           photoDataUrl: '',
@@ -1155,7 +1213,11 @@
         var def = {
           kota: 'Purworejo',
           jabatanAtasan: 'Kasie Keperawatan',
-          namaAtasan: 'SETYO WIBOWO, S.Kep., Ns'
+          namaAtasan: 'SETYO WIBOWO, S.Kep., Ns',
+          jabatanAtasanPenata: 'Kasie Penunjang',
+          namaAtasanPenata: '',
+          jumlahRmLogbook: '14',
+          modeRmLogbook: 'acak'
         };
         try {
           var raw = localStorage.getItem(LOGBOOK_FOOTER_KEY);
@@ -1165,7 +1227,11 @@
               return {
                 kota: parsed.kota || def.kota,
                 jabatanAtasan: parsed.jabatanAtasan || def.jabatanAtasan,
-                namaAtasan: parsed.namaAtasan || def.namaAtasan
+                namaAtasan: parsed.namaAtasan || def.namaAtasan,
+                jabatanAtasanPenata: parsed.jabatanAtasanPenata || def.jabatanAtasanPenata,
+                namaAtasanPenata: parsed.namaAtasanPenata !== undefined ? String(parsed.namaAtasanPenata || '') : def.namaAtasanPenata,
+                jumlahRmLogbook: parsed.jumlahRmLogbook || def.jumlahRmLogbook,
+                modeRmLogbook: parsed.modeRmLogbook || def.modeRmLogbook
               };
             }
           }
@@ -1433,12 +1499,10 @@
 
       function formatJadwalReasonText(code, holLabel, staffName) {
         var text = '';
-        if (code === 'CS') {
-          text = 'Ijin Sakit (CS)';
+        if (code === 'S' || code === 'CS') {
+          text = 'Sakit (S)';
         } else if (code === 'HB') {
           text = holLabel ? ('Ambil Hari Besar (HB - ' + holLabel + ')') : 'Ambil Hari Besar (HB)';
-        } else if (code === 'CM') {
-          text = 'Cuti Melahirkan (CM)';
         } else if (code === 'HOL') {
           text = 'Libur Hari Besar (HB): ' + (holLabel || 'Hari Besar');
         }
@@ -1467,10 +1531,11 @@
           }
           for (var d = 1; d <= totalDays; d++) {
             var dd = d < 10 ? '0' + d : String(d);
-            var code = matchedRow && matchedRow.days ? String(matchedRow.days[d] || '').toUpperCase() : '';
+            var rawCode = matchedRow && matchedRow.days ? String(matchedRow.days[d] || '').toUpperCase() : '';
+            var code = (rawCode === 'CS') ? 'S' : rawCode;
             var holLabel = holMap[d] ? String(holMap[d]) : '';
             var reason = '';
-            if (code === 'CS' || code === 'HB' || code === 'CM') {
+            if (code === 'S' || code === 'HB') {
               reason = formatJadwalReasonText(code, holLabel, '');
             } else if (holLabel && code !== 'P' && code !== 'M') {
               reason = formatJadwalReasonText('HOL', holLabel, '');
@@ -1489,14 +1554,17 @@
           return out;
         }
 
+        var onlyPenata = isAnestesiAdminActive();
         for (var d2 = 1; d2 <= totalDays; d2++) {
           var dd2 = d2 < 10 ? '0' + d2 : String(d2);
           var holLbl2 = holMap[d2] ? String(holMap[d2]) : '';
           var hasExplicitHb = false;
           for (var r = 0; r < jRows.length; r++) {
             var jr = jRows[r];
-            var c = jr && jr.days ? String(jr.days[d2] || '').toUpperCase() : '';
-            if (c === 'CS' || c === 'HB' || c === 'CM') {
+            if (onlyPenata && !isPenataRoleLabel(jr && jr.peran)) continue;
+            var rawC = jr && jr.days ? String(jr.days[d2] || '').toUpperCase() : '';
+            var c = (rawC === 'CS') ? 'S' : rawC;
+            if (c === 'S' || c === 'HB') {
               if (c === 'HB') hasExplicitHb = true;
               out.push({
                 idRegister: 'JDW-' + per + '-' + dd2 + '-' + normalizeStaffKey(jr.namaPetugas),
@@ -1701,9 +1769,46 @@
         return merged;
       }
 
+      function isPenataRoleLabel(peranStr) {
+        var pLow = String(peranStr || '').trim().toLowerCase();
+        return pLow === 'penata' || pLow.indexOf('anestesi') !== -1;
+      }
+
+      function isAnestesiAdminActive() {
+        return !!(state.isAdmin && getCurrentLogbookRole(state.authSession) === 'Admin Anestesi');
+      }
+
+      function isSelectedStaffPenata(staffName) {
+        var key = canonicalStaffCompareKey(staffName || state.staffFilter);
+        if (!key || key === 'semua') return false;
+        var pool = state.staffPool || [];
+        for (var i = 0; i < pool.length; i++) {
+          var nm = pool[i] && (pool[i].namaPetugas || pool[i].nilai || pool[i]);
+          if (canonicalStaffCompareKey(nm) === key) {
+            return isPenataRoleLabel(pool[i] && pool[i].peran);
+          }
+        }
+        var jList = state.jadwalRows || [];
+        for (var j = 0; j < jList.length; j++) {
+          if (canonicalStaffCompareKey(jList[j] && jList[j].namaPetugas) === key) {
+            return isPenataRoleLabel(jList[j] && jList[j].peran);
+          }
+        }
+        for (var f = 15; f < OFFICIAL_STAFF_FALLBACK.length; f++) {
+          if (canonicalStaffCompareKey(OFFICIAL_STAFF_FALLBACK[f]) === key) return true;
+        }
+        return false;
+      }
+
+      function isCurrentLogbookPenataContext() {
+        if (isAnestesiAdminActive()) return true;
+        return isSelectedStaffPenata(state.staffFilter);
+      }
+
       function collectUniqueStaffNames(items, jadwalRows, staffPool) {
         var out = [];
         var seen = {};
+        var onlyPenata = isAnestesiAdminActive();
         function addExact(v) {
           var clean = String(v || '').trim();
           if (!clean) return;
@@ -1716,15 +1821,19 @@
         }
         var pool = staffPool || [];
         for (var p = 0; p < pool.length; p++) {
+          if (onlyPenata && !isPenataRoleLabel(pool[p] && pool[p].peran)) continue;
           addExact(pool[p] && (pool[p].namaPetugas || pool[p].nilai || pool[p]));
         }
         var jList = jadwalRows || [];
         for (var j = 0; j < jList.length; j++) {
+          if (onlyPenata && !isPenataRoleLabel(jList[j] && jList[j].peran)) continue;
           addExact(jList[j].namaPetugas);
         }
         for (var i = 0; i < items.length; i++) {
           var it = items[i];
-          var multiCols = [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata];
+          var multiCols = onlyPenata
+            ? [it.penata]
+            : [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata];
           for (var mc = 0; mc < multiCols.length; mc++) {
             var splitNames = splitMultiStaffString(multiCols[mc]);
             for (var s = 0; s < splitNames.length; s++) {
@@ -1736,12 +1845,13 @@
         return out;
       }
 
-      function getFilteredRows() {
+      function getFilteredRegisterItems() {
         var items = (state.registers || []).slice();
         var staffKey = canonicalStaffCompareKey(state.staffFilter || 'semua');
+        var onlyPenata = isAnestesiAdminActive();
         if (staffKey && staffKey !== 'semua') {
           items = items.filter(function (it) {
-            var cols = [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata];
+            var cols = onlyPenata ? [it.penata] : [it.asisten1, it.asisten2, it.instrumen, it.sirkuler, it.penata];
             for (var c = 0; c < cols.length; c++) {
               var tokens = splitMultiStaffString(cols[c]);
               for (var t = 0; t < tokens.length; t++) {
@@ -1752,18 +1862,199 @@
             return teamCanon.indexOf(staffKey) !== -1;
           });
         }
-        var combined = items.concat(getManualLogbookRows(), buildScheduleVirtualRows());
-        combined.sort(function (a, b) {
-          var da = toIsoYmdDate(a.tanggalOperasi || a.waktuInput) || String(a.tanggalOperasi || a.waktuInput || '');
-          var db = toIsoYmdDate(b.tanggalOperasi || b.waktuInput) || String(b.tanggalOperasi || b.waktuInput || '');
-          if (da < db) return -1;
-          if (da > db) return 1;
-          var sa = a.isScheduleRow ? 2 : (a.isManualRow ? 1 : 0);
-          var sb = b.isScheduleRow ? 2 : (b.isManualRow ? 1 : 0);
-          if (sa !== sb) return sa - sb;
-          return String(a.noRM || a.autoLain || '').localeCompare(String(b.noRM || b.autoLain || ''));
-        });
-        return combined;
+        items.sort(compareRowsChronological);
+        return items;
+      }
+
+      function compareRowsChronological(a, b) {
+        var da = toIsoYmdDate(a.tanggalOperasi || a.waktuInput) || String(a.tanggalOperasi || a.waktuInput || '');
+        var db = toIsoYmdDate(b.tanggalOperasi || b.waktuInput) || String(b.tanggalOperasi || b.waktuInput || '');
+        if (da < db) return -1;
+        if (da > db) return 1;
+        var sa = a.isScheduleRow ? 2 : (a.isManualRow ? 1 : 0);
+        var sb = b.isScheduleRow ? 2 : (b.isManualRow ? 1 : 0);
+        if (sa !== sb) return sa - sb;
+        return String(a.noRM || a.autoLain || '').localeCompare(String(b.noRM || b.autoLain || ''));
+      }
+
+      function shuffleArrayInPlace(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function getLogbookRowConfig() {
+        var fm = state.footerMeta || {};
+        var countRaw = fm.jumlahRmLogbook;
+        var modeRaw = fm.modeRmLogbook;
+        if (!hasLiveBackend()) {
+          try {
+            var rawPrev = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
+            if (rawPrev) {
+              var parsedPrev = JSON.parse(rawPrev);
+              if (parsedPrev && parsedPrev.settings) {
+                if (parsedPrev.settings.jumlahRmLogbook) countRaw = parsedPrev.settings.jumlahRmLogbook;
+                if (parsedPrev.settings.modeRmLogbook) modeRaw = parsedPrev.settings.modeRmLogbook;
+              }
+            }
+          } catch (e) {}
+        }
+        var n = parseInt(countRaw, 10);
+        if (isNaN(n) || n < 1) n = 14;
+        if (n > 500) n = 500;
+        var mLow = String(modeRaw || 'acak').trim().toLowerCase();
+        var mode = (mLow === 'minimal' || mLow === 'batasi') ? mLow : 'acak';
+        return { count: n, mode: mode };
+      }
+
+      function stratifiedRandomSampleByDate(regItems, targetCount, capToCount) {
+        var total = regItems.length;
+        if (total === 0) return [];
+        var buckets = {};
+        for (var i = 0; i < total; i++) {
+          var it = regItems[i];
+          var dk = toIsoYmdDate(it.tanggalOperasi || it.waktuInput) || '9999-99-99';
+          if (!buckets[dk]) buckets[dk] = [];
+          buckets[dk].push(it);
+        }
+        var dateKeys = Object.keys(buckets).sort();
+        for (var d = 0; d < dateKeys.length; d++) {
+          buckets[dateKeys[d]] = shuffleArrayInPlace(buckets[dateKeys[d]].slice());
+        }
+
+        if (!capToCount || total <= targetCount) {
+          var allOut = [];
+          for (var a = 0; a < dateKeys.length; a++) {
+            allOut = allOut.concat(buckets[dateKeys[a]]);
+          }
+          return allOut;
+        }
+
+        var N = targetCount;
+        var alloc = {};
+        if (dateKeys.length > N) {
+          var chosenDates = shuffleArrayInPlace(dateKeys.slice()).slice(0, N).sort();
+          var pickManyDatesOut = [];
+          for (var cd = 0; cd < chosenDates.length; cd++) {
+            pickManyDatesOut.push(buckets[chosenDates[cd]][0]);
+          }
+          return pickManyDatesOut;
+        }
+
+        var used = 0;
+        var remainders = [];
+        for (var k = 0; k < dateKeys.length; k++) {
+          var key = dateKeys[k];
+          var bLen = buckets[key].length;
+          var exact = (bLen * N) / total;
+          var base = Math.floor(exact);
+          if (base < 1 && bLen > 0) base = 1;
+          if (base > bLen) base = bLen;
+          alloc[key] = base;
+          used += base;
+          remainders.push({ key: key, frac: exact - Math.floor(exact) });
+        }
+
+        while (used > N) {
+          var trimmed = false;
+          var trimOrder = shuffleArrayInPlace(dateKeys.slice());
+          for (var t = 0; t < trimOrder.length && used > N; t++) {
+            var tk = trimOrder[t];
+            if (alloc[tk] > 1) {
+              alloc[tk]--;
+              used--;
+              trimmed = true;
+            }
+          }
+          if (!trimmed) break;
+        }
+
+        if (used < N) {
+          shuffleArrayInPlace(remainders);
+          remainders.sort(function (x, y) { return y.frac - x.frac; });
+          var guard = 0;
+          while (used < N && guard < 500) {
+            var progressed = false;
+            for (var r = 0; r < remainders.length && used < N; r++) {
+              var rk = remainders[r].key;
+              if (alloc[rk] < buckets[rk].length) {
+                alloc[rk]++;
+                used++;
+                progressed = true;
+              }
+            }
+            if (!progressed) break;
+            guard++;
+          }
+        }
+
+        var sampled = [];
+        for (var s = 0; s < dateKeys.length; s++) {
+          var sk = dateKeys[s];
+          sampled = sampled.concat(buckets[sk].slice(0, alloc[sk] || 0));
+        }
+        return sampled;
+      }
+
+      function getDisplayedLogbookRows() {
+        var regItems = getFilteredRegisterItems();
+        var totalMatchedReg = regItems.length;
+        var rowCfg = getLogbookRowConfig();
+        var pickedReg = regItems.slice();
+
+        if (rowCfg.mode === 'acak' && pickedReg.length > 0) {
+          var cacheKey = (state.periode || '') + '|' + canonicalStaffCompareKey(state.staffFilter || 'semua') + '|' + String(rowCfg.count) + '|' + String(state.randomNonce || 1);
+          var idToItem = {};
+          for (var i = 0; i < pickedReg.length; i++) {
+            var itemKey = String(pickedReg[i].idRegister || ('IDX-' + i));
+            idToItem[itemKey] = pickedReg[i];
+          }
+          var savedOrder = state.randomRmOrderMap ? state.randomRmOrderMap[cacheKey] : null;
+          var validCached = Array.isArray(savedOrder) && savedOrder.length > 0 && savedOrder.length <= rowCfg.count;
+          if (validCached) {
+            for (var c = 0; c < savedOrder.length; c++) {
+              if (!idToItem[savedOrder[c]]) { validCached = false; break; }
+            }
+            if (pickedReg.length <= rowCfg.count && savedOrder.length !== pickedReg.length) validCached = false;
+            if (pickedReg.length > rowCfg.count && savedOrder.length !== rowCfg.count) validCached = false;
+          }
+          if (!validCached) {
+            var sampled = stratifiedRandomSampleByDate(pickedReg, rowCfg.count, true);
+            savedOrder = [];
+            for (var si = 0; si < sampled.length; si++) {
+              savedOrder.push(String(sampled[si].idRegister || ''));
+            }
+            if (!state.randomRmOrderMap) state.randomRmOrderMap = {};
+            state.randomRmOrderMap[cacheKey] = savedOrder;
+            pickedReg = sampled;
+          } else {
+            var reordered = [];
+            for (var s = 0; s < savedOrder.length; s++) {
+              reordered.push(idToItem[savedOrder[s]]);
+            }
+            pickedReg = reordered;
+          }
+        } else if (rowCfg.mode === 'batasi' && pickedReg.length > rowCfg.count) {
+          pickedReg = pickedReg.slice(0, rowCfg.count);
+        }
+
+        var extraRows = getManualLogbookRows().concat(buildScheduleVirtualRows());
+        var combined = pickedReg.concat(extraRows).sort(compareRowsChronological);
+
+        return {
+          rows: combined,
+          totalMatchedReg: totalMatchedReg,
+          shownRegCount: pickedReg.length,
+          rowCfg: rowCfg
+        };
+      }
+
+      function getFilteredRows() {
+        return getDisplayedLogbookRows().rows;
       }
 
       function readInitialUrlParams() {
@@ -1862,6 +2153,7 @@
       function renderStaffFilterDropdown() {
         var sel = byId('lbStaffFilter');
         if (!sel) return;
+        var onlyPenata = isAnestesiAdminActive();
         var names = collectUniqueStaffNames(state.registers || [], state.jadwalRows || [], state.staffPool || []);
         var cur = state.staffFilter || 'semua';
         if (cur !== 'semua') {
@@ -1874,12 +2166,19 @@
             }
           }
           if (!matchedName) {
-            names.unshift(cur);
-            matchedName = cur;
+            if (onlyPenata) {
+              matchedName = 'semua';
+            } else {
+              names.unshift(cur);
+              matchedName = cur;
+            }
           }
           state.staffFilter = matchedName;
         }
-        var html = '<option value="semua">Semua Petugas (Seluruh Pasien Register)</option>';
+        var allLabel = onlyPenata
+          ? 'Semua Penata Anestesi (Seluruh Pasien)'
+          : 'Semua Petugas (Seluruh Pasien Register)';
+        var html = '<option value="semua">' + allLabel + '</option>';
         for (var i = 0; i < names.length; i++) {
           html += '<option value="' + escapeHtml(names[i]) + '">' + escapeHtml(names[i]) + '</option>';
         }
@@ -1922,14 +2221,21 @@
         tbody.innerHTML = bHtml;
 
         var fm = state.footerMeta || {};
-        byId('signJabatanAtasan').textContent = fm.jabatanAtasan || 'Kasie Keperawatan';
-        byId('signNamaAtasan').textContent = fm.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns';
+        var isPenataCtx = isCurrentLogbookPenataContext();
+        byId('signJabatanAtasan').textContent = isPenataCtx
+          ? (fm.jabatanAtasanPenata || 'Kasie Penunjang')
+          : (fm.jabatanAtasan || 'Kasie Keperawatan');
+        byId('signNamaAtasan').textContent = isPenataCtx
+          ? (fm.namaAtasanPenata || '\u00A0')
+          : (fm.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns');
         byId('signKotaTahun').textContent = formatKotaAkhirBulan(fm.kota || 'Purworejo', state.periode);
         byId('signNamaPetugas').textContent = p.nama || '-';
       }
 
       function renderLogbookTable() {
-        var rows = getFilteredRows();
+        var bundle = getDisplayedLogbookRows();
+        var rowCfg = bundle.rowCfg;
+        var rows = bundle.rows;
         var tbody = byId('lbImplBody');
         var badgeEl = byId('lbEnvBadge');
         if (badgeEl) {
@@ -1941,6 +2247,14 @@
             badgeEl.className = 'env-badge';
           }
         }
+        var btnReshuffle = byId('btnReshuffleRm');
+        if (btnReshuffle) {
+          btnReshuffle.style.display = (rowCfg.mode === 'acak' && bundle.totalMatchedReg > 1) ? 'inline-flex' : 'none';
+        }
+        var targetBadge = byId('lbTargetBadgeTxt');
+        if (targetBadge) {
+          targetBadge.textContent = (rowCfg.mode === 'minimal') ? 'Semua' : String(rowCfg.count);
+        }
 
         var schedCount = 0;
         var manualCount = 0;
@@ -1949,10 +2263,20 @@
           else if (rows[rc].isManualRow) manualCount++;
         }
         var regCount = rows.length - schedCount - manualCount;
-        var infoParts = [regCount + ' pasien Register'];
+        var regLabel = (rowCfg.mode === 'acak')
+          ? (bundle.totalMatchedReg > regCount
+              ? ('sampel acak ' + regCount + ' dari ' + bundle.totalMatchedReg + ' operasi/tindakan Register')
+              : (regCount + ' operasi/tindakan Register'))
+          : ((rowCfg.mode === 'batasi' && bundle.totalMatchedReg > regCount)
+              ? (regCount + ' dari ' + bundle.totalMatchedReg + ' operasi/tindakan Register')
+              : (regCount + ' operasi/tindakan Register'));
+        var infoParts = [regLabel];
         if (manualCount > 0) infoParts.push(manualCount + ' kegiatan manual');
         if (schedCount > 0) infoParts.push(schedCount + ' keterangan Jadwal');
-        byId('lbRecordInfo').textContent = 'Menampilkan ' + infoParts.join(' + ') + ' periode ' + state.periode + '.';
+        var limitNote = (rowCfg.mode === 'minimal')
+          ? (' (tanpa batas, min. ' + rowCfg.count + ' baris)')
+          : (' (target ' + rowCfg.count + ' tindakan/bulan)');
+        byId('lbRecordInfo').textContent = 'Menampilkan ' + infoParts.join(' + ') + ' periode ' + state.periode + limitNote + '.';
 
         var html = '';
         var prevDay = '';
@@ -1994,7 +2318,7 @@
           html += '</tr>';
         }
 
-        var minRows = 14;
+        var minRows = rowCfg.count;
         for (var e = rows.length; e < minRows; e++) {
           html += '<tr class="lb-row-empty-add" data-add-manual="1" title="Klik baris kosong untuk tambah kegiatan manual">' +
             '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>' +
@@ -2056,7 +2380,11 @@
               saveFooterMetaLocal({
                 kota: res.footerMeta.kota || 'Purworejo',
                 jabatanAtasan: res.footerMeta.jabatanAtasan || 'Kasie Keperawatan',
-                namaAtasan: res.footerMeta.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns'
+                namaAtasan: res.footerMeta.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns',
+                jabatanAtasanPenata: res.footerMeta.jabatanAtasanPenata || 'Kasie Penunjang',
+                namaAtasanPenata: res.footerMeta.namaAtasanPenata !== undefined ? String(res.footerMeta.namaAtasanPenata || '') : '',
+                jumlahRmLogbook: res.footerMeta.jumlahRmLogbook || '14',
+                modeRmLogbook: res.footerMeta.modeRmLogbook || 'acak'
               });
             }
             renderStaffFilterDropdown();
@@ -2082,9 +2410,12 @@
         byId('inpBioGol').value = p.golongan || '';
 
         var fm = state.footerMeta || {};
+        var isPenataCtx = isCurrentLogbookPenataContext();
         byId('inpSignKota').value = fm.kota || 'Purworejo';
-        byId('inpSignJabatanAtasan').value = fm.jabatanAtasan || 'Kasie Keperawatan';
-        byId('inpSignNamaAtasan').value = fm.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns';
+        byId('inpSignJabatanAtasan').value = isPenataCtx ? (fm.jabatanAtasanPenata || 'Kasie Penunjang') : (fm.jabatanAtasan || 'Kasie Keperawatan');
+        byId('inpSignJabatanAtasan').placeholder = isPenataCtx ? 'Kasie Penunjang' : 'Kasie Keperawatan';
+        byId('inpSignNamaAtasan').value = isPenataCtx ? (fm.namaAtasanPenata || '') : (fm.namaAtasan || 'SETYO WIBOWO, S.Kep., Ns');
+        byId('inpSignNamaAtasan').placeholder = isPenataCtx ? 'Nama Pejabat Kasie Penunjang (opsional)' : 'SETYO WIBOWO, S.Kep., Ns';
 
         var wrap = byId('butirInputsWrap');
         var html = '';
@@ -2331,6 +2662,75 @@
         });
 
         byId('btnCopyLogbookUrl').addEventListener('click', handleCopyLogbookUrl);
+        byId('btnTargetTindakan').addEventListener('click', function () {
+          var cfg = getLogbookRowConfig();
+          var matchedTotal = getFilteredRegisterItems().length;
+          var staffTxt = (state.staffFilter && state.staffFilter !== 'semua') ? state.staffFilter : 'Semua Petugas';
+          byId('inpLbTargetJumlah').value = String(cfg.count);
+          byId('selLbTargetMode').value = cfg.mode;
+          var statEl = byId('lbTargetStatBox');
+          if (statEl) {
+            statEl.textContent = 'Petugas: ' + staffTxt + ' | Total operasi di Register bulan ' + state.periode + ': ' + matchedTotal + ' tindakan. Atur target di bawah untuk mengambil sampel otomatis.';
+          }
+          byId('targetTindakanModal').classList.add('open');
+        });
+        byId('btnCloseTargetModal').addEventListener('click', function () {
+          byId('targetTindakanModal').classList.remove('open');
+        });
+        byId('btnCancelTargetModal').addEventListener('click', function () {
+          byId('targetTindakanModal').classList.remove('open');
+        });
+        document.addEventListener('click', function (ev) {
+          var pBtn = ev.target.closest('[data-target-preset]');
+          if (!pBtn) return;
+          var pv = pBtn.getAttribute('data-target-preset');
+          if (pv === 'semua') {
+            byId('selLbTargetMode').value = 'minimal';
+          } else {
+            byId('inpLbTargetJumlah').value = pv;
+            if (byId('selLbTargetMode').value === 'minimal') {
+              byId('selLbTargetMode').value = 'acak';
+            }
+          }
+        });
+        byId('targetTindakanForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nVal = parseInt(byId('inpLbTargetJumlah').value, 10);
+          if (isNaN(nVal) || nVal < 1) nVal = 14;
+          if (nVal > 500) nVal = 500;
+          var modeVal = String(byId('selLbTargetMode').value || 'acak');
+          if (modeVal !== 'minimal' && modeVal !== 'batasi') modeVal = 'acak';
+          var nextFm = Object.assign({}, state.footerMeta || {}, {
+            jumlahRmLogbook: String(nVal),
+            modeRmLogbook: modeVal
+          });
+          saveFooterMetaLocal(nextFm);
+          try {
+            var rawPrev = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
+            var parsedPrev = rawPrev ? JSON.parse(rawPrev) : {};
+            if (!parsedPrev.settings) parsedPrev.settings = {};
+            parsedPrev.settings.jumlahRmLogbook = String(nVal);
+            parsedPrev.settings.modeRmLogbook = modeVal;
+            localStorage.setItem(LOCAL_PREVIEW_STORAGE_KEY, JSON.stringify(parsedPrev));
+          } catch (e) {}
+          state.randomNonce = (state.randomNonce || 1) + 1;
+          byId('targetTindakanModal').classList.remove('open');
+          renderLogbookTable();
+          if (hasLiveBackend()) {
+            callBackend('savePengaturan', [{ jumlahRmLogbook: String(nVal), modeRmLogbook: modeVal }], function () {
+              showToast('Target ' + (modeVal === 'minimal' ? 'Semua Operasi' : (nVal + ' tindakan/bulan')) + ' disimpan ke Google Sheets.', 'success');
+            }, function () {
+              showToast('Target tindakan diterapkan pada tampilan ini.', 'success');
+            });
+          } else {
+            showToast('Target ' + (modeVal === 'minimal' ? 'Semua Operasi' : (nVal + ' tindakan/bulan')) + ' diterapkan.', 'success');
+          }
+        });
+        byId('btnReshuffleRm').addEventListener('click', function () {
+          state.randomNonce = (state.randomNonce || 1) + 1;
+          renderLogbookTable();
+          showToast('Urutan nomor RM diacak ulang sesuai nama petugas.', 'success');
+        });
         byId('btnCopyShareBarUrl').addEventListener('click', handleCopyLogbookUrl);
         byId('btnCloseShareBar').addEventListener('click', function () {
           var bar = byId('lbShareUrlBar');
@@ -2371,11 +2771,19 @@
           for (var i = 0; i < 7; i++) {
             butirArr.push(String(byId('inpButir' + i).value || '').trim());
           }
-          saveFooterMetaLocal({
-            kota: String(byId('inpSignKota').value || '').trim() || 'Purworejo',
-            jabatanAtasan: String(byId('inpSignJabatanAtasan').value || '').trim() || 'Kasie Keperawatan',
-            namaAtasan: String(byId('inpSignNamaAtasan').value || '').trim() || 'SETYO WIBOWO, S.Kep., Ns'
-          });
+          var prevFm = Object.assign({}, state.footerMeta || {});
+          var isPenataCtx = isCurrentLogbookPenataContext();
+          var inpJab = String(byId('inpSignJabatanAtasan').value || '').trim();
+          var inpNama = String(byId('inpSignNamaAtasan').value || '').trim();
+          prevFm.kota = String(byId('inpSignKota').value || '').trim() || 'Purworejo';
+          if (isPenataCtx) {
+            prevFm.jabatanAtasanPenata = inpJab || 'Kasie Penunjang';
+            prevFm.namaAtasanPenata = inpNama;
+          } else {
+            prevFm.jabatanAtasan = inpJab || 'Kasie Keperawatan';
+            prevFm.namaAtasan = inpNama || 'SETYO WIBOWO, S.Kep., Ns';
+          }
+          saveFooterMetaLocal(prevFm);
           saveProfile({
             nama: String(byId('inpBioNama').value || '').trim(),
             nip: String(byId('inpBioNip').value || '').trim(),
@@ -2508,10 +2916,24 @@
         try { sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
       }
 
+      function getCurrentLogbookRole(sess) {
+        var s = sess || state.authSession;
+        if (!s) return 'Petugas';
+        var uLow = String(s.username || '').trim().toLowerCase();
+        var rLow = String(s.role || '').trim().toLowerCase();
+        if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') return 'Admin';
+        if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah' || (!rLow && (uLow === 'admin_bedah' || uLow === 'bedah'))) return 'Admin Bedah';
+        if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi' || (!rLow && (uLow === 'admin_anestesi' || uLow === 'anestesi'))) return 'Admin Anestesi';
+        return 'Petugas';
+      }
+
       function applyLogbookAuthUi(sess) {
         state.isAdmin = !!(sess && sess.token);
         state.authSession = sess || null;
         document.body.classList.toggle('lb-readonly', !state.isAdmin);
+        var role = state.isAdmin ? getCurrentLogbookRole(sess) : '';
+        var btnBack = byId('btnBackRegister');
+        if (btnBack) btnBack.style.display = (role === 'Admin Bedah' || role === 'Admin Anestesi') ? 'none' : 'inline-flex';
         var btnEdit = byId('btnEditBiodata');
         var btnAuth = byId('btnLbAuthAction');
         if (btnEdit) btnEdit.style.display = state.isAdmin ? 'inline-flex' : 'none';
@@ -2523,6 +2945,12 @@
             btnAuth.textContent = 'Login Admin';
             btnAuth.className = 'tb-btn auth-purple';
           }
+        }
+        if ((state.staffPool && state.staffPool.length) || (state.registers && state.registers.length)) {
+          renderStaffFilterDropdown();
+          state.profile = getProfileForStaff(state.staffFilter);
+          renderProfileAndButir();
+          renderLogbookTable();
         }
       }
 
@@ -2545,7 +2973,13 @@
             if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
           }
         } catch (e) {}
-        return { admin: { username: 'admin', pass: 'admin123' } };
+        var initMap = {
+          admin: { username: 'admin', pass: 'admin123', role: 'Admin' },
+          admin_bedah: { username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah' },
+          admin_anestesi: { username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi' }
+        };
+        try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(initMap)); } catch (e) {}
+        return initMap;
       }
 
       function initLogbookAuth() {
@@ -2559,6 +2993,7 @@
         callBackend('verifyAdminSession', [existing.token], function (res) {
           if (res && res.valid) {
             existing.username = res.username || existing.username;
+            existing.role = res.role || existing.role || ((String(existing.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
             existing.expiresAt = res.expiresAt || existing.expiresAt;
             saveAdminSession(existing, existing.rememberMe !== false);
             applyLogbookAuthUi(existing);
@@ -2616,21 +3051,26 @@
               return;
             }
             var ttl = rem ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
-            var ls = { token: 'LOCAL-' + Date.now(), username: rec.username, expiresAt: Date.now() + ttl, rememberMe: rem };
+            var rLow = String(rec.role || '').trim().toLowerCase();
+            var localRole = (rec.username.toLowerCase() === 'admin' || rLow === 'admin')
+              ? 'Admin'
+              : (rLow === 'admin bedah' || rLow === 'admin_bedah' ? 'Admin Bedah' : (rLow === 'admin anestesi' || rLow === 'admin_anestesi' ? 'Admin Anestesi' : 'Petugas'));
+            var ls = { token: 'LOCAL-' + Date.now(), username: rec.username, role: localRole, expiresAt: Date.now() + ttl, rememberMe: rem };
             saveAdminSession(ls, rem);
             applyLogbookAuthUi(ls);
             closeLbAuthModal();
-            showToast('Mode Edit Admin aktif (' + rec.username + ').', 'success');
+            showToast('Mode Edit Admin aktif (' + rec.username + ' • ' + localRole + ').', 'success');
             return;
           }
           callBackend('loginAdmin', [u, p, rem], function (res) {
             btn.disabled = false; btn.textContent = 'Login';
             if (res && res.ok && res.token) {
-              var s = { token: res.token, username: res.username, expiresAt: res.expiresAt, rememberMe: rem };
+              var resRole = res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+              var s = { token: res.token, username: res.username, role: resRole, expiresAt: res.expiresAt, rememberMe: rem };
               saveAdminSession(s, rem);
               applyLogbookAuthUi(s);
               closeLbAuthModal();
-              showToast('Mode Edit Admin aktif (' + res.username + ').', 'success');
+              showToast('Mode Edit Admin aktif (' + res.username + ' • ' + resRole + ').', 'success');
             }
           }, function (err) {
             btn.disabled = false; btn.textContent = 'Login';
