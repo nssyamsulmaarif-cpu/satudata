@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pengaturan Sistem, Admin &amp; User — RegisterOK</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --primary: #0284C7;
+      --primary-hover: #0369A1;
+      --primary-soft: #E0F2FE;
+      --purple: #7C3AED;
+      --purple-dark: #6D28D9;
+      --purple-soft: #F5F3FF;
+      --emerald: #059669;
+      --emerald-soft: #D1FAE5;
+      --rose: #E11D48;
+      --rose-soft: #FFE4E6;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 42px;
+    }
+
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .toolbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .tb-btn:hover { background: #F1F5F9; }
+    .tb-btn.primary { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .tb-btn.primary:hover { background: var(--primary-hover); }
+    .tb-btn.purple { background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%); border-color: #7C3AED; color: #FFFFFF; }
+    .tb-btn.soft { background: var(--primary-soft); border-color: #BAE6FD; color: #0369A1; }
+    .tb-btn.danger { background: var(--rose-soft); border-color: #FECDD3; color: #9F1239; }
+    .tb-btn.sm { height: 30px; padding: 0 10px; font-size: 11.5px; }
+
+    .env-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--amber-soft);
+      color: #92400E;
+    }
+
+    .env-badge.live { background: var(--emerald-soft); color: #065F46; }
+    .env-badge.role { background: var(--purple-soft); color: var(--purple-dark); }
+
+    .page-stage {
+      max-width: 1080px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    .pg-hero {
+      background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 55%, #0284C7 100%);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(76, 29, 149, 0.16);
+    }
+
+    .pg-hero h1 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+    .pg-hero p { margin: 0; font-size: 12.5px; opacity: 0.9; }
+
+    .pg-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pg-tab-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pg-tab-btn.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .helper-text {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-group { margin-bottom: 11px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .form-control {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-with-action {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table.pg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.pg-table th {
+      background: #4C1D95;
+      color: #FFFFFF;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    table.pg-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.pg-table tbody tr:nth-child(even) { background: #F8FAFC; }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-admin { background: var(--purple-soft); color: var(--purple-dark); }
+    .pill-user { background: var(--primary-soft); color: #0369A1; }
+    .pill-ok { background: var(--emerald-soft); color: #065F46; }
+    .pill-off { background: var(--rose-soft); color: #9F1239; }
+
+    .chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #F8FAFC;
+    }
+
+    .notice-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast-msg {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast-msg.success { background: #065F46; }
+    .toast-msg.warn { background: #92400E; }
+    .toast-msg.error { background: #9F1239; }
+
+    /* Auth Gate Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top left, #EDE9FE 0%, #F5F3FF 45%, #E0E7FF 100%);
+    }
+
+    .auth-overlay.open { display: flex; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 22px 48px rgba(76, 29, 149, 0.16);
+    }
+
+    .auth-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      border: 1.5px solid transparent;
+    }
+
+    .auth-pill:focus-within {
+      background: #FFFFFF;
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+    }
+
+    .auth-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13.5px;
+      color: #111827;
+      font-family: inherit;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 10px 22px rgba(124, 58, 237, 0.28);
+    }
+
+    .pg-div-portal-card {
+      background: #FFFFFF;
+      border: 1.5px solid #DDD6FE;
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: var(--shadow-sm);
+      max-width: 720px;
+      margin: 24px auto;
+    }
+
+    .pg-div-portal-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6D28D9;
+      background: #F5F3FF;
+      border: 1px solid #DDD6FE;
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+    }
+
+    .pg-div-portal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .pg-div-portal-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #F9FAFB;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .pg-div-portal-btn:hover {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .form-row-2, .pg-div-portal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <!-- Gerbang Login Pengaturan (Tanpa Link /exec di Layar Login) -->
+  <div id="pgAuthOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <span style="display:inline-flex; padding:4px 10px; border-radius:999px; background:#F5F3FF; color:#6D28D9; font-size:11px; font-weight:700;">RegisterOK &bull; Pengaturan</span>
+        <span id="pgAuthConnPill" class="env-badge">Pratinjau Lokal</span>
+      </div>
+      <h2 style="margin:0 0 4px; font-size:24px; font-weight:800;">Login</h2>
+      <p style="margin:0 0 16px; font-size:12.5px; color:#6B7280;">Masuk untuk membuka pengaturan akun Admin, User, atau sistem</p>
+      <div id="pgAuthErr" style="display:none; margin-bottom:12px; padding:9px 12px; border-radius:10px; background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; font-size:12px; font-weight:600;"></div>
+      <form id="pgLoginForm" onsubmit="return false;">
+        <div class="form-group">
+          <label class="form-label" for="pgLoginUsername">Username</label>
+          <div class="auth-pill">
+            <input type="text" id="pgLoginUsername" class="auth-input" placeholder="Username (mis. admin)" autocomplete="username" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pgLoginPassword">Password</label>
+          <div class="auth-pill">
+            <input type="password" id="pgLoginPassword" class="auth-input" placeholder="Masukkan password" autocomplete="current-password" required>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; margin:8px 0 16px; font-size:12px; color:#4B5563;">
+          <input type="checkbox" id="pgRememberMe" checked style="width:15px; height:15px; accent-color:#7C3AED;">
+          <label for="pgRememberMe" style="cursor:pointer;">Tetap masuk saat refresh</label>
+        </div>
+        <button type="submit" id="btnPgLoginSubmit" class="auth-submit-btn">Login</button>
+      </form>
+      <div style="text-align:center; margin-top:14px;">
+        <button type="button" id="btnPgBackBeforeLogin" class="tb-btn sm">&larr; Kembali ke Register</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pgProtectedApp" style="display:none;">
+    <header class="toolbar-wrap">
+      <div class="toolbar-inner">
+        <div class="toolbar-group">
+          <button type="button" class="tb-btn" id="btnBackRegister">&larr; Kembali ke Register</button>
+          <button type="button" class="tb-btn soft" id="btnOpenLogbook">Logbook</button>
+          <button type="button" class="tb-btn soft" id="btnOpenJadwal">Jadwal OK</button>
+        </div>
+        <div class="toolbar-group">
+          <span class="env-badge" id="pgEnvBadge">Pratinjau Lokal</span>
+          <span class="env-badge role" id="pgUserBadge">admin (Admin)</span>
+          <button type="button" class="tb-btn danger sm" id="btnPgLogout">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-stage">
+      <section id="pgDivisionBlockedPortal" class="pg-div-portal-card" style="display:none;">
+        <span class="pg-div-portal-kicker" id="pgDivBlockedRole">Admin Bagian</span>
+        <h2 style="margin:0 0 6px; font-size:20px; font-weight:800; color:#111827;">Halaman Pengaturan Disembunyikan</h2>
+        <p style="margin:0; font-size:13px; color:#6B7280; line-height:1.5;">Khusus akun <strong>Admin Bedah</strong> dan <strong>Admin Anestesi</strong>, menu Pengaturan Sistem, Akun Login, dan Master Data disembunyikan. Silakan pilih salah satu dari 2 menu utama berikut:</p>
+        <div class="pg-div-portal-grid">
+          <button type="button" class="pg-div-portal-btn" id="btnDivOpenJadwal">
+            <span style="font-size:15px; font-weight:800; color:#4338CA;">1. Jadwal OK</span>
+            <span style="font-size:12.5px; color:#6B7280;">Buka &amp; kelola jadwal dinas bagian Anda.</span>
+          </button>
+          <button type="button" class="pg-div-portal-btn" id="btnDivOpenLogbook">
+            <span style="font-size:15px; font-weight:800; color:#047857;">2. Logbook</span>
+            <span style="font-size:12.5px; color:#6B7280;">Lihat, lengkapi checklist, &amp; cetak Logbook Harian.</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="pg-hero">
+        <div>
+          <h1>Pengaturan Sistem, Login Admin &amp; User</h1>
+          <p>Seluruh akun login, riwayat akses, master dokter, master pilihan tim/alat, dan identitas unit tersimpan terpusat di Google Sheets.</p>
+        </div>
+        <button type="button" class="tb-btn" id="btnRefreshSettings" style="background:rgba(255,255,255,0.18); border-color:rgba(255,255,255,0.35); color:#FFFFFF;">Sinkronkan Ulang</button>
+      </section>
+
+      <div id="pgUserNotice" class="notice-box" style="display:none;">
+        Anda sedang masuk sebagai <strong>User (Petugas)</strong>. Anda dapat memperbarui username &amp; password akun Anda sendiri di bawah ini. Pengaturan daftar user lain, Master Data, AI Vision, &amp; Unit hanya dapat diakses oleh akun <strong>Admin</strong>.
+      </div>
+
+      <div class="pg-tabs" role="tablist">
+        <button type="button" class="pg-tab-btn active" data-pg-tab="users">Login Admin &amp; User</button>
+        <button type="button" class="pg-tab-btn" data-pg-tab="master" id="tabBtnMaster">Master Dokter, Tim &amp; Alat</button>
+        <button type="button" class="pg-tab-btn" data-pg-tab="system" id="tabBtnSystem">Unit, Logbook, AI Vision &amp; Koneksi</button>
+      </div>
+
+      <!-- TAB 1: PENGATURAN LOGIN ADMIN & USER -->
+      <section id="pane-users" class="tab-pane active">
+        <div class="grid-2">
+          <!-- Pengaturan Akun Saya (Admin & User) -->
+          <div class="card">
+            <h2 class="card-title">Profil &amp; Password Akun Saya (<span id="myActiveUserLabel">admin</span>)</h2>
+            <p class="helper-text">Gunakan formulir ini untuk mengganti username atau password akun yang sedang Anda pakai.</p>
+            <form id="myCredsForm" onsubmit="return false;">
+              <div class="form-group">
+                <label class="form-label" for="myCurPassword">Password Saat Ini (Wajib)</label>
+                <input type="password" id="myCurPassword" class="form-control" placeholder="Masukkan password saat ini" required>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="myNewUsername">Username</label>
+                  <input type="text" id="myNewUsername" class="form-control" placeholder="Username akun Anda">
+                </div>
+                <div class="form-group" id="myRegCodeWrap">
+                  <label class="form-label" for="myNewRegCode">Kode Akses Register Unit (Admin)</label>
+                  <input type="text" id="myNewRegCode" class="form-control" placeholder="Misal: OK-ADMIN">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="myNewPassword">Password Baru (Opsional)</label>
+                <input type="password" id="myNewPassword" class="form-control" placeholder="Kosongkan bila tidak ganti password">
+              </div>
+              <button type="submit" id="btnSaveMyCreds" class="tb-btn purple" style="width:100%;">Simpan Perubahan Akun Saya</button>
+            </form>
+          </div>
+
+          <!-- Form Tambah / Edit Akun Admin & User (Khusus Admin) -->
+          <div class="card admin-only-block" id="adminAccountFormCard">
+            <h2 class="card-title">
+              <span id="usrFormHeading">Tambah / Edit Akun Admin &amp; User</span>
+              <button type="button" class="tb-btn sm" id="btnResetUserForm" style="display:none;">Batal Edit</button>
+            </h2>
+            <p class="helper-text">Simpan akun langsung ke tab <span class="mono">AkunAdmin</span> Google Sheets. Anda dapat mengatur peran <strong>Admin</strong> atau <strong>Petugas (User)</strong>, mengaktifkan/menonaktifkan, maupun mereset password user.</p>
+            <form id="adminManageUserForm" onsubmit="return false;">
+              <input type="hidden" id="usrEditIdAkun" value="">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="usrUsername">Username</label>
+                  <input type="text" id="usrUsername" class="form-control" placeholder="Minimal 3 karakter (tanpa spasi)" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="usrPassword" id="usrPasswordLabel">Password Awal (Min. 4 karakter)</label>
+                  <input type="password" id="usrPassword" class="form-control" placeholder="Isi password">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="usrPeran">Peran Akun</label>
+                  <select id="usrPeran" class="form-control">
+                    <option value="Petugas">Petugas (User — Edit Inputan Sendiri)</option>
+                    <option value="Admin Bedah">Admin Bedah (Jadwal &amp; Master Bedah)</option>
+                    <option value="Admin Anestesi">Admin Anestesi (Jadwal &amp; Master Anestesi)</option>
+                    <option value="Admin">Admin Utama (Akses Penuh Semua Divisi)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="usrStatus">Status Akun</label>
+                  <select id="usrStatus" class="form-control">
+                    <option value="Aktif">Aktif</option>
+                    <option value="Nonaktif">Nonaktif (Blokir Login)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" id="btnSaveManagedUser" class="tb-btn primary" style="width:100%;">Simpan Akun ke Google Sheets</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tabel Daftar Akun Admin & User -->
+        <div class="card admin-only-block" id="adminUsersTableCard">
+          <h2 class="card-title">
+            <span>Daftar Akun Login Terdaftar (Tab <span class="mono">AkunAdmin</span>)</span>
+            <span class="helper-text" id="usersCountText" style="margin:0;">0 akun</span>
+          </h2>
+          <div class="table-wrap">
+            <table class="pg-table">
+              <thead>
+                <tr>
+                  <th>ID Akun</th>
+                  <th>Username</th>
+                  <th>Peran</th>
+                  <th>Status</th>
+                  <th>Diperbarui</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Riwayat Login -->
+        <div class="card admin-only-block" id="adminHistoryCard">
+          <h2 class="card-title">
+            <span>Riwayat Aktivitas Login Terbaru (Tab <span class="mono">RiwayatLogin</span>)</span>
+            <span class="helper-text" style="margin:0;">25 catatan terakhir</span>
+          </h2>
+          <div class="table-wrap">
+            <table class="pg-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Username</th>
+                  <th>Aktivitas</th>
+                  <th>Status</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MASTER DOKTER, TIM & ALAT -->
+      <section id="pane-master" class="tab-pane">
+        <div class="grid-2">
+          <div class="card" id="pgDpjpCard">
+            <h2 class="card-title">Daftar Dokter Bedah / DPJP (<span class="mono">MasterDPJP</span>)</h2>
+            <form id="dpjpForm" onsubmit="return false;">
+              <div class="form-group">
+                <label class="form-label" for="inputNewDpjp">Nama DPJP + Gelar</label>
+                <input type="text" id="inputNewDpjp" class="form-control" placeholder="dr. Nama Dokter, Sp.B" required>
+              </div>
+              <div class="input-with-action">
+                <input type="text" id="inputNewSpec" class="form-control" placeholder="Spesialisasi (contoh: Bedah Umum)">
+                <button type="submit" id="btnAddDpjp" class="tb-btn primary">Tambah</button>
+              </div>
+            </form>
+            <div id="dpjpListContainer" class="chip-list"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Master Pilihan Tim, Cauter &amp; Alat (<span class="mono">MasterPilihan</span>)</h2>
+            <form id="pilihanForm" onsubmit="return false;">
+              <div class="form-group">
+                <label class="form-label" for="inputPilihanKategori">Kategori Pilihan</label>
+                <select id="inputPilihanKategori" class="form-control">
+                  <option value="DokterOperator">Dokter Operator</option>
+                  <option value="DokterAnestesi">Dokter Anestesi</option>
+                  <option value="Asisten">Asisten (1 &amp; 2)</option>
+                  <option value="Instrumen">Instrumen (Perawat)</option>
+                  <option value="Sirkuler">Sirkuler</option>
+                  <option value="Penata">Penata Anestesi</option>
+                  <option value="Cauter">Cauter</option>
+                  <option value="Penggunaan">Penggunaan / Alat OK</option>
+                </select>
+              </div>
+              <div class="input-with-action">
+                <input type="text" id="inputPilihanNilai" class="form-control" placeholder="Ketik nama atau opsi baru..." required>
+                <button type="submit" id="btnAddPilihan" class="tb-btn primary">Tambah</button>
+              </div>
+            </form>
+            <div id="pilihanListContainer" class="chip-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: UNIT, AI VISION, ARSIP & KONEKSI -->
+      <section id="pane-system" class="tab-pane">
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Identitas Unit &amp; Ruangan</h2>
+            <form id="settingsForm" onsubmit="return false;">
+              <div class="form-group">
+                <label class="form-label" for="setNamaUnit">Nama Unit / Aplikasi</label>
+                <input type="text" id="setNamaUnit" class="form-control" placeholder="Instalasi Kamar Operasi">
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="setRuanganDefault">Ruangan Bawaan</label>
+                  <input type="text" id="setRuanganDefault" class="form-control" placeholder="Kamar Operasi">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setTargetHarian">Target Harian</label>
+                  <input type="number" id="setTargetHarian" class="form-control" placeholder="15">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="setJumlahRmLogbook">Batas No RM / Tindakan Logbook (per Bulan)</label>
+                  <input type="number" id="setJumlahRmLogbook" class="form-control" min="1" max="500" placeholder="14">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setModeRmLogbook">Mode Pilihan No RM (1 Bulan)</label>
+                  <select id="setModeRmLogbook" class="form-control">
+                    <option value="acak">Acak per tanggal maks. N RM/bulan (urut tanggal)</option>
+                    <option value="batasi">Urut tanggal maks. N RM/bulan</option>
+                    <option value="minimal">Tampilkan semua RM bulan ini (tanpa batas)</option>
+                  </select>
+                </div>
+              </div>
+              <p class="helper-text" style="margin-top:-6px; margin-bottom:10px;">Contoh: jika diatur <strong>16</strong> RM/bulan dan petugas Mr. A punya lebih banyak RM di beberapa tanggal, Logbook otomatis memilih secara <strong>acak per tanggal</strong> hingga total tepat <strong>16 No RM</strong> (mis. Tgl 1: 3 RM, Tgl 5: 10 RM, Tgl 6: 3 RM) lalu menampilkannya urut tanggal.</p>
+              <button type="submit" id="btnSaveSettings" class="tb-btn primary" style="width:100%;">Simpan Pengaturan Unit</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Mode Pembacaan Foto AI Vision (Opsional)</h2>
+            <p class="helper-text">Jika memasang <strong>Gemini API Key</strong>, pembacaan foto layar monitor miring dan stiker kecil jauh lebih akurat. Kunci disimpan aman di <em>Script Properties</em> Google Apps Script.</p>
+            <div id="aiKeyStatusText" class="helper-text" style="font-weight:700;">Status: Belum terpasang (OCR Offline Aktif)</div>
+            <form id="aiKeyForm" onsubmit="return false;">
+              <div class="input-with-action" style="margin-bottom:8px;">
+                <input type="password" id="inputGeminiKey" class="form-control mono" placeholder="Tempel GEMINI_API_KEY baru...">
+                <button type="submit" id="btnSaveAiKey" class="tb-btn primary">Simpan</button>
+              </div>
+              <button type="button" id="btnClearAiKey" class="tb-btn sm">Hapus API Key (Pakai OCR Offline)</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Arsip Google Sheets Per Tahun</h2>
+            <p class="helper-text">Setiap bulan disimpan ke tab sheet terpisah (<span class="mono">YYYY-MM</span>). Pergantian tahun otomatis membuat file Spreadsheet baru.</p>
+            <div id="yearArchivesContainer"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Koneksi Backend GAS (Hosting HTTPS / Vercel / HP)</h2>
+            <p class="helper-text">Tempel <strong>URL Web App Google Apps Script</strong> (berakhiran <span class="mono">/exec</span>) jika aplikasi diakses melalui Vercel, Netlify, Blogspot, atau hosting eksternal lainnya.</p>
+            <div id="gasApiStatusText" class="helper-text" style="font-weight:700;">Mode: Menunggu koneksi</div>
+            <form id="gasApiForm" onsubmit="return false;">
+              <div class="form-group">
+                <input type="url" id="inputGasApiUrl" class="form-control mono" placeholder="https://script.google.com/macros/s/.../exec">
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="submit" id="btnSaveGasApi" class="tb-btn primary" style="flex:1;">Simpan &amp; Hubungkan</button>
+                <button type="button" id="btnClearGasApi" class="tb-btn">Putus</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var GAS_URL_STORAGE_KEY = 'registerok_gas_api_url';
+      var ADMIN_SESSION_STORAGE_KEY = 'registerok_admin_session_v1';
+      var LOCAL_USERS_STORAGE_KEY = 'registerok_local_users_v1';
+      var LOCAL_REG_CODE_KEY = 'registerok_local_regcode_v1';
+      var LOCAL_PREVIEW_STORAGE_KEY = 'registerok_local_preview_v1';
+      var DEFAULT_GAS_API_URL = '';
+
+      var state = {
+        isGas: (typeof google !== 'undefined' && google.script && google.script.run),
+        authSession: null,
+        gasApiUrl: '',
+        webAppUrl: '',
+        authRegCode: 'OK-ADMIN',
+        aiConfigured: false,
+        aiKeyMask: '',
+        settings: { namaUnit: 'Instalasi Kamar Operasi', ruanganDefault: 'Kamar Operasi', targetHarian: '15', jumlahRmLogbook: '14', modeRmLogbook: 'acak' },
+        dpjpList: [],
+        masterPilihan: [],
+        yearArchives: [],
+        accounts: [],
+        history: []
+      };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function valOf(id) {
+        var el = byId(id);
+        return el ? String(el.value || '').trim() : '';
+      }
+
+      function setVal(id, v) {
+        var el = byId(id);
+        if (el) el.value = v !== undefined && v !== null ? String(v) : '';
+      }
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type) {
+        var wrap = byId('toastWrap');
+        if (!wrap) return;
+        var el = document.createElement('div');
+        el.className = 'toast-msg ' + (type || '');
+        el.textContent = String(msg || '');
+        wrap.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3000);
+      }
+
+      function setButtonBusy(btn, busy, busyLabel, idleLabel) {
+        if (!btn) return;
+        btn.disabled = !!busy;
+        btn.textContent = busy ? busyLabel : idleLabel;
+      }
+
+      function getGasApiUrl() {
+        var saved = '';
+        try { saved = localStorage.getItem(GAS_URL_STORAGE_KEY) || ''; } catch (e) {}
+        return String(state.gasApiUrl || saved || DEFAULT_GAS_API_URL || '').trim();
+      }
+
+      function hasLiveBackend() {
+        return !!(state.isGas || getGasApiUrl());
+      }
+
+      function callBackend(action, args, onSuccess, onFailure) {
+        if (state.isGas) {
+          var runner = google.script.run
+            .withSuccessHandler(function (res) { if (typeof onSuccess === 'function') onSuccess(res); })
+            .withFailureHandler(function (err) { if (typeof onFailure === 'function') onFailure(err); });
+          runner[action].apply(runner, args || []);
+          return;
+        }
+        var apiUrl = getGasApiUrl();
+        if (!apiUrl) {
+          if (typeof onFailure === 'function') onFailure(new Error('Belum terhubung ke Google Apps Script.'));
+          return;
+        }
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, args: args || [] })
+        }).then(function (resp) { return resp.text(); }).then(function (txt) {
+          var parsed = JSON.parse(txt);
+          if (parsed && parsed.ok === false && parsed.error) {
+            if (typeof onFailure === 'function') onFailure(new Error(parsed.error));
+            return;
+          }
+          if (typeof onSuccess === 'function') onSuccess(parsed);
+        }).catch(function (err) {
+          if (typeof onFailure === 'function') onFailure(err);
+        });
+      }
+
+      function getStoredSession() {
+        var nowMs = Date.now();
+        var stores = [localStorage, sessionStorage];
+        for (var i = 0; i < stores.length; i++) {
+          try {
+            var raw = stores[i].getItem(ADMIN_SESSION_STORAGE_KEY);
+            if (!raw) continue;
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.token && Number(parsed.expiresAt || 0) > nowMs) return parsed;
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      function saveSession(sess, rememberMe) {
+        state.authSession = sess;
+        var payload = JSON.stringify(sess);
+        try { localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try {
+          if (rememberMe !== false) localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, payload);
+          else sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, payload);
+        } catch (e) {}
+      }
+
+      function clearSession() {
+        state.authSession = null;
+        try { localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+      }
+
+      function normalizeLocalRoleValue(username, peran) {
+        var uLow = String(username || '').trim().toLowerCase();
+        var rLow = String(peran || '').trim().toLowerCase();
+        if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') return 'Admin';
+        if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah') return 'Admin Bedah';
+        if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi') return 'Admin Anestesi';
+        return 'Petugas';
+      }
+
+      function getActorRole() {
+        var sess = state.authSession;
+        if (!sess) return 'Petugas';
+        return normalizeLocalRoleValue(sess.username, sess.role);
+      }
+
+      function isAdminUser() {
+        return getActorRole() === 'Admin';
+      }
+
+      function isDivisionAdminRole() {
+        var r = getActorRole();
+        return r === 'Admin Bedah' || r === 'Admin Anestesi';
+      }
+
+      function isManagerUser() {
+        return isAdminUser();
+      }
+
+      function canActorManageTargetRole(actorRole, targetRole) {
+        if (actorRole === 'Admin') return true;
+        if (actorRole === 'Admin Bedah') return targetRole === 'Petugas' || targetRole === 'Admin Bedah';
+        if (actorRole === 'Admin Anestesi') return targetRole === 'Petugas' || targetRole === 'Admin Anestesi';
+        return false;
+      }
+
+      function loadLocalUsersMap() {
+        try {
+          var raw = localStorage.getItem(LOCAL_USERS_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
+          }
+        } catch (e) {}
+        var initMap = {
+          admin: { idAkun: 'USR-001', username: 'admin', pass: 'admin123', role: 'Admin', statusAktif: 'Aktif' },
+          admin_bedah: { idAkun: 'USR-002', username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah', statusAktif: 'Aktif' },
+          admin_anestesi: { idAkun: 'USR-003', username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi', statusAktif: 'Aktif' }
+        };
+        try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(initMap)); } catch (e) {}
+        return initMap;
+      }
+
+      function saveLocalUsersMap(map) {
+        try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+
+      function getLocalRegCode() {
+        try { return localStorage.getItem(LOCAL_REG_CODE_KEY) || 'OK-ADMIN'; } catch (e) { return 'OK-ADMIN'; }
+      }
+
+      function lockToLogin(msg) {
+        clearSession();
+        byId('pgProtectedApp').style.display = 'none';
+        byId('pgAuthOverlay').classList.add('open');
+        var pill = byId('pgAuthConnPill');
+        if (pill) {
+          if (hasLiveBackend()) {
+            pill.textContent = 'Terhubung Google Sheets';
+            pill.className = 'env-badge live';
+          } else {
+            pill.textContent = 'Pratinjau Lokal';
+            pill.className = 'env-badge';
+          }
+        }
+        var err = byId('pgAuthErr');
+        if (err) {
+          if (msg) { err.textContent = msg; err.style.display = 'block'; }
+          else { err.textContent = ''; err.style.display = 'none'; }
+        }
+      }
+
+      function unlockApp(sess) {
+        state.authSession = sess;
+        byId('pgAuthOverlay').classList.remove('open');
+        byId('pgProtectedApp').style.display = 'block';
+        applyRolePermissionsUi();
+        if (!isDivisionAdminRole()) {
+          loadSettingsBootstrap();
+        }
+      }
+
+      function applyRolePermissionsUi() {
+        var superAdmin = isAdminUser();
+        var divAdmin = isDivisionAdminRole();
+        var manager = isManagerUser();
+        var roleLabel = getActorRole();
+        var uname = (state.authSession && state.authSession.username) || 'admin';
+        byId('pgUserBadge').textContent = uname + ' (' + roleLabel + ')';
+        byId('myActiveUserLabel').textContent = uname;
+        setVal('myNewUsername', uname);
+        setVal('myNewRegCode', state.authRegCode || 'OK-ADMIN');
+        byId('myRegCodeWrap').style.display = superAdmin ? 'block' : 'none';
+
+        var btnBack = byId('btnBackRegister');
+        var heroEl = document.querySelector('.pg-hero');
+        var tabsEl = document.querySelector('.pg-tabs');
+        var portalEl = byId('pgDivisionBlockedPortal');
+        var roleTagEl = byId('pgDivBlockedRole');
+        if (btnBack) btnBack.style.display = divAdmin ? 'none' : 'inline-flex';
+        if (heroEl) heroEl.style.display = divAdmin ? 'none' : 'flex';
+        if (tabsEl) tabsEl.style.display = divAdmin ? 'none' : 'flex';
+        if (portalEl) portalEl.style.display = divAdmin ? 'block' : 'none';
+        if (roleTagEl) roleTagEl.textContent = roleLabel;
+
+        if (divAdmin) {
+          byId('pgUserNotice').style.display = 'none';
+          var allPanes = document.querySelectorAll('.tab-pane');
+          for (var pIdx = 0; pIdx < allPanes.length; pIdx++) {
+            allPanes[pIdx].classList.remove('active');
+            allPanes[pIdx].style.display = 'none';
+          }
+          return;
+        } else {
+          var rstPanes = document.querySelectorAll('.tab-pane');
+          for (var rIdx = 0; rIdx < rstPanes.length; rIdx++) {
+            rstPanes[rIdx].style.display = '';
+          }
+          if (!document.querySelector('.tab-pane.active')) {
+            switchPgTab('users');
+          }
+        }
+
+        byId('pgUserNotice').style.display = manager ? 'none' : 'block';
+        byId('tabBtnMaster').style.display = manager ? 'inline-flex' : 'none';
+        byId('tabBtnSystem').style.display = superAdmin ? 'inline-flex' : 'none';
+
+        var dpjpCard = byId('pgDpjpCard');
+        if (dpjpCard) {
+          dpjpCard.style.display = (roleLabel === 'Admin Anestesi') ? 'none' : 'block';
+        }
+
+        var roleSel = byId('usrPeran');
+        if (roleSel) {
+          var allowedRoles = superAdmin
+            ? [
+                ['Petugas', 'Petugas (User — Edit Inputan Sendiri)'],
+                ['Admin Bedah', 'Admin Bedah (Jadwal & Master Bedah)'],
+                ['Admin Anestesi', 'Admin Anestesi (Jadwal & Master Anestesi)'],
+                ['Admin', 'Admin Utama (Akses Penuh Semua Divisi)']
+              ]
+            : (roleLabel === 'Admin Bedah'
+                ? [['Petugas', 'Petugas (User — Edit Inputan Sendiri)'], ['Admin Bedah', 'Admin Bedah (Jadwal & Master Bedah)']]
+                : [['Petugas', 'Petugas (User — Edit Inputan Sendiri)'], ['Admin Anestesi', 'Admin Anestesi (Jadwal & Master Anestesi)']]);
+          var curRoleVal = roleSel.value;
+          roleSel.innerHTML = allowedRoles.map(function (o) {
+            return '<option value="' + escapeHtml(o[0]) + '">' + escapeHtml(o[1]) + '</option>';
+          }).join('');
+          if (allowedRoles.some(function (o) { return o[0] === curRoleVal; })) {
+            roleSel.value = curRoleVal;
+          }
+        }
+
+        var katSel = byId('inputPilihanKategori');
+        if (katSel) {
+          var allCats = [
+            ['DokterOperator', 'Dokter Operator'],
+            ['DokterAnestesi', 'Dokter Anestesi'],
+            ['Asisten', 'Asisten (1 & 2)'],
+            ['Instrumen', 'Instrumen (Perawat)'],
+            ['Sirkuler', 'Sirkuler'],
+            ['Penata', 'Penata Anestesi'],
+            ['Cauter', 'Cauter'],
+            ['Penggunaan', 'Penggunaan / Alat OK']
+          ];
+          var filteredCats = allCats.filter(function (c) {
+            if (superAdmin) return true;
+            if (roleLabel === 'Admin Bedah') return c[0] !== 'DokterAnestesi' && c[0] !== 'Penata';
+            if (roleLabel === 'Admin Anestesi') return c[0] === 'DokterAnestesi' || c[0] === 'Penata';
+            return false;
+          });
+          var curKatVal = katSel.value;
+          katSel.innerHTML = filteredCats.map(function (c) {
+            return '<option value="' + escapeHtml(c[0]) + '">' + escapeHtml(c[1]) + '</option>';
+          }).join('');
+          if (filteredCats.some(function (c) { return c[0] === curKatVal; })) {
+            katSel.value = curKatVal;
+          }
+        }
+
+        var adminBlocks = document.querySelectorAll('.admin-only-block');
+        for (var i = 0; i < adminBlocks.length; i++) {
+          adminBlocks[i].style.display = manager ? 'block' : 'none';
+        }
+        if (!manager) {
+          switchPgTab('users');
+        } else if (!superAdmin && byId('pane-system').classList.contains('active')) {
+          switchPgTab('users');
+        }
+      }
+
+      function switchPgTab(tabName) {
+        if (!isManagerUser() && tabName !== 'users') {
+          tabName = 'users';
+        } else if (!isAdminUser() && tabName === 'system') {
+          tabName = 'users';
+        }
+        var btns = document.querySelectorAll('.pg-tab-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-pg-tab') === tabName);
+        }
+        var panes = document.querySelectorAll('.tab-pane');
+        for (var j = 0; j < panes.length; j++) {
+          panes[j].classList.toggle('active', panes[j].id === 'pane-' + tabName);
+        }
+      }
+
+      function updateEnvStatusUi() {
+        var env = byId('pgEnvBadge');
+        if (env) {
+          if (hasLiveBackend()) {
+            env.textContent = 'Terhubung Google Sheets';
+            env.className = 'env-badge live';
+          } else {
+            env.textContent = 'Pratinjau Lokal';
+            env.className = 'env-badge';
+          }
+        }
+        var gasStatusEl = byId('gasApiStatusText');
+        if (gasStatusEl) {
+          if (state.isGas) {
+            gasStatusEl.textContent = 'Mode: Berjalan langsung di Google Apps Script.';
+            gasStatusEl.style.color = '#0369A1';
+          } else if (getGasApiUrl()) {
+            gasStatusEl.textContent = 'Mode: Terhubung ke Google Sheets via API Eksternal.';
+            gasStatusEl.style.color = '#065F46';
+          } else {
+            gasStatusEl.textContent = 'Mode: Pratinjau Lokal (Belum terhubung ke Google Sheets).';
+            gasStatusEl.style.color = '#92400E';
+          }
+        }
+        setVal('inputGasApiUrl', getGasApiUrl());
+      }
+
+      function loadLocalMasterCache() {
+        try {
+          var raw = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed) {
+              state.dpjpList = parsed.dpjpList || [];
+              state.masterPilihan = parsed.masterPilihan || [];
+              if (parsed.settings && typeof parsed.settings === 'object') {
+                state.settings = Object.assign({}, state.settings, parsed.settings);
+              }
+            }
+          }
+        } catch (e) {}
+        var usersMap = loadLocalUsersMap();
+        var accs = [];
+        var idx = 1;
+        for (var k in usersMap) {
+          if (!Object.prototype.hasOwnProperty.call(usersMap, k)) continue;
+          var u = usersMap[k];
+          accs.push({
+            idAkun: u.idAkun || ('USR-' + ('00' + idx).slice(-3)),
+            username: u.username,
+            peran: normalizeLocalRoleValue(u.username, u.role),
+            statusAktif: u.statusAktif || 'Aktif',
+            diperbaruiPada: u.diperbaruiPada || 'Lokal'
+          });
+          idx++;
+        }
+        state.accounts = accs;
+        state.authRegCode = getLocalRegCode();
+      }
+
+      function saveLocalMasterCache() {
+        if (hasLiveBackend()) return;
+        try {
+          var raw = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : {};
+          parsed.dpjpList = state.dpjpList || [];
+          parsed.masterPilihan = state.masterPilihan || [];
+          parsed.settings = state.settings || {};
+          localStorage.setItem(LOCAL_PREVIEW_STORAGE_KEY, JSON.stringify(parsed));
+        } catch (e) {}
+      }
+
+      function loadSettingsBootstrap() {
+        updateEnvStatusUi();
+        if (!hasLiveBackend()) {
+          loadLocalMasterCache();
+          renderAllSections();
+          return;
+        }
+        callBackend('getAppBootstrap', [''], function (res) {
+          if (res && res.ok) {
+            state.settings = res.settings || state.settings;
+            state.aiConfigured = !!res.aiConfigured;
+            state.aiKeyMask = res.aiKeyMask || '';
+            state.dpjpList = res.dpjpList || [];
+            state.masterPilihan = res.masterPilihan || [];
+            state.yearArchives = res.yearArchives || [];
+            state.webAppUrl = res.webAppUrl || state.webAppUrl;
+          }
+          renderAllSections();
+        }, function (err) {
+          showToast('Gagal memuat pengaturan: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
+
+        if (isManagerUser() && state.authSession && state.authSession.token) {
+          callBackend('getAdminUsersList', [state.authSession.token], function (res) {
+            if (res && res.ok) {
+              state.accounts = res.accounts || [];
+              state.history = res.history || [];
+              if (res.regCode) state.authRegCode = res.regCode;
+              setVal('myNewRegCode', state.authRegCode);
+              renderUsersAndHistory();
+            }
+          }, function () {});
+        }
+      }
+
+      function renderAllSections() {
+        updateEnvStatusUi();
+        applyRolePermissionsUi();
+        setVal('setNamaUnit', state.settings.namaUnit || '');
+        setVal('setRuanganDefault', state.settings.ruanganDefault || '');
+        setVal('setTargetHarian', state.settings.targetHarian || '');
+        setVal('setJumlahRmLogbook', state.settings.jumlahRmLogbook || '14');
+        setVal('setModeRmLogbook', state.settings.modeRmLogbook || 'acak');
+
+        var aiText = byId('aiKeyStatusText');
+        if (aiText) {
+          if (state.aiConfigured) {
+            aiText.textContent = 'Status: AI Vision Aktif (' + (state.aiKeyMask || 'Tersimpan aman') + ')';
+            aiText.style.color = '#065F46';
+          } else {
+            aiText.textContent = 'Status: Belum terpasang (OCR Offline Aktif)';
+            aiText.style.color = '#64748B';
+          }
+        }
+
+        renderArchives();
+        renderDpjpList();
+        renderMasterPilihanList();
+        renderUsersAndHistory();
+      }
+
+      function renderUsersAndHistory() {
+        var tbody = byId('usersTableBody');
+        var countEl = byId('usersCountText');
+        var accs = state.accounts || [];
+        if (countEl) countEl.textContent = accs.length + ' akun';
+        if (tbody) {
+          if (accs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748B;">Belum ada daftar akun termuat.</td></tr>';
+          } else {
+            var curNameLow = String((state.authSession && state.authSession.username) || '').toLowerCase();
+            var actorRole = getActorRole();
+            var h = '';
+            for (var i = 0; i < accs.length; i++) {
+              var a = accs[i];
+              var accRole = normalizeLocalRoleValue(a.username, a.peran);
+              var roleCls = (accRole === 'Admin') ? 'pill-admin' : (accRole === 'Admin Bedah' ? 'pill-user' : (accRole === 'Admin Anestesi' ? 'pill-ok' : 'pill-user'));
+              var isAktif = (String(a.statusAktif || 'Aktif').toLowerCase() !== 'nonaktif');
+              var canManage = canActorManageTargetRole(actorRole, accRole);
+              var isLocked = (a.idAkun === 'USR-001' || String(a.username || '').toLowerCase() === 'admin' || String(a.username || '').toLowerCase() === curNameLow);
+              h += '<tr>' +
+                '<td class="mono">' + escapeHtml(a.idAkun) + '</td>' +
+                '<td><strong>' + escapeHtml(a.username) + '</strong></td>' +
+                '<td><span class="pill-tag ' + roleCls + '">' + escapeHtml(accRole) + '</span></td>' +
+                '<td><span class="pill-tag ' + (isAktif ? 'pill-ok' : 'pill-off') + '">' + escapeHtml(a.statusAktif || 'Aktif') + '</span></td>' +
+                '<td class="mono" style="font-size:11px;">' + escapeHtml(a.diperbaruiPada || '-') + '</td>' +
+                '<td style="white-space:nowrap;">' +
+                  (canManage ? '<button type="button" class="tb-btn soft sm" data-edit-user="' + escapeHtml(a.idAkun) + '">Edit / Reset PW</button> ' : '<span class="helper-text" style="margin:0;">Terkunci</span>') +
+                  ((canManage && !isLocked) ? '<button type="button" class="tb-btn danger sm" data-del-user="' + escapeHtml(a.idAkun) + '">Hapus</button>' : '') +
+                '</td>' +
+              '</tr>';
+            }
+            tbody.innerHTML = h;
+          }
+        }
+
+        var hBody = byId('historyTableBody');
+        var hist = state.history || [];
+        if (hBody) {
+          if (hist.length === 0) {
+            hBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748B;">Belum ada catatan riwayat login (tersimpan otomatis saat terhubung Google Sheets).</td></tr>';
+          } else {
+            var hh = '';
+            for (var j = 0; j < hist.length; j++) {
+              var it = hist[j];
+              var okSt = (String(it.status || '').toLowerCase() === 'berhasil');
+              hh += '<tr>' +
+                '<td class="mono" style="font-size:11px; white-space:nowrap;">' + escapeHtml(it.waktu || '-') + '</td>' +
+                '<td><strong>' + escapeHtml(it.username || '-') + '</strong></td>' +
+                '<td>' + escapeHtml(it.aktivitas || '-') + '</td>' +
+                '<td><span class="pill-tag ' + (okSt ? 'pill-ok' : 'pill-off') + '">' + escapeHtml(it.status || '-') + '</span></td>' +
+                '<td style="font-size:11.5px;">' + escapeHtml(it.keterangan || '') + '</td>' +
+              '</tr>';
+            }
+            hBody.innerHTML = hh;
+          }
+        }
+      }
+
+      function renderArchives() {
+        var el = byId('yearArchivesContainer');
+        if (!el) return;
+        var list = state.yearArchives || [];
+        if (list.length === 0) {
+          el.innerHTML = '<div class="helper-text">Arsip aktif pada Spreadsheet tahun berjalan.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var arc = list[i];
+          html += '<div class="chip-row">' +
+            '<div><div style="font-size:13px; font-weight:700;">Tahun ' + escapeHtml(arc.tahun) + '</div>' +
+            '<div style="font-size:11px; color:var(--text-muted);">' + escapeHtml(arc.namaFile || '') + '</div></div>' +
+            (arc.spreadsheetUrl ? '<a href="' + escapeHtml(arc.spreadsheetUrl) + '" target="_blank" rel="noopener" class="tb-btn soft sm">Buka Sheet</a>' : '<span class="pill-tag pill-ok">Aktif</span>') +
+          '</div>';
+        }
+        el.innerHTML = html;
+      }
+
+      function renderDpjpList() {
+        var el = byId('dpjpListContainer');
+        if (!el) return;
+        var list = state.dpjpList || [];
+        if (list.length === 0) {
+          el.innerHTML = '<div class="helper-text">Belum ada data master DPJP.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var d = list[i];
+          html += '<div class="chip-row">' +
+            '<div><div style="font-size:13px; font-weight:700;">' + escapeHtml(d.namaDPJP) + '</div>' +
+            '<div style="font-size:11px; color:var(--text-muted);">' + escapeHtml(d.spesialisasi || '-') + ' &bull; ' + escapeHtml(d.idDokter) + '</div></div>' +
+            '<button type="button" class="tb-btn danger sm" data-del-dpjp="' + escapeHtml(d.idDokter) + '">Hapus</button>' +
+          '</div>';
+        }
+        el.innerHTML = html;
+      }
+
+      function renderMasterPilihanList() {
+        var el = byId('pilihanListContainer');
+        if (!el) return;
+        var kat = valOf('inputPilihanKategori') || 'DokterOperator';
+        var items = (state.masterPilihan || []).filter(function (x) { return x.kategori === kat; });
+        if (items.length === 0) {
+          el.innerHTML = '<div class="helper-text">Belum ada pilihan untuk kategori ' + escapeHtml(kat) + '.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < items.length; i++) {
+          var p = items[i];
+          html += '<div class="chip-row">' +
+            '<div><div style="font-size:13px; font-weight:700;">' + escapeHtml(p.nilai) + '</div>' +
+            '<div style="font-size:11px; color:var(--text-muted);">' + escapeHtml(p.kategori) + ' &bull; ' + escapeHtml(p.idPilihan) + '</div></div>' +
+            '<button type="button" class="tb-btn danger sm" data-del-pilihan="' + escapeHtml(p.idPilihan) + '">Hapus</button>' +
+          '</div>';
+        }
+        el.innerHTML = html;
+      }
+
+      function resetManagedUserForm() {
+        setVal('usrEditIdAkun', '');
+        setVal('usrUsername', '');
+        setVal('usrPassword', '');
+        setVal('usrPeran', 'Petugas');
+        setVal('usrStatus', 'Aktif');
+        byId('usrFormHeading').textContent = 'Tambah / Edit Akun Admin & User';
+        byId('usrPasswordLabel').textContent = 'Password Awal (Min. 4 karakter)';
+        byId('usrPassword').placeholder = 'Isi password awal';
+        byId('btnResetUserForm').style.display = 'none';
+      }
+
+      function loadUserIntoForm(idAkun) {
+        var found = null;
+        for (var i = 0; i < state.accounts.length; i++) {
+          if (state.accounts[i].idAkun === idAkun) { found = state.accounts[i]; break; }
+        }
+        if (!found) return;
+        setVal('usrEditIdAkun', found.idAkun);
+        setVal('usrUsername', found.username);
+        setVal('usrPassword', '');
+        setVal('usrPeran', found.peran || 'Petugas');
+        setVal('usrStatus', found.statusAktif || 'Aktif');
+        byId('usrFormHeading').textContent = 'Edit Akun: ' + found.username + ' (' + found.idAkun + ')';
+        byId('usrPasswordLabel').textContent = 'Reset Password Baru (Opsional)';
+        byId('usrPassword').placeholder = 'Kosongkan jika password tidak diubah';
+        byId('btnResetUserForm').style.display = 'inline-flex';
+        byId('usrUsername').focus();
+      }
+
+      function handleSaveManagedUser(ev) {
+        ev.preventDefault();
+        var editId = valOf('usrEditIdAkun');
+        var uname = valOf('usrUsername');
+        var pass = String(byId('usrPassword').value || '');
+        var peran = valOf('usrPeran') || 'Petugas';
+        var statusAktif = valOf('usrStatus') || 'Aktif';
+
+        if (!/^[a-zA-Z0-9._-]{3,32}$/.test(uname)) {
+          showToast('Username minimal 3 karakter tanpa spasi.', 'warn');
+          return;
+        }
+        if (!editId && pass.length < 4) {
+          showToast('Password awal minimal 4 karakter.', 'warn');
+          return;
+        }
+        if (editId && pass && pass.length < 4) {
+          showToast('Password baru minimal 4 karakter.', 'warn');
+          return;
+        }
+
+        if (!hasLiveBackend()) {
+          var users = loadLocalUsersMap();
+          var low = uname.toLowerCase();
+          if (!editId) {
+            if (users[low]) { showToast('Username sudah ada.', 'warn'); return; }
+            users[low] = { idAkun: 'USR-00' + (Object.keys(users).length + 1), username: uname, pass: pass, role: peran, statusAktif: statusAktif, diperbaruiPada: 'Lokal' };
+          } else {
+            for (var k in users) {
+              if (users[k].idAkun === editId) {
+                var oldPass = users[k].pass;
+                delete users[k];
+                users[low] = { idAkun: editId, username: uname, pass: pass || oldPass, role: (low === 'admin' ? 'Admin' : peran), statusAktif: (low === 'admin' ? 'Aktif' : statusAktif), diperbaruiPada: 'Lokal' };
+                break;
+              }
+            }
+          }
+          saveLocalUsersMap(users);
+          loadLocalMasterCache();
+          resetManagedUserForm();
+          renderUsersAndHistory();
+          showToast('Akun disimpan (pratinjau lokal).', 'success');
+          return;
+        }
+
+        var btn = byId('btnSaveManagedUser');
+        setButtonBusy(btn, true, 'Menyimpan...', 'Simpan Akun ke Google Sheets');
+        callBackend('adminSaveUserAccount', [state.authSession.token, {
+          idAkun: editId,
+          username: uname,
+          password: pass,
+          peran: peran,
+          statusAktif: statusAktif
+        }], function (res) {
+          setButtonBusy(btn, false, '', 'Simpan Akun ke Google Sheets');
+          if (res && res.ok) {
+            state.accounts = res.accounts || [];
+            state.history = res.history || [];
+            resetManagedUserForm();
+            renderUsersAndHistory();
+            showToast('Data akun disimpan permanen ke tab AkunAdmin Google Sheets.', 'success');
+          }
+        }, function (err) {
+          setButtonBusy(btn, false, '', 'Simpan Akun ke Google Sheets');
+          showToast('Gagal menyimpan akun: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
+      }
+
+      function handleDeleteManagedUser(idAkun) {
+        if (!confirm('Hapus permanen akun ' + idAkun + ' dari Google Sheets?')) return;
+        if (!hasLiveBackend()) {
+          var users = loadLocalUsersMap();
+          for (var k in users) {
+            if (users[k].idAkun === idAkun && k !== 'admin') { delete users[k]; break; }
+          }
+          saveLocalUsersMap(users);
+          loadLocalMasterCache();
+          renderUsersAndHistory();
+          showToast('Akun dihapus (lokal).', 'success');
+          return;
+        }
+        callBackend('adminDeleteUserAccount', [state.authSession.token, idAkun], function (res) {
+          if (res && res.ok) {
+            state.accounts = res.accounts || [];
+            state.history = res.history || [];
+            renderUsersAndHistory();
+            showToast('Akun dihapus dari Google Sheets.', 'success');
+          }
+        }, function (err) {
+          showToast('Gagal menghapus akun: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
+      }
+
+      function handleSaveMyCreds(ev) {
+        ev.preventDefault();
+        var curPass = String(byId('myCurPassword').value || '');
+        var nextUser = valOf('myNewUsername');
+        var nextPass = String(byId('myNewPassword').value || '');
+        var nextRegCode = isAdminUser() ? valOf('myNewRegCode') : '';
+        if (!curPass) { showToast('Masukkan password saat ini.', 'warn'); return; }
+        if (nextPass && nextPass.length < 4) { showToast('Password baru minimal 4 karakter.', 'warn'); return; }
+
+        if (!hasLiveBackend()) {
+          var users = loadLocalUsersMap();
+          var curName = (state.authSession && state.authSession.username) || 'admin';
+          var curKey = curName.toLowerCase();
+          var rec = users[curKey];
+          if (!rec || rec.pass !== curPass) { showToast('Password saat ini salah.', 'error'); return; }
+          var finalName = nextUser || rec.username;
+          if (finalName.toLowerCase() !== curKey && users[finalName.toLowerCase()]) {
+            showToast('Username sudah dipakai.', 'error');
+            return;
+          }
+          if (finalName.toLowerCase() !== curKey) delete users[curKey];
+          users[finalName.toLowerCase()] = { idAkun: rec.idAkun || 'USR-001', username: finalName, pass: nextPass || rec.pass, role: rec.role || 'Admin', statusAktif: 'Aktif' };
+          saveLocalUsersMap(users);
+          if (nextRegCode && nextRegCode.length >= 4 && isAdminUser()) {
+            try { localStorage.setItem(LOCAL_REG_CODE_KEY, nextRegCode); } catch (e) {}
+            state.authRegCode = nextRegCode;
+          }
+          state.authSession.username = finalName;
+          saveSession(state.authSession, state.authSession.rememberMe !== false);
+          byId('myCurPassword').value = '';
+          byId('myNewPassword').value = '';
+          loadLocalMasterCache();
+          renderAllSections();
+          showToast('Akun Anda diperbarui (lokal).', 'success');
+          return;
+        }
+
+        var btn = byId('btnSaveMyCreds');
+        setButtonBusy(btn, true, 'Menyimpan...', 'Simpan Perubahan Akun Saya');
+        callBackend('updateAdminCredentials', [state.authSession.token, curPass, nextUser, nextPass, nextRegCode], function (res) {
+          setButtonBusy(btn, false, '', 'Simpan Perubahan Akun Saya');
+          if (res && res.ok) {
+            state.authSession.username = res.username || state.authSession.username;
+            state.authSession.role = res.role || state.authSession.role;
+            state.authRegCode = res.regCode || state.authRegCode;
+            saveSession(state.authSession, state.authSession.rememberMe !== false);
+            byId('myCurPassword').value = '';
+            byId('myNewPassword').value = '';
+            loadSettingsBootstrap();
+            showToast('Akun login berhasil diperbarui di Google Sheets!', 'success');
+          }
+        }, function (err) {
+          setButtonBusy(btn, false, '', 'Simpan Perubahan Akun Saya');
+          showToast('Gagal memperbarui akun: ' + (err && err.message ? err.message : 'Error'), 'error');
+        });
+      }
+
+      function navigateToPage(pageParam, fallbackFile) {
+        if (state.isGas && state.webAppUrl) {
+          var sep = state.webAppUrl.indexOf('?') === -1 ? '?' : '&';
+          window.location.href = pageParam ? (state.webAppUrl + sep + 'page=' + pageParam) : state.webAppUrl;
+        } else if (state.isGas) {
+          history.back();
+        } else {
+          window.location.href = fallbackFile;
+        }
+      }
+
+      function bindEvents() {
+        byId('btnBackRegister').addEventListener('click', function () { navigateToPage('', 'index.html'); });
+        byId('btnPgBackBeforeLogin').addEventListener('click', function () { navigateToPage('', 'index.html'); });
+        byId('btnOpenLogbook').addEventListener('click', function () { navigateToPage('logbook', 'logbook.html'); });
+        byId('btnOpenJadwal').addEventListener('click', function () { navigateToPage('jadwal', 'jadwal.html'); });
+        byId('btnDivOpenLogbook').addEventListener('click', function () { navigateToPage('logbook', 'logbook.html'); });
+        byId('btnDivOpenJadwal').addEventListener('click', function () { navigateToPage('jadwal', 'jadwal.html'); });
+        byId('btnRefreshSettings').addEventListener('click', loadSettingsBootstrap);
+        byId('btnResetUserForm').addEventListener('click', resetManagedUserForm);
+        byId('adminManageUserForm').addEventListener('submit', handleSaveManagedUser);
+        byId('myCredsForm').addEventListener('submit', handleSaveMyCreds);
+        byId('inputPilihanKategori').addEventListener('change', renderMasterPilihanList);
+
+        byId('pgLoginForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var uname = valOf('pgLoginUsername');
+          var pass = String(byId('pgLoginPassword').value || '');
+          var rem = !!byId('pgRememberMe').checked;
+          if (!uname || !pass) return;
+          var btn = byId('btnPgLoginSubmit');
+          setButtonBusy(btn, true, 'Memeriksa...', 'Login');
+          if (!hasLiveBackend()) {
+            var users = loadLocalUsersMap();
+            var rec = users[uname.toLowerCase()];
+            setButtonBusy(btn, false, '', 'Login');
+            if (!rec || rec.pass !== pass) {
+              lockToLogin('Username atau password salah (Bawaan lokal: admin / admin123).');
+              return;
+            }
+            var ttl = rem ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
+            var role = normalizeLocalRoleValue(rec.username, rec.role);
+            var sess = { token: 'LOCAL-' + Date.now(), username: rec.username, role: role, expiresAt: Date.now() + ttl, rememberMe: rem };
+            saveSession(sess, rem);
+            unlockApp(sess);
+            return;
+          }
+          callBackend('loginAdmin', [uname, pass, rem], function (res) {
+            setButtonBusy(btn, false, '', 'Login');
+            if (res && res.ok && res.token) {
+              var role = res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+              var sess = { token: res.token, username: res.username, role: role, expiresAt: res.expiresAt, rememberMe: rem };
+              state.authRegCode = res.regCode || state.authRegCode;
+              saveSession(sess, rem);
+              unlockApp(sess);
+            }
+          }, function (err) {
+            setButtonBusy(btn, false, '', 'Login');
+            lockToLogin(err && err.message ? err.message : 'Username atau password salah.');
+          });
+        });
+
+        byId('btnPgLogout').addEventListener('click', function () {
+          var tok = state.authSession && state.authSession.token;
+          lockToLogin('');
+          byId('pgLoginPassword').value = '';
+          if (hasLiveBackend() && tok) {
+            callBackend('logoutAdmin', [tok], function () {}, function () {});
+          }
+          showToast('Anda telah keluar.', 'warn');
+        });
+
+        byId('dpjpForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var nama = valOf('inputNewDpjp');
+          var spec = valOf('inputNewSpec');
+          if (!nama) return;
+          if (!hasLiveBackend()) {
+            state.dpjpList.push({ idDokter: 'DR-00' + (state.dpjpList.length + 1), namaDPJP: nama, spesialisasi: spec || 'Spesialis', statusAktif: 'Aktif' });
+            saveLocalMasterCache();
+            setVal('inputNewDpjp', ''); setVal('inputNewSpec', '');
+            renderDpjpList();
+            showToast('DPJP ditambahkan.', 'success');
+            return;
+          }
+          callBackend('saveDPJP', [{ namaDPJP: nama, spesialisasi: spec }], function (res) {
+            if (res && res.ok) {
+              state.dpjpList = res.dpjpList || [];
+              setVal('inputNewDpjp', ''); setVal('inputNewSpec', '');
+              renderDpjpList();
+              showToast('Dokter DPJP ditambahkan ke Google Sheets.', 'success');
+            }
+          }, function (err) { showToast('Gagal: ' + (err && err.message ? err.message : 'Error'), 'error'); });
+        });
+
+        byId('pilihanForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var kat = valOf('inputPilihanKategori') || 'DokterOperator';
+          var nilai = valOf('inputPilihanNilai');
+          if (!nilai) return;
+          if (!hasLiveBackend()) {
+            state.masterPilihan.push({ idPilihan: 'PIL-' + (state.masterPilihan.length + 1), kategori: kat, nilai: nilai, statusAktif: 'Aktif' });
+            saveLocalMasterCache();
+            setVal('inputPilihanNilai', '');
+            renderMasterPilihanList();
+            showToast('Pilihan ditambahkan.', 'success');
+            return;
+          }
+          callBackend('saveMasterPilihan', [{ kategori: kat, nilai: nilai }], function (res) {
+            if (res && res.ok) {
+              state.masterPilihan = res.masterPilihan || [];
+              setVal('inputPilihanNilai', '');
+              renderMasterPilihanList();
+              showToast('Pilihan disimpan ke Google Sheets.', 'success');
+            }
+          }, function (err) { showToast('Gagal: ' + (err && err.message ? err.message : 'Error'), 'error'); });
+        });
+
+        byId('settingsForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var jmlRaw = parseInt(valOf('setJumlahRmLogbook'), 10);
+          if (isNaN(jmlRaw) || jmlRaw < 1) jmlRaw = 14;
+          if (jmlRaw > 500) jmlRaw = 500;
+          var modeRaw = valOf('setModeRmLogbook');
+          if (modeRaw !== 'minimal' && modeRaw !== 'batasi') modeRaw = 'acak';
+          var payload = {
+            namaUnit: valOf('setNamaUnit') || 'Instalasi Kamar Operasi',
+            ruanganDefault: valOf('setRuanganDefault') || 'Kamar Operasi',
+            targetHarian: valOf('setTargetHarian') || '15',
+            jumlahRmLogbook: String(jmlRaw),
+            modeRmLogbook: modeRaw
+          };
+          setVal('setJumlahRmLogbook', payload.jumlahRmLogbook);
+          setVal('setModeRmLogbook', payload.modeRmLogbook);
+          try {
+            var rawFooter = localStorage.getItem('registerok_logbook_footer_v1');
+            var parsedFooter = rawFooter ? JSON.parse(rawFooter) : {};
+            parsedFooter.jumlahRmLogbook = payload.jumlahRmLogbook;
+            parsedFooter.modeRmLogbook = payload.modeRmLogbook;
+            localStorage.setItem('registerok_logbook_footer_v1', JSON.stringify(parsedFooter));
+          } catch (e) {}
+          if (!hasLiveBackend()) {
+            state.settings = payload;
+            saveLocalMasterCache();
+            showToast('Pengaturan unit & jumlah RM Logbook disimpan (lokal).', 'success');
+            return;
+          }
+          callBackend('savePengaturan', [payload], function (res) {
+            if (res && res.ok && res.settings) {
+              state.settings = res.settings;
+              setVal('setJumlahRmLogbook', state.settings.jumlahRmLogbook || payload.jumlahRmLogbook);
+              setVal('setModeRmLogbook', state.settings.modeRmLogbook || payload.modeRmLogbook);
+              showToast('Pengaturan unit & jumlah RM Logbook disimpan ke Google Sheets.', 'success');
+            }
+          }, function (err) { showToast('Gagal: ' + (err && err.message ? err.message : 'Error'), 'error'); });
+        });
+
+        byId('aiKeyForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var key = valOf('inputGeminiKey');
+          if (!key) { showToast('Masukkan GEMINI_API_KEY terlebih dahulu.', 'warn'); return; }
+          if (!hasLiveBackend()) { showToast('Hubungkan ke Google Apps Script terlebih dahulu.', 'warn'); return; }
+          callBackend('saveAiApiKey', [key], function (res) {
+            setVal('inputGeminiKey', '');
+            state.aiConfigured = !!(res && res.configured);
+            state.aiKeyMask = (res && res.mask) || '';
+            renderAllSections();
+            showToast('GEMINI_API_KEY disimpan aman di Script Properties.', 'success');
+          }, function (err) { showToast('Gagal: ' + (err && err.message ? err.message : 'Error'), 'error'); });
+        });
+
+        byId('btnClearAiKey').addEventListener('click', function () {
+          if (!hasLiveBackend()) return;
+          callBackend('saveAiApiKey', [''], function () {
+            state.aiConfigured = false; state.aiKeyMask = '';
+            renderAllSections();
+            showToast('API Key dihapus.', 'warn');
+          }, function (err) { showToast('Gagal: ' + (err && err.message ? err.message : 'Error'), 'error'); });
+        });
+
+        byId('gasApiForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var rawUrl = valOf('inputGasApiUrl');
+          if (!rawUrl || rawUrl.indexOf('https://script.google.com/') !== 0) {
+            showToast('Masukkan URL Web App Google Apps Script yang valid (/exec).', 'warn');
+            return;
+          }
+          state.gasApiUrl = rawUrl;
+          try { localStorage.setItem(GAS_URL_STORAGE_KEY, rawUrl); } catch (e) {}
+          showToast('Menghubungkan ke Google Sheets...', 'success');
+          loadSettingsBootstrap();
+        });
+
+        byId('btnClearGasApi').addEventListener('click', function () {
+          state.gasApiUrl = '';
+          try { localStorage.removeItem(GAS_URL_STORAGE_KEY); } catch (e) {}
+          renderAllSections();
+          showToast('Koneksi URL eksternal diputus.', 'warn');
+        });
+
+        document.addEventListener('click', function (ev) {
+          var tabBtn = ev.target.closest('[data-pg-tab]');
+          if (tabBtn) {
+            switchPgTab(tabBtn.getAttribute('data-pg-tab'));
+            return;
+          }
+          var editU = ev.target.closest('[data-edit-user]');
+          if (editU) {
+            loadUserIntoForm(editU.getAttribute('data-edit-user'));
+            return;
+          }
+          var delU = ev.target.closest('[data-del-user]');
+          if (delU) {
+            handleDeleteManagedUser(delU.getAttribute('data-del-user'));
+            return;
+          }
+          var delDpjp = ev.target.closest('[data-del-dpjp]');
+          if (delDpjp) {
+            var did = delDpjp.getAttribute('data-del-dpjp');
+            if (!hasLiveBackend()) {
+              state.dpjpList = state.dpjpList.filter(function (d) { return d.idDokter !== did; });
+              saveLocalMasterCache(); renderDpjpList(); return;
+            }
+            callBackend('deleteDPJP', [did], function (res) {
+              if (res && res.ok) { state.dpjpList = res.dpjpList || []; renderDpjpList(); showToast('DPJP dihapus.', 'success'); }
+            }, function (err) { showToast('Gagal: ' + (err && err.message ? err.message : 'Error'), 'error'); });
+            return;
+          }
+          var delPil = ev.target.closest('[data-del-pilihan]');
+          if (delPil) {
+            var pid = delPil.getAttribute('data-del-pilihan');
+            if (!hasLiveBackend()) {
+              state.masterPilihan = state.masterPilihan.filter(function (p) { return p.idPilihan !== pid; });
+              saveLocalMasterCache(); renderMasterPilihanList(); return;
+            }
+            callBackend('deleteMasterPilihan', [pid], function (res) {
+              if (res && res.ok) { state.masterPilihan = res.masterPilihan || []; renderMasterPilihanList(); showToast('Pilihan dihapus.', 'success'); }
+            }, function (err) { showToast('Gagal: ' + (err && err.message ? err.message : 'Error'), 'error'); });
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        bindEvents();
+        var existing = getStoredSession();
+        if (!existing) {
+          lockToLogin('');
+          return;
+        }
+        unlockApp(existing);
+        if (!hasLiveBackend()) return;
+        callBackend('verifyAdminSession', [existing.token], function (res) {
+          if (res && res.valid) {
+            existing.username = res.username || existing.username;
+            existing.role = res.role || existing.role || ((String(existing.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+            existing.expiresAt = res.expiresAt || existing.expiresAt;
+            state.authRegCode = res.regCode || state.authRegCode;
+            saveSession(existing, existing.rememberMe !== false);
+            applyRolePermissionsUi();
+            if (!isDivisionAdminRole()) loadSettingsBootstrap();
+          } else {
+            lockToLogin('Sesi login telah berakhir. Silakan login kembali.');
+          }
+        }, function () {});
+      });
+    })();
+  </script>
+</body>
+</html>
