@@ -1875,6 +1875,7 @@
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab-btn active" id="authTabLogin" data-auth-mode="login">Login</button>
+        <button type="button" class="auth-tab-btn" id="authTabBarcode" data-auth-mode="barcode">Barcode</button>
         <button type="button" class="auth-tab-btn" id="authTabRegister" data-auth-mode="register">Register</button>
       </div>
 
@@ -1929,6 +1930,38 @@
 
         <div class="auth-switch-footer">
           Belum punya akun? <button type="button" class="auth-link-btn" data-auth-mode="register">Register</button>
+        </div>
+      </form>
+
+      <!-- Form Login Barcode (Perawat OK & Penata Anestesi) -->
+      <form id="adminBarcodeForm" onsubmit="return false;" style="display:none;">
+        <div class="auth-field">
+          <label class="auth-label" for="authBarcodeInput">Kode Barcode Personel</label>
+          <div class="auth-pill">
+            <span class="auth-icon-left" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path>
+              </svg>
+            </span>
+            <input type="text" id="authBarcodeInput" class="auth-input mono" placeholder="Scan atau ketik kode (mis. OKP-001)" autocomplete="off">
+          </div>
+        </div>
+
+        <div id="authBarcodeCamWrap" style="display:none; margin-bottom:12px; border-radius:14px; overflow:hidden; border:1.5px solid #DDD6FE; background:#0F172A; position:relative;">
+          <video id="authBarcodeVideo" autoplay playsinline muted style="width:100%; max-height:200px; object-fit:cover; display:block;"></video>
+          <canvas id="authBarcodeCanvas" style="display:none;"></canvas>
+          <div id="authBarcodeCamStatus" style="padding:6px 10px; font-size:11px; color:#E2E8F0; background:rgba(15,23,42,0.85); text-align:center;">Arahkan kamera ke Kartu Barcode Personel...</div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button type="button" id="btnStartAuthBarcodeCam" class="btn btn-light" style="flex:1; height:40px; font-size:12.5px;">Scan Kamera / Webcam</button>
+          <button type="button" id="btnStopAuthBarcodeCam" class="btn btn-light" style="display:none; height:40px; font-size:12.5px;">Tutup Kamera</button>
+        </div>
+
+        <button type="submit" id="btnAuthBarcodeSubmit" class="auth-submit-btn">Masuk dengan Barcode</button>
+
+        <div class="auth-switch-footer" style="font-size:11.5px; color:#64748B;">
+          Kode Barcode dapat dibuat &amp; dicetak oleh Admin di halaman <strong>Pengaturan</strong>.
         </div>
       </form>
 
@@ -3820,17 +3853,23 @@
 
       function openLogbookPage() {
         syncLocalPreviewToStorage();
+        var sess = appState.authSession;
+        var r = getCurrentActorRole();
+        var lockedStaff = (sess && sess.namaPersonel && r !== 'Admin' && r !== 'Admin Bedah' && r !== 'Admin Anestesi')
+          ? String(sess.namaPersonel).trim()
+          : '';
         if (appState.isGas) {
           var baseUrl = appState.webAppUrl || '';
           if (baseUrl) {
             var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
-            window.open(baseUrl + sep + 'page=logbook', '_blank');
+            var q = 'page=logbook' + (lockedStaff ? ('&staff=' + encodeURIComponent(lockedStaff)) : '');
+            window.open(baseUrl + sep + q, '_blank');
           } else {
             showToast('Tambahkan ?page=logbook di akhir URL Web App Apps Script untuk membuka halaman Logbook.', 'info');
           }
           return;
         }
-        window.location.href = 'logbook.html';
+        window.location.href = lockedStaff ? ('logbook.html?staff=' + encodeURIComponent(lockedStaff)) : 'logbook.html';
       }
 
       function openJadwalPage() {
@@ -6202,6 +6241,8 @@
         if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') return 'Admin';
         if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah') return 'Admin Bedah';
         if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi') return 'Admin Anestesi';
+        if (rLow === 'perawat ok' || rLow === 'perawat_ok' || rLow === 'perawat') return 'Perawat OK';
+        if (rLow === 'penata anestesi' || rLow === 'penata_anestesi' || rLow === 'penata') return 'Penata Anestesi';
         return 'Petugas';
       }
 
@@ -6213,6 +6254,7 @@
       function applyRoleUiMode() {
         var role = getCurrentActorRole();
         var isDivAdmin = (role === 'Admin Bedah' || role === 'Admin Anestesi');
+        var isSuperAdmin = (role === 'Admin');
         var bottomNav = document.querySelector('.bottom-nav');
         var btnSettings = byId('btnOpenSettingsPage');
         var aiPill = byId('aiStatusPill');
@@ -6220,7 +6262,7 @@
         var subTitle = byId('headerSubTitle');
 
         if (bottomNav) bottomNav.style.display = isDivAdmin ? 'none' : 'flex';
-        if (btnSettings) btnSettings.style.display = isDivAdmin ? 'none' : 'inline-flex';
+        if (btnSettings) btnSettings.style.display = isSuperAdmin ? 'inline-flex' : 'none';
         if (aiPill) aiPill.style.display = isDivAdmin ? 'none' : 'inline-flex';
         if (btnRefresh) btnRefresh.style.display = isDivAdmin ? 'none' : 'inline-flex';
         if (subTitle) subTitle.textContent = isDivAdmin ? 'Portal Jadwal & Logbook' : 'Register Pasien Scan Label';
@@ -6250,7 +6292,10 @@
         if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') roleLabel = 'Admin';
         else if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah') roleLabel = 'Admin Bedah';
         else if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi') roleLabel = 'Admin Anestesi';
-        return sess.username + ' (' + roleLabel + ')';
+        else if (rLow === 'perawat ok' || rLow === 'perawat_ok' || rLow === 'perawat') roleLabel = 'Perawat OK';
+        else if (rLow === 'penata anestesi' || rLow === 'penata_anestesi' || rLow === 'penata') roleLabel = 'Penata Anestesi';
+        var actorName = sess.namaPersonel ? String(sess.namaPersonel).split(',')[0].trim() : sess.username;
+        return actorName + ' (' + roleLabel + ')';
       }
 
       function canCurrentUserEditRecord(item) {
@@ -6335,15 +6380,28 @@
       }
 
       function setAuthMode(mode) {
+        stopAuthBarcodeCamera();
         var isReg = (mode === 'register');
-        byId('authTabLogin').classList.toggle('active', !isReg);
+        var isBc = (mode === 'barcode');
+        var isLogin = (!isReg && !isBc);
+        byId('authTabLogin').classList.toggle('active', isLogin);
+        byId('authTabBarcode').classList.toggle('active', isBc);
         byId('authTabRegister').classList.toggle('active', isReg);
-        byId('adminLoginForm').style.display = isReg ? 'none' : 'block';
+        byId('adminLoginForm').style.display = isLogin ? 'block' : 'none';
+        byId('adminBarcodeForm').style.display = isBc ? 'block' : 'none';
         byId('adminRegisterForm').style.display = isReg ? 'block' : 'none';
-        byId('authHeadingTitle').textContent = isReg ? 'Register' : 'Login';
-        byId('authSubTitle').textContent = isReg ? 'Buat akun admin baru untuk akses RegisterOK' : 'Selamat datang kembali di aplikasi';
+        byId('authHeadingTitle').textContent = isReg ? 'Register' : (isBc ? 'Login Barcode' : 'Login');
+        byId('authSubTitle').textContent = isReg
+          ? 'Buat akun admin baru untuk akses RegisterOK'
+          : (isBc ? 'Pindai atau masukkan Kode Barcode personel Perawat / Anestesi' : 'Selamat datang kembali di aplikasi');
         showAuthError('');
         byId('authForgotBox').style.display = 'none';
+        if (isBc) {
+          setTimeout(function () {
+            var bcInp = byId('authBarcodeInput');
+            if (bcInp) bcInp.focus();
+          }, 50);
+        }
       }
 
       function showAuthError(msg) {
@@ -6359,6 +6417,7 @@
       }
 
       function unlockAppAfterAuth(sess, isFreshLogin) {
+        stopAuthBarcodeCamera();
         appState.authSession = sess;
         var badge = byId('adminUserBadge');
         if (badge) badge.textContent = formatActorBadgeText(sess);
@@ -6419,12 +6478,20 @@
           var rLow = String(rec.role || '').trim().toLowerCase();
           var localRole = (rec.username.toLowerCase() === 'admin' || rLow === 'admin')
             ? 'Admin'
-            : (rLow === 'admin bedah' || rLow === 'admin_bedah' ? 'Admin Bedah' : (rLow === 'admin anestesi' || rLow === 'admin_anestesi' ? 'Admin Anestesi' : 'Petugas'));
-          var localSess = { token: 'LOCAL-' + Date.now(), username: rec.username, role: localRole, expiresAt: Date.now() + ttl, rememberMe: remember };
+            : (rLow === 'admin bedah' || rLow === 'admin_bedah' ? 'Admin Bedah' : (rLow === 'admin anestesi' || rLow === 'admin_anestesi' ? 'Admin Anestesi' : (rLow === 'perawat ok' || rLow === 'perawat_ok' || rLow === 'perawat' ? 'Perawat OK' : (rLow === 'penata anestesi' || rLow === 'penata_anestesi' || rLow === 'penata' ? 'Penata Anestesi' : 'Petugas'))));
+          var localSess = {
+            token: 'LOCAL-' + Date.now(),
+            username: rec.username,
+            role: localRole,
+            namaPersonel: rec.namaPersonel || '',
+            kodeBarcode: rec.kodeBarcode || '',
+            expiresAt: Date.now() + ttl,
+            rememberMe: remember
+          };
           appState.authRegCode = getLocalRegCode();
           saveAdminSession(localSess, remember);
           unlockAppAfterAuth(localSess, true);
-          showToast('Selamat datang, ' + rec.username + ' (' + localRole + ')!', 'success');
+          showToast('Selamat datang, ' + (rec.namaPersonel || rec.username) + ' (' + localRole + ')!', 'success');
           return;
         }
 
@@ -6432,15 +6499,165 @@
           setButtonBusy(btn, false, '', 'Login');
           if (res && res.ok && res.token) {
             var resRole = res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
-            var sess = { token: res.token, username: res.username, role: resRole, expiresAt: res.expiresAt, rememberMe: remember };
+            var sess = {
+              token: res.token,
+              username: res.username,
+              role: resRole,
+              namaPersonel: res.namaPersonel || '',
+              kodeBarcode: res.kodeBarcode || '',
+              expiresAt: res.expiresAt,
+              rememberMe: remember
+            };
             appState.authRegCode = res.regCode || 'OK-ADMIN';
             saveAdminSession(sess, remember);
             unlockAppAfterAuth(sess, true);
-            showToast('Login berhasil sebagai ' + res.username + ' (' + resRole + ').', 'success');
+            showToast('Login berhasil sebagai ' + (res.namaPersonel || res.username) + ' (' + resRole + ').', 'success');
           }
         }, function (err) {
           setButtonBusy(btn, false, '', 'Login');
           showAuthError(err && err.message ? err.message : 'Gagal login.');
+        });
+      }
+
+      function stopAuthBarcodeCamera() {
+        if (appState.authBarcodeTimer) {
+          clearInterval(appState.authBarcodeTimer);
+          appState.authBarcodeTimer = null;
+        }
+        if (appState.authBarcodeStream) {
+          var tr = appState.authBarcodeStream.getTracks ? appState.authBarcodeStream.getTracks() : [];
+          for (var i = 0; i < tr.length; i++) {
+            try { tr[i].stop(); } catch (e) {}
+          }
+          appState.authBarcodeStream = null;
+        }
+        var wrap = byId('authBarcodeCamWrap');
+        var btnStart = byId('btnStartAuthBarcodeCam');
+        var btnStop = byId('btnStopAuthBarcodeCam');
+        if (wrap) wrap.style.display = 'none';
+        if (btnStart) btnStart.style.display = 'inline-flex';
+        if (btnStop) btnStop.style.display = 'none';
+      }
+
+      function startAuthBarcodeCamera() {
+        showAuthError('');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showAuthError('Kamera tidak tersedia di browser ini. Gunakan scanner USB atau ketik kode barcode.');
+          return;
+        }
+        stopAuthBarcodeCamera();
+        var wrap = byId('authBarcodeCamWrap');
+        var video = byId('authBarcodeVideo');
+        var canvas = byId('authBarcodeCanvas');
+        var statusEl = byId('authBarcodeCamStatus');
+        var btnStart = byId('btnStartAuthBarcodeCam');
+        var btnStop = byId('btnStopAuthBarcodeCam');
+        if (wrap) wrap.style.display = 'block';
+        if (btnStart) btnStart.style.display = 'none';
+        if (btnStop) btnStop.style.display = 'inline-flex';
+        if (statusEl) statusEl.textContent = 'Menyalakan kamera...';
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+          .then(function (stream) {
+            appState.authBarcodeStream = stream;
+            video.srcObject = stream;
+            if (statusEl) statusEl.textContent = 'Arahkan kamera ke Barcode Personel...';
+            var scanning = false;
+            appState.authBarcodeTimer = setInterval(function () {
+              if (scanning || !video.videoWidth || !video.videoHeight) return;
+              scanning = true;
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              tryDetectBarcodeFromCanvas(canvas, true).then(function (detected) {
+                scanning = false;
+                if (detected) {
+                  playScanBeep();
+                  stopAuthBarcodeCamera();
+                  byId('authBarcodeInput').value = detected;
+                  submitBarcodeLoginCode(detected);
+                }
+              }).catch(function () { scanning = false; });
+            }, 420);
+          })
+          .catch(function (err) {
+            stopAuthBarcodeCamera();
+            showAuthError('Gagal membuka kamera: ' + (err && err.message ? err.message : 'Izin ditolak'));
+          });
+      }
+
+      function submitBarcodeLoginCode(rawCode) {
+        showAuthError('');
+        var code = String(rawCode || '').trim();
+        var remember = !!byId('authRememberMe').checked;
+        if (!code) {
+          showAuthError('Masukkan atau pindai Kode Barcode terlebih dahulu.');
+          return;
+        }
+        var btn = byId('btnAuthBarcodeSubmit');
+        setButtonBusy(btn, true, 'Memeriksa Barcode...', 'Masuk dengan Barcode');
+
+        if (!hasLiveBackend()) {
+          var users = loadLocalUsersMap();
+          var matched = null;
+          var lowCode = code.toLowerCase();
+          for (var k in users) {
+            if (!Object.prototype.hasOwnProperty.call(users, k)) continue;
+            var bc = String(users[k].kodeBarcode || '').trim().toLowerCase();
+            if (bc && bc === lowCode) { matched = users[k]; break; }
+          }
+          setButtonBusy(btn, false, '', 'Masuk dengan Barcode');
+          if (!matched) {
+            showAuthError('Kode Barcode "' + code + '" tidak ditemukan. Minta Admin membuatkannya di Pengaturan.');
+            return;
+          }
+          if (String(matched.statusAktif || 'Aktif').toLowerCase() === 'nonaktif') {
+            showAuthError('Akun ini dinonaktifkan oleh Admin.');
+            return;
+          }
+          var ttl = remember ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
+          var rLow = String(matched.role || '').trim().toLowerCase();
+          var localRole = (matched.username.toLowerCase() === 'admin' || rLow === 'admin')
+            ? 'Admin'
+            : (rLow === 'admin bedah' || rLow === 'admin_bedah' ? 'Admin Bedah' : (rLow === 'admin anestesi' || rLow === 'admin_anestesi' ? 'Admin Anestesi' : (rLow === 'perawat ok' || rLow === 'perawat_ok' || rLow === 'perawat' ? 'Perawat OK' : (rLow === 'penata anestesi' || rLow === 'penata_anestesi' || rLow === 'penata' ? 'Penata Anestesi' : 'Petugas'))));
+          var localSess = {
+            token: 'LOCAL-' + Date.now(),
+            username: matched.username,
+            role: localRole,
+            namaPersonel: matched.namaPersonel || '',
+            kodeBarcode: matched.kodeBarcode || code,
+            expiresAt: Date.now() + ttl,
+            rememberMe: remember
+          };
+          appState.authRegCode = getLocalRegCode();
+          saveAdminSession(localSess, remember);
+          unlockAppAfterAuth(localSess, true);
+          showToast('Login Barcode berhasil: ' + (matched.namaPersonel || matched.username) + '!', 'success');
+          return;
+        }
+
+        callBackend('loginWithBarcode', [code, remember], function (res) {
+          setButtonBusy(btn, false, '', 'Masuk dengan Barcode');
+          if (res && res.ok && res.token) {
+            var resRole = res.role || 'Petugas';
+            var sess = {
+              token: res.token,
+              username: res.username,
+              role: resRole,
+              namaPersonel: res.namaPersonel || '',
+              kodeBarcode: res.kodeBarcode || code,
+              expiresAt: res.expiresAt,
+              rememberMe: remember
+            };
+            appState.authRegCode = res.regCode || 'OK-ADMIN';
+            saveAdminSession(sess, remember);
+            unlockAppAfterAuth(sess, true);
+            showToast('Login Barcode berhasil: ' + (res.namaPersonel || res.username) + ' (' + resRole + ').', 'success');
+          }
+        }, function (err) {
+          setButtonBusy(btn, false, '', 'Masuk dengan Barcode');
+          showAuthError(err && err.message ? err.message : 'Kode Barcode tidak valid.');
         });
       }
 
@@ -6611,6 +6828,8 @@
           if (res && res.valid) {
             existing.username = res.username || existing.username;
             existing.role = res.role || existing.role || ((String(existing.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+            existing.namaPersonel = res.namaPersonel !== undefined ? res.namaPersonel : (existing.namaPersonel || '');
+            existing.kodeBarcode = res.kodeBarcode !== undefined ? res.kodeBarcode : (existing.kodeBarcode || '');
             existing.expiresAt = res.expiresAt || existing.expiresAt;
             appState.authRegCode = res.regCode || 'OK-ADMIN';
             saveAdminSession(existing, existing.rememberMe !== false);
@@ -6840,6 +7059,12 @@
 
         byId('btnAdminLogout').addEventListener('click', handleAdminLogout);
         byId('adminLoginForm').addEventListener('submit', handleAdminLoginSubmit);
+        byId('adminBarcodeForm').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          submitBarcodeLoginCode(byId('authBarcodeInput').value);
+        });
+        byId('btnStartAuthBarcodeCam').addEventListener('click', startAuthBarcodeCamera);
+        byId('btnStopAuthBarcodeCam').addEventListener('click', stopAuthBarcodeCamera);
         byId('adminRegisterForm').addEventListener('submit', handleAdminRegisterSubmit);
         byId('btnAuthForgotInfo').addEventListener('click', function () {
           var box = byId('authForgotBox');
