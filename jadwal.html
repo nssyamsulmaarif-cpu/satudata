@@ -25,10 +25,8 @@
       --l-text: #991B1B;
       --hb-bg: #FDE047;
       --hb-text: #713F12;
-      --cs-bg: #DBEAFE;
-      --cs-text: #1E40AF;
-      --cm-bg: #F3E8FF;
-      --cm-text: #6B21A8;
+      --s-bg: #DBEAFE;
+      --s-text: #1E40AF;
       --sun-bg: #F1F5F9;
     }
 
@@ -210,8 +208,7 @@
     .legend-m { background: var(--m-bg); color: var(--m-text); }
     .legend-l { background: var(--l-bg); color: var(--l-text); }
     .legend-hb { background: var(--hb-bg); color: var(--hb-text); }
-    .legend-cs { background: var(--cs-bg); color: var(--cs-text); }
-    .legend-cm { background: var(--cm-bg); color: var(--cm-text); }
+    .legend-s { background: var(--s-bg); color: var(--s-text); }
 
     .brush-bar {
       display: flex;
@@ -363,8 +360,7 @@
     .shift-cell.cell-m { background: var(--m-bg); color: var(--m-text); }
     .shift-cell.cell-l { background: var(--l-bg); color: var(--l-text); }
     .shift-cell.cell-hb { background: var(--hb-bg); color: var(--hb-text); }
-    .shift-cell.cell-cs { background: var(--cs-bg); color: var(--cs-text); }
-    .shift-cell.cell-cm { background: var(--cm-bg); color: var(--cm-text); }
+    .shift-cell.cell-s { background: var(--s-bg); color: var(--s-text); }
     .shift-cell.col-hb-day { background: #FEF9C3; color: #713F12; }
     .shift-cell.col-hb-ring { box-shadow: inset 0 -3px 0 #CA8A04; }
     .shift-cell.cell-sun-empty { background: var(--sun-bg); color: #94A3B8; }
@@ -491,6 +487,7 @@
         background: #FFFFFF;
       }
       .toolbar-wrap,
+      .jd-div-bar,
       .brush-bar,
       .btn-del-staff,
       .shift-start-sel,
@@ -592,6 +589,43 @@
     .auth-error-box { display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 12px; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 12px; font-weight: 600; }
     .auth-info-box { display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 12px; background: #F5F3FF; border: 1px solid #DDD6FE; color: #5B21B6; font-size: 11.5px; line-height: 1.45; }
     .tb-btn.logout { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .jd-div-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+    }
+    .jd-div-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .jd-div-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .jd-div-btn.active {
+      background: #7C3AED;
+      border-color: #7C3AED;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
+    }
+    .jd-readonly .shift-cell,
+    .jd-readonly .jadwal-table th[data-day-header] { cursor: default; }
   </style>
 </head>
 <body>
@@ -705,17 +739,6 @@
           Sudah punya akun? <button type="button" class="auth-link-btn" data-jd-auth-mode="login">Sign in</button>
         </div>
       </form>
-
-      <div id="jdAuthExternalConnWrap" style="margin-top:16px; padding-top:12px; border-top:1px solid #F3F4F6; text-align:center;">
-        <button type="button" class="auth-link-btn" id="btnToggleJdGasConn" style="font-size:11.5px; color:#0284C7;">Atur Link Google Sheets (/exec)</button>
-        <div id="jdAuthGasConnBox" style="display:none; margin-top:10px; text-align:left; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:10px;">
-          <div style="font-size:11px; color:#475569; margin-bottom:6px;">Tempel URL Web App Apps Script (<code>/exec</code>) agar Login &amp; Jadwal terhubung ke Google Sheets:</div>
-          <div style="display:flex; gap:6px;">
-            <input type="url" id="jdGasExecInput" class="tb-control" style="height:34px; font-size:11.5px; flex:1;" placeholder="https://script.google.com/macros/s/.../exec">
-            <button type="button" id="btnSaveJdGasExec" class="tb-btn primary" style="height:34px;">Hubungkan</button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -747,6 +770,14 @@
 
   <main class="page-stage">
     <section class="sheet-card">
+      <div class="jd-div-bar" id="jdDivisionBar">
+        <div class="jd-div-tabs" role="tablist" aria-label="Pilih Bagian Jadwal">
+          <button type="button" class="jd-div-btn active" data-jd-div="bedah" id="btnDivBedah">Jadwal Bedah (Perawat OK)</button>
+          <button type="button" class="jd-div-btn" data-jd-div="anestesi" id="btnDivAnestesi">Jadwal Penata Anestesi</button>
+        </div>
+        <span class="env-badge" id="jdPermBadge">Mode Edit: Admin</span>
+      </div>
+
       <div class="sheet-header">
         <div>
           <h1 class="sheet-title" id="jdHeadingTitle">JADWAL DINAS PETUGAS KAMAR OPERASI — BULAN DESEMBER 2026</h1>
@@ -757,8 +788,7 @@
           <span class="legend-pill legend-m"><strong>M / CT</strong> = Middle / Jaga Cito (11.00–18.00)</span>
           <span class="legend-pill legend-l"><strong>L</strong> = Libur</span>
           <span class="legend-pill legend-hb"><strong>HB</strong> = Ambil Hari Besar</span>
-          <span class="legend-pill legend-cs"><strong>CS</strong> = Cuti Sakit</span>
-          <span class="legend-pill legend-cm"><strong>CM</strong> = Cuti Melahirkan</span>
+          <span class="legend-pill legend-s"><strong>S</strong> = Sakit</span>
         </div>
       </div>
 
@@ -769,8 +799,7 @@
         <button type="button" class="brush-btn legend-m" data-brush="M">M / CT (Middle / Jaga Cito)</button>
         <button type="button" class="brush-btn legend-l" data-brush="L">L (Libur)</button>
         <button type="button" class="brush-btn legend-hb" data-brush="HB">HB (Hari Besar)</button>
-        <button type="button" class="brush-btn legend-cs" data-brush="CS">CS (Cuti Sakit)</button>
-        <button type="button" class="brush-btn legend-cm" data-brush="CM">CM (Cuti Melahirkan)</button>
+        <button type="button" class="brush-btn legend-s" data-brush="S">S (Sakit)</button>
         <button type="button" class="brush-btn" data-brush="CLEAR">Kosongkan</button>
         <button type="button" class="tb-btn" id="btnMarkHolidayQuick" style="margin-left:auto; height:28px; background:#FEF08A; border-color:#EAB308; color:#713F12;">Tandai Hari Besar Kalender</button>
       </div>
@@ -787,7 +816,7 @@
 
       <div class="helper-bar">
         <span id="jdSummaryInfo">0 Petugas dijadwalkan.</span>
-        <span>Tip: Klik <strong>angka tanggal di header tabel</strong> untuk menandai Libur Hari Besar (<strong>Kuning</strong>), atau pilih mode klik cepat <strong>HB / CS / CM</strong> di atas.</span>
+        <span>Tip: Klik <strong>angka tanggal di header tabel</strong> untuk menandai Libur Hari Besar (<strong>Kuning</strong>), atau pilih mode klik cepat <strong>HB / S</strong> di atas.</span>
       </div>
     </section>
   </main>
@@ -885,6 +914,7 @@
         authSession: null,
         webAppUrl: '',
         periode: '',
+        activeDivision: 'bedah',
         sundayOff: false,
         brushMode: 'cycle',
         calendarHolidays: {},
@@ -1101,13 +1131,81 @@
         return null;
       }
 
+      function getCurrentJadwalRole() {
+        var sess = state.authSession;
+        if (!sess) return 'Petugas';
+        var uLow = String(sess.username || '').trim().toLowerCase();
+        var rLow = String(sess.role || '').trim().toLowerCase();
+        if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') return 'Admin';
+        if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah') return 'Admin Bedah';
+        if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi') return 'Admin Anestesi';
+        return 'Petugas';
+      }
+
+      function canEditCurrentDivision() {
+        var role = getCurrentJadwalRole();
+        if (role === 'Admin') return true;
+        if (role === 'Admin Bedah') return state.activeDivision === 'bedah';
+        if (role === 'Admin Anestesi') return state.activeDivision === 'anestesi';
+        return false;
+      }
+
+      function isPenataAnestesiRow(row) {
+        var pLow = String((row && row.peran) || '').trim().toLowerCase();
+        return pLow === 'penata' || pLow.indexOf('anestesi') !== -1;
+      }
+
+      function getVisibleDivisionEntries() {
+        var rows = state.rows || [];
+        var wantAnestesi = (state.activeDivision === 'anestesi');
+        var out = [];
+        for (var i = 0; i < rows.length; i++) {
+          var isPen = isPenataAnestesiRow(rows[i]);
+          if (wantAnestesi ? isPen : !isPen) {
+            out.push({ row: rows[i], origIdx: i });
+          }
+        }
+        return out;
+      }
+
       function renderScheduleMatrix() {
         var per = state.periode || getCurrentPeriode();
         var parts = per.split('-');
         var y = parts[0] || '';
         var mIdx = parseInt(parts[1] || '1', 10) - 1;
         var mName = MONTH_NAMES_ID[mIdx] || 'BULAN';
-        byId('jdHeadingTitle').textContent = 'JADWAL DINAS PETUGAS KAMAR OPERASI — BULAN ' + mName + ' ' + y;
+        var isAnestesiDiv = (state.activeDivision === 'anestesi');
+        byId('jdHeadingTitle').textContent = (isAnestesiDiv
+          ? 'JADWAL DINAS PENATA ANESTESI — BULAN '
+          : 'JADWAL DINAS PETUGAS BEDAH (PERAWAT OK) — BULAN ') + mName + ' ' + y;
+
+        var btnBedah = byId('btnDivBedah');
+        var btnAnestesi = byId('btnDivAnestesi');
+        if (btnBedah && btnAnestesi) {
+          btnBedah.classList.toggle('active', !isAnestesiDiv);
+          btnAnestesi.classList.toggle('active', isAnestesiDiv);
+        }
+
+        var role = getCurrentJadwalRole();
+        var editable = canEditCurrentDivision();
+        document.body.classList.toggle('jd-readonly', !editable);
+        var permBadge = byId('jdPermBadge');
+        if (permBadge) {
+          if (editable) {
+            permBadge.textContent = 'Mode Edit: ' + role;
+            permBadge.className = 'env-badge live';
+          } else {
+            permBadge.textContent = 'Mode Baca Saja (' + role + ')';
+            permBadge.className = 'env-badge';
+          }
+        }
+        var editControls = ['btnGenerateBalance', 'btnGenerateKeepStart', 'btnAddStaff', 'btnSaveJadwal', 'btnMarkHolidayQuick'];
+        for (var ec = 0; ec < editControls.length; ec++) {
+          var elCtrl = byId(editControls[ec]);
+          if (elCtrl) elCtrl.style.display = editable ? 'inline-flex' : 'none';
+        }
+        var brushBar = byId('jdBrushBar');
+        if (brushBar) brushBar.style.display = editable ? 'flex' : 'none';
 
         var badge = byId('jdEnvBadge');
         if (badge) {
@@ -1130,7 +1228,7 @@
           var holTitle = isHbDay ? ('Hari Besar: ' + holMap[d] + ' (Klik untuk ubah/hapus)') : ('Klik untuk tandai tanggal ' + d + ' sebagai Hari Besar');
           theadHtml += '<th' + thCls + ' data-day-header="' + d + '" title="' + escapeHtml(holTitle) + '">' + d + '<br><span style="font-size:9px; font-weight:600;">' + (isHbDay ? 'HB' : DAY_NAMES_ID[dow]) + '</span></th>';
         }
-        theadHtml += '<th>P</th><th>M/CT</th><th>HB</th><th>CS</th><th>CM</th></tr>';
+        theadHtml += '<th>P</th><th>M/CT</th><th>HB</th><th>S</th></tr>';
         byId('jdTableHead').innerHTML = theadHtml;
 
         var dailyP = {};
@@ -1141,33 +1239,35 @@
         }
 
         var tbodyHtml = '';
-        var rows = state.rows || [];
-        for (var r = 0; r < rows.length; r++) {
-          var row = rows[r];
+        var entries = getVisibleDivisionEntries();
+        for (var r = 0; r < entries.length; r++) {
+          var row = entries[r].row;
+          var origIdx = entries[r].origIdx;
           var cntP = 0;
           var cntM = 0;
           var cntHB = 0;
-          var cntCS = 0;
-          var cntCM = 0;
+          var cntS = 0;
 
           tbodyHtml += '<tr>';
           tbodyHtml += '<td class="col-sticky-name">' +
             '<div class="staff-name-txt">' + escapeHtml(row.namaPetugas) + '</div>' +
             '<div class="staff-meta-row">' +
               '<span class="staff-role-tag">' + escapeHtml(row.peran || 'Perawat OK') + '</span>' +
-              '<div style="display:inline-flex; gap:4px; align-items:center;">' +
-                '<select class="shift-start-sel" data-row-start="' + r + '" title="Shift awal hari 1–2">' +
-                  '<option value="P"' + (row.shiftAwal === 'P' ? ' selected' : '') + '>Mulai Pagi</option>' +
-                  '<option value="M"' + (row.shiftAwal === 'M' ? ' selected' : '') + '>Mulai M/CT</option>' +
-                '</select>' +
-                '<button type="button" class="btn-del-staff" data-del-row="' + r + '" title="Keluarkan dari jadwal">&times;</button>' +
-              '</div>' +
+              (editable
+                ? '<div style="display:inline-flex; gap:4px; align-items:center;">' +
+                    '<select class="shift-start-sel" data-row-start="' + origIdx + '" title="Shift awal hari 1–2">' +
+                      '<option value="P"' + (row.shiftAwal === 'P' ? ' selected' : '') + '>Mulai Pagi</option>' +
+                      '<option value="M"' + (row.shiftAwal === 'M' ? ' selected' : '') + '>Mulai M/CT</option>' +
+                    '</select>' +
+                    '<button type="button" class="btn-del-staff" data-del-row="' + origIdx + '" title="Keluarkan dari jadwal">&times;</button>' +
+                  '</div>'
+                : '<span style="font-size:10px; color:#64748B;">Hanya Baca</span>') +
             '</div>' +
           '</td>';
 
           for (var d2 = 1; d2 <= totalDays; d2++) {
             var rawCode = String((row.days && row.days[d2]) || '').toUpperCase();
-            var code = (rawCode === 'CT') ? 'M' : rawCode;
+            var code = (rawCode === 'CT') ? 'M' : (rawCode === 'CS' ? 'S' : (rawCode === 'CM' ? '' : rawCode));
             var isHbCol = !!holMap[d2];
             var cls = 'shift-cell';
             if (code === 'P') {
@@ -1183,12 +1283,9 @@
             } else if (code === 'HB') {
               cls += ' cell-hb';
               cntHB++;
-            } else if (code === 'CS') {
-              cls += ' cell-cs';
-              cntCS++;
-            } else if (code === 'CM') {
-              cls += ' cell-cm';
-              cntCM++;
+            } else if (code === 'S') {
+              cls += ' cell-s';
+              cntS++;
             } else if (isHbCol) {
               cls += ' col-hb-day';
             } else if (getDayOfWeek(per, d2) === 0) {
@@ -1198,18 +1295,17 @@
               cls += ' col-hb-ring';
             }
             var cellDisplay = code || (isHbCol ? 'HB' : '-');
-            tbodyHtml += '<td class="' + cls + '" data-cell-row="' + r + '" data-cell-day="' + d2 + '" title="Klik untuk ganti shift (' + escapeHtml(row.namaPetugas) + ' tgl ' + d2 + ')">' + escapeHtml(cellDisplay) + '</td>';
+            tbodyHtml += '<td class="' + cls + '" data-cell-row="' + origIdx + '" data-cell-day="' + d2 + '" title="Klik untuk ganti shift (' + escapeHtml(row.namaPetugas) + ' tgl ' + d2 + ')">' + escapeHtml(cellDisplay) + '</td>';
           }
           tbodyHtml += '<td class="sum-col">' + cntP + '</td>';
           tbodyHtml += '<td class="sum-col">' + cntM + '</td>';
           tbodyHtml += '<td class="sum-col">' + (cntHB || '') + '</td>';
-          tbodyHtml += '<td class="sum-col">' + (cntCS || '') + '</td>';
-          tbodyHtml += '<td class="sum-col">' + (cntCM || '') + '</td>';
+          tbodyHtml += '<td class="sum-col">' + (cntS || '') + '</td>';
           tbodyHtml += '</tr>';
         }
 
-        if (rows.length === 0) {
-          tbodyHtml = '<tr><td colspan="' + (totalDays + 6) + '" style="padding:20px; color:#64748B;">Belum ada petugas di jadwal. Tekan <strong>+ Tambah Petugas</strong> untuk memulai.</td></tr>';
+        if (entries.length === 0) {
+          tbodyHtml = '<tr><td colspan="' + (totalDays + 5) + '" style="padding:20px; color:#64748B;">Belum ada petugas pada divisi ini. Tekan <strong>+ Tambah Petugas</strong> untuk memulai.</td></tr>';
         }
         byId('jdTableBody').innerHTML = tbodyHtml;
 
@@ -1217,13 +1313,13 @@
         for (var fp = 1; fp <= totalDays; fp++) {
           footHtml += '<td style="background:#F0FDF4; color:#166534;">' + dailyP[fp] + '</td>';
         }
-        footHtml += '<td colspan="5" style="background:#F0FDF4;"></td></tr>';
+        footHtml += '<td colspan="4" style="background:#F0FDF4;"></td></tr>';
 
         footHtml += '<tr><td class="col-sticky-name" style="background:#FEF3C7; color:#92400E;">Hadir Middle / Jaga Cito (11.00–18.00)</td>';
         for (var fm = 1; fm <= totalDays; fm++) {
           footHtml += '<td style="background:#FFFBEB; color:#92400E;">' + dailyM[fm] + '</td>';
         }
-        footHtml += '<td colspan="5" style="background:#FFFBEB;"></td></tr>';
+        footHtml += '<td colspan="4" style="background:#FFFBEB;"></td></tr>';
         byId('jdTableFoot').innerHTML = footHtml;
 
         var holList = [];
@@ -1243,7 +1339,8 @@
           }
         }
 
-        byId('jdSummaryInfo').textContent = rows.length + ' Petugas dijadwalkan pada periode ' + per + ' (' + totalDays + ' hari).';
+        var divTxt = isAnestesiDiv ? 'Penata Anestesi' : 'Bedah (Perawat OK)';
+        byId('jdSummaryInfo').textContent = entries.length + ' Petugas ' + divTxt + ' dijadwalkan pada periode ' + per + ' (' + totalDays + ' hari).';
       }
 
       function fetchJadwalPeriode(periodeStr) {
@@ -1284,34 +1381,45 @@
       }
 
       function regenerateSchedule(balanceAlternating) {
-        var rows = state.rows || [];
-        for (var i = 0; i < rows.length; i++) {
-          if (balanceAlternating) {
-            rows[i].shiftAwal = (i % 2 === 0) ? 'P' : 'M';
-          }
-          rows[i].days = generateTwoDayScheduleDays(state.periode, rows[i].shiftAwal, state.sundayOff);
+        if (!canEditCurrentDivision()) {
+          showToast('Mode Baca Saja: Anda tidak memiliki izin mengubah jadwal divisi ini.', 'warn');
+          return;
         }
-        saveLocalJadwalMap(state.periode, rows);
+        var entries = getVisibleDivisionEntries();
+        for (var i = 0; i < entries.length; i++) {
+          var targetRow = entries[i].row;
+          if (balanceAlternating) {
+            targetRow.shiftAwal = (i % 2 === 0) ? 'P' : 'M';
+          }
+          targetRow.days = generateTwoDayScheduleDays(state.periode, targetRow.shiftAwal, state.sundayOff);
+        }
+        saveLocalJadwalMap(state.periode, state.rows);
         renderScheduleMatrix();
-        showToast('Jadwal rotasi 2 hari berhasil digenerate.', 'success');
+        showToast('Jadwal rotasi 2 hari (' + (state.activeDivision === 'anestesi' ? 'Penata Anestesi' : 'Bedah') + ') berhasil digenerate.', 'success');
       }
 
       function handleSaveJadwalToBackend() {
+        if (!canEditCurrentDivision()) {
+          showToast('Akses ditolak: Anda hanya bisa menyimpan jadwal divisi Anda sendiri.', 'warn');
+          return;
+        }
+        var divRows = getVisibleDivisionEntries().map(function (e) { return e.row; });
         saveLocalJadwalMap(state.periode, state.rows, state.calendarHolidays);
         if (!hasLiveBackend()) {
-          showToast('Jadwal periode ' + state.periode + ' disimpan (Pratinjau Lokal).', 'success');
+          showToast('Jadwal ' + (state.activeDivision === 'anestesi' ? 'Penata Anestesi' : 'Bedah') + ' periode ' + state.periode + ' disimpan (Pratinjau Lokal).', 'success');
           return;
         }
 
         var btn = byId('btnSaveJadwal');
         btn.disabled = true;
         btn.textContent = 'Menyimpan...';
+        var tok = (state.authSession && state.authSession.token) || '';
 
-        callBackend('saveJadwalBulan', [state.periode, state.rows, state.calendarHolidays], function (res) {
+        callBackend('saveJadwalBulan', [state.periode, divRows, state.calendarHolidays, state.activeDivision, tok], function (res) {
           btn.disabled = false;
           btn.textContent = 'Simpan Jadwal';
           if (res && res.ok) {
-            showToast('Jadwal ' + res.count + ' petugas tersimpan ke sheet JadwalPetugas!', 'success');
+            showToast('Jadwal ' + (state.activeDivision === 'anestesi' ? 'Penata Anestesi' : 'Bedah') + ' (' + res.count + ' petugas) tersimpan ke Google Sheets!', 'success');
           }
         }, function (err) {
           btn.disabled = false;
@@ -1324,24 +1432,24 @@
         var totalDays = getDaysInPeriode(state.periode);
         var header = ['Nama Petugas', 'Peran', 'Shift Awal'];
         for (var d = 1; d <= totalDays; d++) header.push('Tgl ' + d);
-        header.push('Total P', 'Total M/CT', 'Total HB', 'Total CS', 'Total CM');
+        header.push('Total P', 'Total M/CT', 'Total HB', 'Total S');
 
         var lines = [header.join(',')];
-        for (var r = 0; r < state.rows.length; r++) {
-          var row = state.rows[r];
-          var cntP = 0, cntM = 0, cntHB = 0, cntCS = 0, cntCM = 0;
+        var entries = getVisibleDivisionEntries();
+        for (var r = 0; r < entries.length; r++) {
+          var row = entries[r].row;
+          var cntP = 0, cntM = 0, cntHB = 0, cntS = 0;
           var vals = [row.namaPetugas, row.peran || '', row.shiftAwal || 'P'];
           for (var d2 = 1; d2 <= totalDays; d2++) {
             var rawC = String((row.days && row.days[d2]) || '').toUpperCase();
-            var c = (rawC === 'CT') ? 'M' : rawC;
+            var c = (rawC === 'CT') ? 'M' : (rawC === 'CS' ? 'S' : (rawC === 'CM' ? '' : rawC));
             if (c === 'P') cntP++;
             else if (c === 'M') cntM++;
             else if (c === 'HB') cntHB++;
-            else if (c === 'CS') cntCS++;
-            else if (c === 'CM') cntCM++;
+            else if (c === 'S') cntS++;
             vals.push(c);
           }
-          vals.push(String(cntP), String(cntM), String(cntHB), String(cntCS), String(cntCM));
+          vals.push(String(cntP), String(cntM), String(cntHB), String(cntS));
           var esc = vals.map(function (v) {
             var s = String(v);
             return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -1353,7 +1461,7 @@
         for (var hd = 1; hd <= totalDays; hd++) {
           holRow.push((state.calendarHolidays && state.calendarHolidays[hd]) ? state.calendarHolidays[hd] : '');
         }
-        holRow.push('', '', '', '', '');
+        holRow.push('', '', '', '');
         lines.push(holRow.map(function (v) {
           var s = String(v);
           return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -1363,7 +1471,8 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'Jadwal-Petugas-OK-' + state.periode + '.csv';
+        var prefix = (state.activeDivision === 'anestesi') ? 'Jadwal-Penata-Anestesi-' : 'Jadwal-Bedah-OK-';
+        a.download = prefix + state.periode + '.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1372,7 +1481,15 @@
       }
 
       function openAddStaffModal() {
+        if (!canEditCurrentDivision()) {
+          showToast('Mode Baca Saja: Anda tidak memiliki izin menambah petugas di divisi ini.', 'warn');
+          return;
+        }
         byId('inpStaffName').value = '';
+        var roleSel = byId('inpStaffRole');
+        if (roleSel) {
+          roleSel.value = (state.activeDivision === 'anestesi') ? 'Penata' : 'Perawat OK';
+        }
         byId('addStaffModal').classList.add('open');
         byId('inpStaffName').focus();
       }
@@ -1520,7 +1637,18 @@
           showToast('Tanggal ' + dVal + ' ditandai Hari Besar (Kuning).', 'success');
         });
 
+        byId('jdDivisionBar').addEventListener('click', function (ev) {
+          var divBtn = ev.target.closest('[data-jd-div]');
+          if (!divBtn) return;
+          var nextDiv = divBtn.getAttribute('data-jd-div') === 'anestesi' ? 'anestesi' : 'bedah';
+          if (state.activeDivision !== nextDiv) {
+            state.activeDivision = nextDiv;
+            renderScheduleMatrix();
+          }
+        });
+
         byId('jdTableHead').addEventListener('click', function (ev) {
+          if (!canEditCurrentDivision()) return;
           var th = ev.target.closest('[data-day-header]');
           if (!th) return;
           var dNum = parseInt(th.getAttribute('data-day-header'), 10);
@@ -1528,6 +1656,7 @@
         });
 
         byId('jdTableBody').addEventListener('click', function (ev) {
+          if (!canEditCurrentDivision()) return;
           var delBtn = ev.target.closest('[data-del-row]');
           if (delBtn) {
             var idx = parseInt(delBtn.getAttribute('data-del-row'), 10);
@@ -1547,9 +1676,11 @@
             if (!state.rows[rIdx].days) state.rows[rIdx].days = {};
             var cur = String(state.rows[rIdx].days[dNum] || '').toUpperCase();
             if (cur === 'CT') cur = 'M';
+            if (cur === 'CS') cur = 'S';
+            if (cur === 'CM') cur = '';
             var next = '';
             if (state.brushMode === 'cycle') {
-              var seq = ['P', 'M', 'L', 'HB', 'CS', 'CM', ''];
+              var seq = ['P', 'M', 'L', 'HB', 'S', ''];
               var pos = seq.indexOf(cur);
               next = seq[(pos + 1) % seq.length];
             } else if (state.brushMode === 'CLEAR') {
@@ -1618,7 +1749,11 @@
             if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
           }
         } catch (e) {}
-        var initMap = { admin: { username: 'admin', pass: 'admin123' } };
+        var initMap = {
+          admin: { username: 'admin', pass: 'admin123', role: 'Admin' },
+          admin_bedah: { username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah' },
+          admin_anestesi: { username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi' }
+        };
         try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(initMap)); } catch (e) {}
         return initMap;
       }
@@ -1648,8 +1783,13 @@
 
       function unlockJadwalApp(sess, loadDataNow) {
         state.authSession = sess;
+        var role = getCurrentJadwalRole();
         var uTxt = byId('jdAdminUserTxt');
-        if (uTxt) uTxt.textContent = (sess && sess.username) || 'admin';
+        if (uTxt) uTxt.textContent = ((sess && sess.username) || 'admin') + ' • ' + role;
+        var btnBack = byId('btnBackRegister');
+        if (btnBack) btnBack.style.display = (role === 'Admin Bedah' || role === 'Admin Anestesi') ? 'none' : 'inline-flex';
+        if (role === 'Admin Anestesi') state.activeDivision = 'anestesi';
+        else if (role === 'Admin Bedah') state.activeDivision = 'bedah';
         byId('jdAuthOverlay').classList.remove('open');
         byId('jdProtectedApp').style.display = 'block';
         if (loadDataNow) fetchJadwalPeriode(getCurrentPeriode());
@@ -1657,10 +1797,6 @@
 
       function updateJdAuthConnUi() {
         var badge = byId('jdAuthConnBadge');
-        var extWrap = byId('jdAuthExternalConnWrap');
-        var inp = byId('jdGasExecInput');
-        if (inp) inp.value = getGasApiUrl();
-        if (extWrap) extWrap.style.display = state.isGas ? 'none' : 'block';
         if (!badge) return;
         if (hasLiveBackend()) {
           badge.textContent = 'Terhubung Google Sheets';
@@ -1693,8 +1829,11 @@
         callBackend('verifyAdminSession', [existing.token], function (res) {
           if (res && res.valid) {
             existing.username = res.username || existing.username;
+            existing.role = res.role || existing.role || ((String(existing.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
             existing.expiresAt = res.expiresAt || existing.expiresAt;
             saveAdminSession(existing, existing.rememberMe !== false);
+            unlockJadwalApp(existing, false);
+            renderScheduleMatrix();
           } else {
             lockJadwalApp('Sesi berakhir. Silakan login kembali.');
           }
@@ -1706,29 +1845,6 @@
         byId('btnJdForgot').addEventListener('click', function () {
           var box = byId('jdAuthForgot');
           if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
-        });
-        byId('btnToggleJdGasConn').addEventListener('click', function () {
-          var box = byId('jdAuthGasConnBox');
-          if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
-        });
-        byId('btnSaveJdGasExec').addEventListener('click', function () {
-          var rawUrl = String(byId('jdGasExecInput').value || '').trim();
-          if (rawUrl && rawUrl.indexOf('http') !== 0) {
-            showJdAuthErr('Masukkan URL Web App Apps Script yang valid (diawali https://).');
-            return;
-          }
-          try {
-            if (rawUrl) localStorage.setItem(GAS_URL_STORAGE_KEY, rawUrl);
-            else localStorage.removeItem(GAS_URL_STORAGE_KEY);
-          } catch (e) {}
-          updateJdAuthConnUi();
-          if (rawUrl) {
-            byId('jdAuthGasConnBox').style.display = 'none';
-            showJdAuthErr('');
-            showToast('Terhubung ke Google Sheets! Silakan Login / Register.', 'success');
-          } else {
-            showToast('Koneksi Google Sheets dilepas (Pratinjau Lokal).', 'warn');
-          }
         });
         document.addEventListener('click', function (ev) {
           var mBtn = ev.target.closest('[data-jd-auth-mode]');
@@ -1756,19 +1872,21 @@
             var rec = loadLocalUsersMap()[u.toLowerCase()];
             if (!rec || rec.pass !== p) { showJdAuthErr('Username atau password salah (Bawaan lokal: admin / admin123).'); return; }
             var ttl = rem ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
-            var ls = { token: 'LOCAL-' + Date.now(), username: rec.username, expiresAt: Date.now() + ttl, rememberMe: rem };
+            var lRole = (rec.username.toLowerCase() === 'admin' || String(rec.role || '').toLowerCase() === 'admin') ? 'Admin' : (rec.role || 'Petugas');
+            var ls = { token: 'LOCAL-' + Date.now(), username: rec.username, role: lRole, expiresAt: Date.now() + ttl, rememberMe: rem };
             saveAdminSession(ls, rem);
             unlockJadwalApp(ls, true);
-            showToast('Login berhasil sebagai ' + rec.username + '.', 'success');
+            showToast('Login berhasil sebagai ' + rec.username + ' (' + lRole + ').', 'success');
             return;
           }
           callBackend('loginAdmin', [u, p, rem], function (res) {
             btn.disabled = false; btn.textContent = 'Login';
             if (res && res.ok && res.token) {
-              var s = { token: res.token, username: res.username, expiresAt: res.expiresAt, rememberMe: rem };
+              var resRole = res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+              var s = { token: res.token, username: res.username, role: resRole, expiresAt: res.expiresAt, rememberMe: rem };
               saveAdminSession(s, rem);
               unlockJadwalApp(s, true);
-              showToast('Login berhasil sebagai ' + res.username + '.', 'success');
+              showToast('Login berhasil sebagai ' + res.username + ' (' + resRole + ').', 'success');
             }
           }, function (err) {
             btn.disabled = false; btn.textContent = 'Login';
