@@ -1718,11 +1718,13 @@
       background: #E8EFF4;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 768px) {
       .auth-overlay.or-intro-prep,
       .auth-overlay.or-intro-ready {
         padding: 0;
         background: #FFFFFF;
+        align-items: stretch;
+        justify-content: flex-start;
       }
     }
 
@@ -1747,7 +1749,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 420px;
+      max-width: 560px;
       margin: auto;
       display: flex;
       flex-direction: column;
@@ -1756,16 +1758,19 @@
 
     .auth-overlay.or-intro-prep .or-auth-stage,
     .auth-overlay.or-intro-ready .or-auth-stage {
-      max-width: 375px;
+      max-width: 560px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 768px) {
       .auth-overlay.or-intro-prep .or-auth-stage,
       .auth-overlay.or-intro-ready .or-auth-stage {
+        width: 100%;
         max-width: 100%;
+        flex: 1 1 100%;
+        margin: 0;
       }
       .auth-overlay.or-intro-ready {
-        align-items: flex-start;
+        align-items: stretch;
       }
     }
 
@@ -1786,7 +1791,7 @@
       transition: all 0.28s ease;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 768px) {
       .auth-overlay.or-intro-ready .or-privacy-pill {
         display: none;
       }
@@ -1807,7 +1812,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: min(650px, calc(100dvh - 24px));
+      height: min(680px, calc(100dvh - 24px));
       background: #FFFFFF;
       border-radius: 30px;
       padding: 16px 0 18px;
@@ -1816,13 +1821,20 @@
       animation: orFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 768px) {
       .auth-overlay.open.or-intro-prep .or-photo-stage {
+        width: 100%;
         height: 100dvh;
-        min-height: 0;
+        min-height: 100dvh;
         border-radius: 0;
         box-shadow: none;
-        padding: 16px 0 20px;
+        padding: 14px 0 18px;
+      }
+      .aurva-topbar,
+      .aurva-hero,
+      .aurva-bottom {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
       }
     }
 
@@ -1923,10 +1935,10 @@
 
     .aurva-subcopy {
       margin: 0 0 10px;
-      font-size: 12.2px;
+      font-size: 12.5px;
       line-height: 1.45;
       color: #64748B;
-      max-width: 320px;
+      max-width: none;
     }
 
     .aurva-prog-track {
@@ -2111,13 +2123,14 @@
       transition: opacity 0.45s ease, transform 0.5s ease;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 768px) {
       .auth-overlay.open.or-intro-ready .auth-card {
+        width: 100%;
         min-height: 100dvh;
         border-radius: 0;
         border: none;
         box-shadow: none;
-        padding: 16px 16px 22px;
+        padding: 14px 16px 24px;
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
@@ -2213,7 +2226,7 @@
       line-height: 1.45;
       color: #64748B;
       text-align: center;
-      max-width: 265px;
+      max-width: 420px;
     }
 
     .auth-tabs {
@@ -2545,7 +2558,7 @@
       font-size: 12.5px;
       line-height: 1.5;
       color: #6B7280;
-      max-width: 260px;
+      max-width: 340px;
     }
 
     .auth-error-box {
@@ -4905,20 +4918,41 @@
       border-top: 1px dashed #99F6E4;
     }
 
+    .ph-camface-divider {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #99F6E4;
+    }
+
+    #phRecFaceOverlayModal {
+      z-index: 95;
+      align-items: center !important;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #phRecFaceOverlayModal .modal-sheet {
+      max-width: 410px;
+      border-radius: 22px;
+      padding: 16px;
+      background: #FFFFFF;
+      box-shadow: 0 24px 60px rgba(6, 40, 61, 0.34);
+    }
+
     .ph-rec-face-stage {
-      display: none;
-      margin: 8px 0 10px;
-      min-height: 186px;
+      display: flex;
+      margin: 4px 0 12px;
+      min-height: 290px;
     }
 
     .ph-rec-face-stage .face-cam-video {
-      height: 186px;
+      height: 290px;
       display: block;
     }
 
     .ph-rec-face-stage .face-cam-oval {
-      width: 108px;
-      height: 134px;
+      width: 158px;
+      height: 198px;
     }
 
     @media print {
@@ -6897,20 +6931,39 @@
             <span id="phCamFaceBadge" class="ph-faceid-badge">Belum Direkam</span>
           </div>
           <p id="phCamFaceDesc" class="ph-faceid-desc">Rekam pola wajah Anda lewat kamera depan agar bisa login di tab <strong>Wajah</strong> dari HP pribadi maupun tablet bersama ruang OK.</p>
-          <div id="phRecFaceStage" class="face-cam-box ph-rec-face-stage">
-            <video id="phRecFaceVideo" class="face-cam-video" autoplay playsinline muted></video>
-            <div class="face-cam-oval-wrap">
-              <div id="phRecFaceOvalRing" class="face-cam-oval"></div>
-            </div>
-            <div id="phRecFaceStatus" class="face-cam-status">Menyiapkan kamera...</div>
-          </div>
           <div class="ph-faceid-actions">
             <button type="button" id="btnRecordCamFace" class="btn btn-primary" style="flex:1; height:38px; font-size:12.5px;">Rekam Wajah Sekarang</button>
-            <button type="button" id="btnStopRecordCamFace" class="btn btn-light" style="display:none; height:38px; padding:0 12px; font-size:12px;">Batal</button>
             <button type="button" id="btnClearCamFace" class="btn btn-danger-soft" style="display:none; height:38px; padding:0 12px; font-size:12px;">Hapus Wajah</button>
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Popup Kamera Terpusat di Tengah Layar untuk Rekam Wajah AI -->
+  <div id="phRecFaceOverlayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="phRecFaceModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="phRecFaceModalTitle" class="modal-title">Rekam Pola Wajah</h3>
+        <button type="button" class="icon-btn" id="btnCloseRecFaceOverlay" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="phRecFaceStage" class="face-cam-box ph-rec-face-stage">
+        <video id="phRecFaceVideo" class="face-cam-video" autoplay playsinline muted></video>
+        <div class="face-cam-oval-wrap">
+          <div id="phRecFaceOvalRing" class="face-cam-oval"></div>
+        </div>
+        <div id="phRecFaceStatus" class="face-cam-status">Menyiapkan kamera depan...</div>
+      </div>
+      <p style="margin:0 0 12px; font-size:11.5px; color:#475569; text-align:center; line-height:1.4;">
+        Posisikan wajah di tengah bingkai oval (lepas masker sejenak) dan kedipkan mata 1x.
+      </p>
+      <button type="button" id="btnStopRecordCamFace" class="btn btn-light" style="width:100%; height:40px; font-size:13px;">Batal</button>
     </div>
   </div>
 
@@ -8518,13 +8571,11 @@
         }
         var vid = byId('phRecFaceVideo');
         if (vid) vid.srcObject = null;
-        if (byId('phRecFaceStage')) byId('phRecFaceStage').style.display = 'none';
+        if (byId('phRecFaceOverlayModal')) byId('phRecFaceOverlayModal').classList.remove('open');
         if (byId('phRecFaceOvalRing')) byId('phRecFaceOvalRing').className = 'face-cam-oval';
         if (byId('btnRecordCamFace')) {
-          byId('btnRecordCamFace').style.display = 'inline-flex';
           byId('btnRecordCamFace').disabled = false;
         }
-        if (byId('btnStopRecordCamFace')) byId('btnStopRecordCamFace').style.display = 'none';
       }
 
       function submitFaceDescriptorLogin(vec) {
@@ -8711,15 +8762,14 @@
           return;
         }
         var acc = resolveCurrentSessionAccount();
-        var stage = byId('phRecFaceStage');
+        var overlayModal = byId('phRecFaceOverlayModal');
         var vid = byId('phRecFaceVideo');
         var st = byId('phRecFaceStatus');
         var ovalRing = byId('phRecFaceOvalRing');
         var btnRec = byId('btnRecordCamFace');
-        var btnStop = byId('btnStopRecordCamFace');
-        if (stage) stage.style.display = 'flex';
-        if (btnRec) { btnRec.disabled = true; btnRec.style.display = 'none'; }
-        if (btnStop) btnStop.style.display = 'inline-flex';
+        if (overlayModal) overlayModal.classList.add('open');
+        if (ovalRing) ovalRing.className = 'face-cam-oval';
+        if (btnRec) btnRec.disabled = true;
         if (st) st.textContent = 'Membuka kamera depan...';
 
         navigator.mediaDevices.getUserMedia({
@@ -15590,6 +15640,12 @@
         if (byId('btnStopAuthFaceScan')) byId('btnStopAuthFaceScan').addEventListener('click', stopAuthFaceCamera);
         if (byId('btnRecordCamFace')) byId('btnRecordCamFace').addEventListener('click', startProfileFaceRecord);
         if (byId('btnStopRecordCamFace')) byId('btnStopRecordCamFace').addEventListener('click', stopProfileFaceRecord);
+        if (byId('btnCloseRecFaceOverlay')) byId('btnCloseRecFaceOverlay').addEventListener('click', stopProfileFaceRecord);
+        if (byId('phRecFaceOverlayModal')) {
+          byId('phRecFaceOverlayModal').addEventListener('click', function (ev) {
+            if (ev.target === byId('phRecFaceOverlayModal')) stopProfileFaceRecord();
+          });
+        }
         if (byId('btnClearCamFace')) byId('btnClearCamFace').addEventListener('click', clearProfileFaceDescriptor);
         if (byId('phBtnLogout')) byId('phBtnLogout').addEventListener('click', function () {
           if (byId('btnAdminLogout')) byId('btnAdminLogout').click();
