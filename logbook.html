@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Logbook Pelayanan Keperawatan — RegisterOK</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="RegisterOK">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -603,6 +611,13 @@
     .lb-readonly .lb-impl-table td.col-lain,
     .lb-readonly .lb-impl-table tr.lb-row-empty-add,
     .lb-readonly .lb-impl-table td.is-manual-edit { cursor: default; }
+    body.lb-sheet-only { background: #FFFFFF; }
+    body.lb-sheet-only .toolbar-wrap,
+    body.lb-sheet-only .lb-share-bar,
+    body.lb-sheet-only .lb-photo-hint,
+    body.lb-sheet-only .lb-helper-note { display: none !important; }
+    body.lb-sheet-only .page-stage { margin: 12px auto 24px; }
+    body.lb-sheet-only .logbook-paper { box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06); }
     .tb-btn.auth-purple { background: #F5F3FF; border-color: #DDD6FE; color: #6D28D9; }
     .tb-btn.auth-logout { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
     #lbAuthModal { background: radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.25), rgba(4, 22, 29, 0.85)); backdrop-filter: blur(6px); }
@@ -728,6 +743,7 @@
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:8px 12px;">
       <span style="font-size:12px; font-weight:700; color:#1E40AF;">Link Logbook:</span>
       <input type="text" id="inpShareLogbookUrl" class="tb-control" readonly style="flex:1; min-width:220px; background:#FFFFFF; color:#0F172A; font-size:12px;" onclick="this.select()">
+      <a href="#" id="lnkOpenShareNewTab" target="_blank" rel="noopener" class="tb-btn soft" style="height:30px; text-decoration:none;">Buka Halaman Baru &#8599;</a>
       <button type="button" class="tb-btn primary" id="btnCopyShareBarUrl" style="height:30px;">Salin</button>
       <button type="button" class="tb-btn" id="btnCloseShareBar" style="height:30px;">Tutup</button>
     </div>
@@ -1082,6 +1098,7 @@
       var state = {
         isGas: (typeof google !== 'undefined' && google.script && google.script.run),
         isAdmin: false,
+        isSheetOnly: false,
         authSession: null,
         gasApiUrl: '',
         webAppUrl: '',
@@ -1568,8 +1585,10 @@
 
       function formatJadwalReasonText(code, holLabel, staffName) {
         var text = '';
-        if (code === 'S' || code === 'CS') {
+        if (code === 'S' || code === 'CS' || code === 'SAKIT') {
           text = 'Sakit (S)';
+        } else if (code === 'C' || code === 'CUTI' || code === 'CU') {
+          text = 'Cuti (C)';
         } else if (code === 'L') {
           text = holLabel ? ('Libur (L - ' + holLabel + ')') : 'Libur (L)';
         } else if (code === 'HB') {
@@ -1602,13 +1621,13 @@
           }
           for (var d = 1; d <= totalDays; d++) {
             var dd = d < 10 ? '0' + d : String(d);
-            var rawCode = matchedRow && matchedRow.days ? String(matchedRow.days[d] || '').toUpperCase() : '';
-            var code = (rawCode === 'CS') ? 'S' : rawCode;
+            var rawCode = matchedRow && matchedRow.days ? String(matchedRow.days[d] || '').toUpperCase().trim() : '';
+            var code = (rawCode === 'CS' || rawCode === 'SAKIT') ? 'S' : ((rawCode === 'CUTI' || rawCode === 'CU') ? 'C' : rawCode);
             var holLabel = holMap[d] ? String(holMap[d]) : '';
             var reason = '';
-            if (code === 'S' || code === 'HB' || code === 'L') {
+            if (code === 'S' || code === 'C' || code === 'HB' || code === 'L') {
               reason = formatJadwalReasonText(code, holLabel, '');
-            } else if (holLabel && code !== 'P' && code !== 'M') {
+            } else if (holLabel && code !== 'P' && code !== 'M' && code !== 'CT') {
               reason = formatJadwalReasonText('HOL', holLabel, '');
             }
             if (reason) {
@@ -1633,9 +1652,9 @@
           for (var r = 0; r < jRows.length; r++) {
             var jr = jRows[r];
             if (onlyPenata && !isPenataRoleLabel(jr && jr.peran)) continue;
-            var rawC = jr && jr.days ? String(jr.days[d2] || '').toUpperCase() : '';
-            var c = (rawC === 'CS') ? 'S' : rawC;
-            if (c === 'S' || c === 'HB' || c === 'L') {
+            var rawC = jr && jr.days ? String(jr.days[d2] || '').toUpperCase().trim() : '';
+            var c = (rawC === 'CS' || rawC === 'SAKIT') ? 'S' : ((rawC === 'CUTI' || rawC === 'CU') ? 'C' : rawC);
+            if (c === 'S' || c === 'C' || c === 'HB' || c === 'L') {
               if (c === 'HB') hasExplicitHb = true;
               out.push({
                 idRegister: 'JDW-' + per + '-' + dd2 + '-' + normalizeStaffKey(jr.namaPetugas),
@@ -2157,28 +2176,37 @@
         var init = (window.__LOGBOOK_INIT__ && typeof window.__LOGBOOK_INIT__ === 'object') ? window.__LOGBOOK_INIT__ : {};
         var staff = String(init.staff || '').trim();
         var periode = String(init.periode || '').trim();
+        var sheetOnly = !!init.sheetOnly;
         try {
           if (window.location && window.location.search && typeof URLSearchParams !== 'undefined') {
             var sp = new URLSearchParams(window.location.search);
             if (!staff && sp.get('staff')) staff = String(sp.get('staff') || '').trim();
             if (!periode && sp.get('periode')) periode = String(sp.get('periode') || '').trim();
+            var vParam = String(sp.get('view') || '').trim().toLowerCase();
+            var sParam = String(sp.get('sheet') || '').trim().toLowerCase();
+            if (vParam === 'sheet' || sParam === '1' || sParam === 'true') sheetOnly = true;
           }
         } catch (e) {}
         return {
           staff: staff,
-          periode: /^\d{4}-\d{2}$/.test(periode) ? periode : ''
+          periode: /^\d{4}-\d{2}$/.test(periode) ? periode : '',
+          sheetOnly: sheetOnly
         };
       }
 
-      function buildShareLogbookUrl() {
+      function buildShareLogbookUrl(sheetMode) {
         var per = state.periode || getCurrentPeriode();
         var staff = String(state.staffFilter || 'semua').trim();
+        var useSheet = (sheetMode === undefined) ? !!state.isSheetOnly : !!sheetMode;
         var baseUrl = '';
         if (state.isGas) {
           baseUrl = String(state.webAppUrl || document.referrer || window.location.href || '').split('?')[0];
           var qsGas = '?page=logbook&periode=' + encodeURIComponent(per);
           if (staff && staff !== 'semua') {
             qsGas += '&staff=' + encodeURIComponent(staff);
+          }
+          if (useSheet) {
+            qsGas += '&view=sheet';
           }
           return baseUrl + qsGas;
         }
@@ -2187,20 +2215,25 @@
         if (staff && staff !== 'semua') {
           qsLocal += '&staff=' + encodeURIComponent(staff);
         }
+        if (useSheet) {
+          qsLocal += '&view=sheet';
+        }
         return baseUrl + qsLocal;
       }
 
       function syncBrowserShareUrl() {
-        var url = buildShareLogbookUrl();
-        var bar = byId('lbShareUrlBar');
+        var sheetUrl = buildShareLogbookUrl(true);
+        var curUrl = buildShareLogbookUrl(!!state.isSheetOnly);
         var inp = byId('inpShareLogbookUrl');
-        if (inp) inp.value = url;
+        var lnk = byId('lnkOpenShareNewTab');
+        if (inp) inp.value = sheetUrl;
+        if (lnk) lnk.href = sheetUrl;
         if (!state.isGas && window.history && window.history.replaceState) {
           try {
-            window.history.replaceState(null, '', url);
+            window.history.replaceState(null, '', curUrl);
           } catch (e) {}
         }
-        return url;
+        return sheetUrl;
       }
 
       function copyTextToClipboard(text, onDone) {
@@ -2232,18 +2265,21 @@
         }
       }
 
-      function handleCopyLogbookUrl() {
+      function handleCopyLogbookUrl(openNewPage) {
         var url = syncBrowserShareUrl();
         var bar = byId('lbShareUrlBar');
         if (bar) bar.style.display = 'block';
         var label = (state.staffFilter && state.staffFilter !== 'semua') ? state.staffFilter : 'Semua Petugas';
         copyTextToClipboard(url, function (ok) {
           if (ok) {
-            showToast('Link Logbook (' + label + ') berhasil disalin!', 'success');
+            showToast('Link Logbook (' + label + ') disalin & dibuka di halaman baru!', 'success');
           } else {
-            showToast('Link ditampilkan di atas — silakan salin manual.', 'info');
+            showToast('Link ditampilkan di atas — klik Buka Halaman Baru atau salin manual.', 'info');
           }
         });
+        if (openNewPage) {
+          try { window.open(url, '_blank', 'noopener'); } catch (e) {}
+        }
       }
 
       function renderStaffFilterDropdown() {
@@ -2780,7 +2816,7 @@
           renderLogbookTable();
         });
 
-        byId('btnCopyLogbookUrl').addEventListener('click', handleCopyLogbookUrl);
+        byId('btnCopyLogbookUrl').addEventListener('click', function () { handleCopyLogbookUrl(true); });
         byId('btnTargetTindakan').addEventListener('click', function () {
           var cfg = getLogbookRowConfig();
           var matchedTotal = getFilteredRegisterItems().length;
@@ -2889,13 +2925,14 @@
           renderLogbookTable();
           showToast('Urutan nomor RM diacak ulang sesuai nama petugas.', 'success');
         });
-        byId('btnCopyShareBarUrl').addEventListener('click', handleCopyLogbookUrl);
+        byId('btnCopyShareBarUrl').addEventListener('click', function () { handleCopyLogbookUrl(false); });
         byId('btnCloseShareBar').addEventListener('click', function () {
           var bar = byId('lbShareUrlBar');
           if (bar) bar.style.display = 'none';
         });
 
         byId('lbPhotoBox').addEventListener('click', function () {
+          if (state.isSheetOnly) return;
           if (!state.isAdmin) {
             showToast('Mode Baca aktif. Klik "Login Admin" di atas untuk mengganti foto.', 'info');
             return;
@@ -2987,6 +3024,7 @@
         byId('btnDeleteManualRow').addEventListener('click', deleteActiveManualRow);
 
         byId('lbImplBody').addEventListener('click', function (ev) {
+          if (state.isSheetOnly) return;
           var emptyTr = ev.target.closest('tr[data-add-manual="1"]');
           if (emptyTr) {
             if (!state.isAdmin) {
@@ -3098,10 +3136,11 @@
       function applyLogbookAuthUi(sess) {
         state.isAdmin = !!(sess && sess.token);
         state.authSession = sess || null;
-        document.body.classList.toggle('lb-readonly', !state.isAdmin);
+        document.body.classList.toggle('lb-readonly', state.isSheetOnly || !state.isAdmin);
+        document.body.classList.toggle('lb-sheet-only', !!state.isSheetOnly);
         var role = state.isAdmin ? getCurrentLogbookRole(sess) : '';
         var lockedName = state.isAdmin ? getLockedPersonnelName(sess) : '';
-        if (lockedName) {
+        if (!state.isSheetOnly && lockedName) {
           state.staffFilter = lockedName;
         }
         var btnBack = byId('btnBackRegister');
@@ -3138,21 +3177,99 @@
         byId('lbAuthModal').classList.remove('open');
       }
 
+      var OFFICIAL_BARCODE_STAFF_SEED = [
+        ['Ardian Iskandar, S.Kep., Ns', 'Perawat OK', 'OKP-001'],
+        ['Edy Candra, Amd.Kep', 'Perawat OK', 'OKP-002'],
+        ['Andhita Choti Kusuma, A.Md.Kep.', 'Perawat OK', 'OKP-003'],
+        ['Tri Rahayu Wahyuningsih, AMK', 'Perawat OK', 'OKP-004'],
+        ["Syamsul Ma'arif, S.Kep.,Ns", 'Perawat OK', 'OKP-005'],
+        ['Riyo Nurihsan, S.Kep.,Ns', 'Perawat OK', 'OKP-006'],
+        ['Lia Agustin Mayasari', 'Perawat OK', 'OKP-007'],
+        ['Miranda Ayu Risang Bestari, S.Tr.Kep.,Ns', 'Perawat OK', 'OKP-008'],
+        ['Jatmiko Arif Prabowo, A.Md. Kep.', 'Perawat OK', 'OKP-009'],
+        ['Wahdatun Nikmah, A. Md. Kep.', 'Perawat OK', 'OKP-010'],
+        ['Retno Kustiyah, A. Md. Kep.', 'Perawat OK', 'OKP-011'],
+        ['Rinita Dwi Cahyani, AMK', 'Perawat OK', 'OKP-012'],
+        ['Eka Lina Lianasari, A. Md.Kep.', 'Perawat OK', 'OKP-013'],
+        ['Arie Kurniawan Hutomo, s. Kep.,Ns', 'Perawat OK', 'OKP-014'],
+        ['Wiarti Handayani, s.Kep.,Ns', 'Perawat OK', 'OKP-015'],
+        ['Astri Yana, S.Tr.Kes', 'Penata Anestesi', 'OKA-001'],
+        ['Sumirat Nurcahyani, S.Tr.Kep', 'Penata Anestesi', 'OKA-002'],
+        ['Ihda Kusumawati, S.Tr.Kep', 'Penata Anestesi', 'OKA-003'],
+        ['Septiyanti Suryaning Putri, S.Tr.Kep', 'Penata Anestesi', 'OKA-004'],
+        ['Kharisma Novita Dewi, A.Md.Kep', 'Penata Anestesi', 'OKA-005']
+      ];
+
       function loadLocalUsersMap() {
+        var map = null;
         try {
           var raw = localStorage.getItem(LOCAL_USERS_STORAGE_KEY);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) map = parsed;
           }
         } catch (e) {}
-        var initMap = {
-          admin: { username: 'admin', pass: 'admin123', role: 'Admin' },
-          admin_bedah: { username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah' },
-          admin_anestesi: { username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi' }
-        };
-        try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(initMap)); } catch (e) {}
-        return initMap;
+        var changed = false;
+        if (!map) {
+          map = {
+            admin: { idAkun: 'USR-001', username: 'admin', pass: 'admin123', role: 'Admin', statusAktif: 'Aktif' },
+            admin_bedah: { idAkun: 'USR-002', username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah', statusAktif: 'Aktif' },
+            admin_anestesi: { idAkun: 'USR-003', username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi', statusAktif: 'Aktif' }
+          };
+          changed = true;
+        }
+        var hasAnyBc = false;
+        var hasKatim = false;
+        var maxNum = 3;
+        var usedBc = {};
+        for (var k in map) {
+          if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+          var u = map[k];
+          if (u && (u.kodeBarcode || u.role === 'Perawat OK' || u.role === 'Penata Anestesi')) hasAnyBc = true;
+          if (u && u.kodeBarcode) usedBc[String(u.kodeBarcode).toUpperCase()] = true;
+          if (u && (u.role === 'Perawat Katim' || String(u.username || '').toLowerCase() === 'katim')) hasKatim = true;
+          var mId = /^USR-(\d+)$/i.exec(String((u && u.idAkun) || ''));
+          if (mId) maxNum = Math.max(maxNum, parseInt(mId[1], 10));
+        }
+        if (!hasKatim && !map.katim) {
+          maxNum++;
+          map.katim = {
+            idAkun: 'USR-' + ('00' + maxNum).slice(-3),
+            username: 'katim',
+            pass: 'katim123',
+            role: 'Perawat Katim',
+            namaPersonel: '',
+            kodeBarcode: usedBc['OKK-001'] ? '' : 'OKK-001',
+            statusAktif: 'Aktif',
+            diperbaruiPada: 'Lokal'
+          };
+          changed = true;
+        }
+        if (!hasAnyBc) {
+          for (var s = 0; s < OFFICIAL_BARCODE_STAFF_SEED.length; s++) {
+            var row = OFFICIAL_BARCODE_STAFF_SEED[s];
+            var firstWord = row[0].toLowerCase().replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/)[0] || 'personel';
+            var uname = firstWord;
+            var suf = 2;
+            while (map[uname]) { uname = firstWord + suf; suf++; }
+            maxNum++;
+            map[uname] = {
+              idAkun: 'USR-' + ('00' + maxNum).slice(-3),
+              username: uname,
+              pass: row[1] === 'Penata Anestesi' ? 'anestesi123' : 'perawat123',
+              role: row[1],
+              namaPersonel: row[0],
+              kodeBarcode: row[2],
+              statusAktif: 'Aktif',
+              diperbaruiPada: 'Lokal'
+            };
+          }
+          changed = true;
+        }
+        if (changed) {
+          try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+        }
+        return map;
       }
 
       function initLogbookAuth() {
@@ -3181,6 +3298,10 @@
 
       document.addEventListener('DOMContentLoaded', function () {
         var initUrl = readInitialUrlParams();
+        state.isSheetOnly = !!initUrl.sheetOnly;
+        if (state.isSheetOnly) {
+          document.body.classList.add('lb-sheet-only', 'lb-readonly');
+        }
         if (initUrl.staff) {
           state.staffFilter = initUrl.staff;
         }
@@ -3253,7 +3374,7 @@
           ev.preventDefault();
           var errBox = byId('lbAuthErr');
           errBox.style.display = 'none';
-          var bcCode = String(byId('lbBarcodeInput').value || '').trim();
+          var bcCode = String(byId('lbBarcodeInput').value || '').replace(/[\r\n\t\s]+/g, '');
           var rem = !!byId('lbRememberMe').checked;
           if (!bcCode) { errBox.textContent = 'Kode Barcode wajib diisi.'; errBox.style.display = 'block'; return; }
           var btn = byId('btnLbBarcodeSubmit');
@@ -3265,7 +3386,7 @@
             var lowBc = bcCode.toLowerCase();
             for (var k in uMap) {
               if (!Object.prototype.hasOwnProperty.call(uMap, k)) continue;
-              if (String(uMap[k].kodeBarcode || '').trim().toLowerCase() === lowBc) { matched = uMap[k]; break; }
+              if (String(uMap[k].kodeBarcode || '').replace(/[\r\n\t\s]+/g, '').toLowerCase() === lowBc) { matched = uMap[k]; break; }
             }
             if (!matched) {
               errBox.textContent = 'Kode Barcode tidak ditemukan. Buat kode di Pengaturan Admin.';
@@ -3304,6 +3425,9 @@
               applyLogbookAuthUi(sBc);
               closeLbAuthModal();
               showToast('Login Barcode aktif: ' + (res.namaPersonel || res.username), 'success');
+            } else {
+              errBox.textContent = (res && res.error) ? res.error : 'Gagal memproses login Barcode dari server.';
+              errBox.style.display = 'block';
             }
           }, function (err) {
             setLbBtnEkgBusy(btn, false, '', 'Masuk dengan Barcode');
@@ -3362,5 +3486,6 @@
       });
     })();
   </script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>
