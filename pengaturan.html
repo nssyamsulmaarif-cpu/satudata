@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Pengaturan Sistem, Admin &amp; User — RegisterOK</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="RegisterOK">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <style>
     :root {
       --bg: #F8FAFC;
@@ -519,54 +527,275 @@
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
 
-    .bc-card-preview {
-      border: 1.5px solid #DDD6FE;
-      border-radius: 14px;
-      padding: 16px 14px;
-      text-align: center;
-      background: #FFFFFF;
-      margin: 12px 0;
+    #barcodeCardModal .modal-box {
+      max-width: 600px;
     }
 
-    .bc-card-role {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: #F5F3FF;
-      color: #6D28D9;
-      margin-bottom: 6px;
+    .bc-card-preview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1.5px solid #D97706;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #FBBF24;
+      margin: 12px 0;
+      text-align: left;
+      color: #111827;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .bc-panel-left {
+      position: relative;
+      min-height: 268px;
+      background: linear-gradient(155deg, #FDE047 0%, #FBBF24 46%, #F59E0B 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border-right: 1.5px dashed rgba(17, 24, 39, 0.22);
+    }
+
+    .bc-left-wm {
+      position: absolute;
+      inset: -20px;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.24);
+      transform: rotate(-22deg);
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      overflow: hidden;
+      word-break: break-all;
+    }
+
+    .bc-left-wedge {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 68%;
+      height: 52%;
+      background: #FFFFFF;
+      clip-path: polygon(100% 0, 0 100%, 100% 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .bc-left-head {
+      position: relative;
+      z-index: 3;
+      padding: 14px 14px 4px;
     }
 
     .bc-card-name {
-      font-size: 14.5px;
-      font-weight: 800;
+      font-size: 15.5px;
+      font-weight: 900;
+      line-height: 1.12;
       color: #111827;
-      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .bc-card-role-sub {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #451A03;
+      margin-top: 4px;
+    }
+
+    .bc-photo-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 6px 10px 0;
+      overflow: hidden;
+    }
+
+    .bc-person-photo {
+      width: 86%;
+      max-width: 175px;
+      height: 185px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.16);
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .bc-photo-empty {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 18px;
+      border-radius: 50%;
+      border: 2px dashed rgba(17, 24, 39, 0.25);
+      background: rgba(255, 255, 255, 0.62);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      color: #374151;
+    }
+
+    .bc-photo-initials {
+      font-size: 28px;
+      font-weight: 900;
+      color: #111827;
+      line-height: 1;
+    }
+
+    .bc-photo-hint {
+      font-size: 9px;
+      font-weight: 700;
+      color: #4B5563;
+      margin-top: 4px;
+    }
+
+    .bc-panel-right {
+      background: linear-gradient(160deg, #FDE047 0%, #FBBF24 45%, #F59E0B 100%);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .bc-qr-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FEF08A;
+      padding: 6px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(69, 26, 3, 0.10);
+    }
+
+    .bc-mid-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bc-icon-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bc-icon-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #111827;
+      color: #FDE047;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bc-code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #111827;
+      line-height: 1.1;
     }
 
     .bc-card-user {
-      font-size: 11.5px;
-      color: #64748B;
-      margin-bottom: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #451A03;
     }
 
     .bc-svg-wrap {
       display: flex;
       justify-content: center;
       align-items: center;
+      width: 100%;
       background: #FFFFFF;
-      padding: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
-    .bc-code-text {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: #0F172A;
-      margin-top: 4px;
+    .bc-card-preview.compact .bc-panel-left {
+      min-height: 220px;
+    }
+
+    .bc-card-preview.compact .bc-person-photo {
+      height: 148px;
+      max-width: 145px;
+    }
+
+    .pg-photo-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .pg-staff-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top center;
+      border: 1.5px solid #F59E0B;
+      background: #FEF3C7;
+      flex-shrink: 0;
+    }
+
+    .pg-staff-avatar-empty {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      border: 1px dashed #CBD5E1;
+      color: #64748B;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pg-form-photo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+      background: #F8FAFC;
+    }
+
+    @media (max-width: 520px) {
+      .bc-card-preview {
+        grid-template-columns: 1fr;
+      }
+      .bc-panel-left {
+        border-right: none;
+        border-bottom: 1.5px dashed rgba(17, 24, 39, 0.22);
+        min-height: 225px;
+      }
     }
 
     #bcPrintAllSheet { display: none; }
@@ -585,6 +814,7 @@
         padding: 10px;
       }
       body.pg-printing-barcodes .bc-card-preview {
+        grid-template-columns: 1fr 1fr !important;
         margin: 0;
         break-inside: avoid;
       }
@@ -788,16 +1018,32 @@
                 <input type="text" id="usrNamaPersonel" class="form-control" placeholder="Atau ketik nama lengkap persis seperti di Register/Logbook">
               </div>
               <div class="form-group">
-                <label class="form-label" for="usrKodeBarcode">Kode Barcode Login (Code 128)</label>
+                <label class="form-label" for="usrKodeBarcode">Kode Barcode Login (Code 128 &amp; QR)</label>
                 <div class="input-with-action">
                   <input type="text" id="usrKodeBarcode" class="form-control mono" placeholder="Misal: OKP-001 atau OKA-001">
                   <button type="button" id="btnGenUserBarcode" class="tb-btn soft sm" style="height:40px;">Buat Otomatis</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Foto Kartu Barcode Personel (Opsional)</label>
+                <div class="pg-form-photo-box">
+                  <img id="usrFormPhotoPreview" class="pg-staff-thumb" alt="Foto Personel" style="display:none; width:44px; height:44px;">
+                  <div id="usrFormPhotoEmpty" class="pg-staff-avatar-empty" style="width:44px; height:44px;">Foto</div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                      <button type="button" id="btnUsrFormUploadPhoto" class="tb-btn soft sm">Upload Foto</button>
+                      <button type="button" id="btnUsrFormClearPhoto" class="tb-btn danger sm" style="display:none;">Hapus Foto</button>
+                    </div>
+                    <div class="helper-text" style="margin-top:3px;">Foto otomatis muncul di sisi kiri Kartu Barcode desain baru.</div>
+                  </div>
                 </div>
               </div>
               <button type="submit" id="btnSaveManagedUser" class="tb-btn primary" style="width:100%;">Simpan Akun ke Google Sheets</button>
             </form>
           </div>
         </div>
+
+        <input type="file" id="staffPhotoFileInput" accept="image/*" style="display:none;">
 
         <!-- Tabel Daftar Akun Admin & User -->
         <div class="card admin-only-block" id="adminUsersTableCard">
@@ -814,6 +1060,7 @@
               <thead>
                 <tr>
                   <th>ID Akun</th>
+                  <th>Foto</th>
                   <th>Username</th>
                   <th>Peran</th>
                   <th>Personel Logbook</th>
@@ -1014,6 +1261,7 @@
       var LOCAL_USERS_STORAGE_KEY = 'registerok_local_users_v1';
       var LOCAL_REG_CODE_KEY = 'registerok_local_regcode_v1';
       var LOCAL_PREVIEW_STORAGE_KEY = 'registerok_local_preview_v1';
+      var STAFF_PHOTO_STORAGE_KEY = 'registerok_staff_photos_v1';
       var DEFAULT_GAS_API_URL = '';
 
       var state = {
@@ -1163,6 +1411,7 @@
         if (uLow === 'admin' || rLow === 'admin' || rLow === 'super admin') return 'Admin';
         if (rLow === 'admin bedah' || rLow === 'admin_bedah' || rLow === 'bedah') return 'Admin Bedah';
         if (rLow === 'admin anestesi' || rLow === 'admin_anestesi' || rLow === 'anestesi') return 'Admin Anestesi';
+        if (rLow === 'perawat katim' || rLow === 'perawat_katim' || rLow === 'katim') return 'Perawat Katim';
         if (rLow === 'perawat ok' || rLow === 'perawat_ok' || rLow === 'perawat') return 'Perawat OK';
         if (rLow === 'penata anestesi' || rLow === 'penata_anestesi' || rLow === 'penata') return 'Penata Anestesi';
         return 'Petugas';
@@ -1219,7 +1468,7 @@
         codes.push(106);
 
         var bars = [];
-        var x = 10;
+        var x = 20;
         var barH = heightPx || 54;
         for (var c = 0; c < codes.length; c++) {
           var pat = CODE128_PATTERNS[codes[c]] || '';
@@ -1231,24 +1480,406 @@
             x += w;
           }
         }
-        var totalW = x + 10;
+        var totalW = x + 20;
         var svgH = barH + 8;
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalW + ' ' + svgH + '" style="width:100%; max-width:' + Math.max(totalW, 220) + 'px; height:' + svgH + 'px; background:#FFFFFF;">' +
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + totalW + ' ' + svgH + '" style="width:100%; max-width:' + Math.max(totalW, 180) + 'px; height:' + svgH + 'px; background:#FFFFFF;">' +
           '<rect x="0" y="0" width="' + totalW + '" height="' + svgH + '" fill="#FFFFFF"/>' +
           bars.join('') +
         '</svg>';
+      }
+
+      var QR_GF_EXP = (function () {
+        var ex = new Array(512);
+        var v = 1;
+        for (var i = 0; i < 255; i++) {
+          ex[i] = v;
+          ex[i + 255] = v;
+          v <<= 1;
+          if (v & 256) v ^= 0x11d;
+        }
+        return ex;
+      })();
+
+      var QR_GF_LOG = (function () {
+        var lg = new Array(256);
+        lg[0] = 0;
+        for (var i = 0; i < 255; i++) lg[QR_GF_EXP[i]] = i;
+        return lg;
+      })();
+
+      function qrGfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+      }
+
+      function qrRsCompute(data, ecCount) {
+        var gen = [1];
+        for (var i = 0; i < ecCount; i++) {
+          var next = new Array(gen.length + 1);
+          for (var z = 0; z < next.length; z++) next[z] = 0;
+          var root = QR_GF_EXP[i];
+          for (var j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= qrGfMul(gen[j], root);
+          }
+          gen = next;
+        }
+        var msg = data.slice();
+        for (var k = 0; k < ecCount; k++) msg.push(0);
+        for (var m = 0; m < data.length; m++) {
+          var factor = msg[m];
+          if (factor !== 0) {
+            for (var g = 0; g < gen.length; g++) {
+              msg[m + g] ^= qrGfMul(gen[g], factor);
+            }
+          }
+        }
+        return msg.slice(data.length);
+      }
+
+      function qrFormatBits(maskIdx) {
+        var data = (0 << 3) | maskIdx; // EC Level M = 00
+        var d = data << 10;
+        for (var bit = 14; bit >= 10; bit--) {
+          if ((d >> bit) & 1) d ^= (0x537 << (bit - 10));
+        }
+        return ((data << 10) | d) ^ 0x5412;
+      }
+
+      function qrMaskBit(maskIdx, r, c) {
+        switch (maskIdx) {
+          case 0: return ((r + c) % 2) === 0;
+          case 1: return (r % 2) === 0;
+          case 2: return (c % 3) === 0;
+          case 3: return ((r + c) % 3) === 0;
+          case 4: return ((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0;
+          case 5: return (((r * c) % 2) + ((r * c) % 3)) === 0;
+          case 6: return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+          default: return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+        }
+      }
+
+      function qrCalcPenalty(mat, size) {
+        var p = 0;
+        var dark = 0;
+        for (var r = 0; r < size; r++) {
+          var runR = 1;
+          var runC = 1;
+          for (var c = 0; c < size; c++) {
+            if (mat[r][c]) dark++;
+            if (c > 0) {
+              if (mat[r][c] === mat[r][c - 1]) {
+                runR++;
+                if (runR === 5) p += 3;
+                else if (runR > 5) p += 1;
+              } else runR = 1;
+              if (mat[c][r] === mat[c - 1][r]) {
+                runC++;
+                if (runC === 5) p += 3;
+                else if (runC > 5) p += 1;
+              } else runC = 1;
+            }
+            if (r < size - 1 && c < size - 1) {
+              var b = mat[r][c];
+              if (b === mat[r][c + 1] && b === mat[r + 1][c] && b === mat[r + 1][c + 1]) p += 3;
+            }
+          }
+        }
+        var pct = (dark * 100) / (size * size);
+        p += Math.floor(Math.abs(pct - 50) / 5) * 10;
+        return p;
+      }
+
+      function buildQrCodeSvg(text, sizePx, darkColor, bgColor) {
+        var raw = String(text || '').trim();
+        if (!raw) return '';
+        var bytes = [];
+        for (var bi = 0; bi < raw.length && bytes.length < 42; bi++) {
+          bytes.push(raw.charCodeAt(bi) & 0xff);
+        }
+        var spec = bytes.length <= 14
+          ? { ver: 1, size: 21, dataBytes: 16, ecBytes: 10 }
+          : (bytes.length <= 26
+            ? { ver: 2, size: 25, dataBytes: 28, ecBytes: 16 }
+            : { ver: 3, size: 29, dataBytes: 44, ecBytes: 26 });
+
+        var bits = [];
+        var pushBits = function (val, len) {
+          for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(4, 4);
+        pushBits(bytes.length, 8);
+        for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        var maxDataBits = spec.dataBytes * 8;
+        for (var t = 0; t < 4 && bits.length < maxDataBits; t++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        var dataWords = [];
+        for (var b = 0; b < bits.length; b += 8) {
+          var w = 0;
+          for (var k = 0; k < 8; k++) w = (w << 1) | bits[b + k];
+          dataWords.push(w);
+        }
+        var padIdx = 0;
+        while (dataWords.length < spec.dataBytes) {
+          dataWords.push(padIdx % 2 === 0 ? 0xEC : 0x11);
+          padIdx++;
+        }
+        var allWords = dataWords.concat(qrRsCompute(dataWords, spec.ecBytes));
+        var size = spec.size;
+        var base = [];
+        var resv = [];
+        for (var r = 0; r < size; r++) {
+          base.push(new Array(size));
+          resv.push(new Array(size));
+          for (var c = 0; c < size; c++) { base[r][c] = 0; resv[r][c] = false; }
+        }
+        var setFn = function (r, c, v) {
+          if (r >= 0 && r < size && c >= 0 && c < size) { base[r][c] = v ? 1 : 0; resv[r][c] = true; }
+        };
+        var drawFinder = function (r0, c0) {
+          for (var dr = -1; dr <= 7; dr++) {
+            for (var dc = -1; dc <= 7; dc++) {
+              var on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+                (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFn(r0 + dr, c0 + dc, on ? 1 : 0);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+        if (spec.ver >= 2) {
+          var ac = size - 7;
+          for (var ar = -2; ar <= 2; ar++) {
+            for (var ad = -2; ad <= 2; ad++) {
+              var aOn = (Math.abs(ar) === 2 || Math.abs(ad) === 2 || (ar === 0 && ad === 0));
+              setFn(ac + ar, ac + ad, aOn ? 1 : 0);
+            }
+          }
+        }
+        for (var tp = 8; tp <= size - 9; tp++) {
+          setFn(6, tp, tp % 2 === 0 ? 1 : 0);
+          setFn(tp, 6, tp % 2 === 0 ? 1 : 0);
+        }
+        setFn(size - 8, 8, 1);
+        for (var fi = 0; fi <= 8; fi++) {
+          if (fi !== 6) { resv[8][fi] = true; resv[fi][8] = true; }
+        }
+        for (var fj = size - 8; fj < size; fj++) resv[8][fj] = true;
+        for (var fk = size - 7; fk < size; fk++) resv[fk][8] = true;
+
+        var bitPos = 0;
+        var totalBits = allWords.length * 8;
+        var dirUp = true;
+        for (var col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (var step = 0; step < size; step++) {
+            var rr = dirUp ? (size - 1 - step) : step;
+            for (var sub = 0; sub < 2; sub++) {
+              var cc = col - sub;
+              if (!resv[rr][cc]) {
+                var bv = 0;
+                if (bitPos < totalBits) {
+                  bv = (allWords[bitPos >> 3] >> (7 - (bitPos & 7))) & 1;
+                  bitPos++;
+                }
+                base[rr][cc] = bv;
+              }
+            }
+          }
+          dirUp = !dirUp;
+        }
+
+        var bestMat = null;
+        var bestScore = 1e9;
+        for (var m = 0; m < 8; m++) {
+          var cand = [];
+          for (var mr = 0; mr < size; mr++) {
+            var rowArr = base[mr].slice();
+            for (var mc = 0; mc < size; mc++) {
+              if (!resv[mr][mc] && qrMaskBit(m, mr, mc)) rowArr[mc] ^= 1;
+            }
+            cand.push(rowArr);
+          }
+          var fmt = qrFormatBits(m);
+          for (var fb = 0; fb < 15; fb++) {
+            var fbit = (fmt >> fb) & 1;
+            if (fb < 6) cand[8][fb] = fbit;
+            else if (fb < 8) cand[8][fb + 1] = fbit;
+            else cand[8][size - 15 + fb] = fbit;
+
+            if (fb < 7) cand[size - 1 - fb][8] = fbit;
+            else if (fb === 7) cand[7][8] = fbit;
+            else if (fb === 8) cand[8][8] = fbit;
+            else cand[14 - fb][8] = fbit;
+          }
+          var sc = qrCalcPenalty(cand, size);
+          if (sc < bestScore) { bestScore = sc; bestMat = cand; }
+        }
+
+        var qz = 3;
+        var dim = size + qz * 2;
+        var dParts = [];
+        for (var sr = 0; sr < size; sr++) {
+          for (var sc2 = 0; sc2 < size; sc2++) {
+            if (bestMat[sr][sc2]) {
+              dParts.push('M' + (sc2 + qz) + ',' + (sr + qz) + 'h1v1h-1z');
+            }
+          }
+        }
+        var px = sizePx || 116;
+        var fg = darkColor || '#111827';
+        var bg = bgColor || '#FEF08A';
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + ' ' + dim + '" width="' + px + '" height="' + px + '" shape-rendering="crispEdges" style="display:block; background:' + bg + ';">' +
+          '<rect x="0" y="0" width="' + dim + '" height="' + dim + '" fill="' + bg + '"/>' +
+          '<path d="' + dParts.join('') + '" fill="' + fg + '"/>' +
+        '</svg>';
+      }
+
+      function loadStaffPhotosMap() {
+        try {
+          var raw = localStorage.getItem(STAFF_PHOTO_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return {};
+      }
+
+      function saveStaffPhotosMap(map) {
+        try {
+          localStorage.setItem(STAFF_PHOTO_STORAGE_KEY, JSON.stringify(map || {}));
+          return true;
+        } catch (e) {
+          showToast('Penyimpanan lokal penuh. Gunakan gambar berukuran lebih kecil.', 'warn');
+          return false;
+        }
+      }
+
+      function getAccountPhoto(acc) {
+        if (!acc) return '';
+        var map = loadStaffPhotosMap();
+        var idKey = acc.idAkun ? ('id:' + acc.idAkun) : '';
+        var uKey = acc.username ? ('u:' + String(acc.username).toLowerCase()) : '';
+        var pFull = acc.namaPersonel ? ('p:' + String(acc.namaPersonel).trim().toLowerCase()) : '';
+        var pShort = acc.namaPersonel ? ('pn:' + String(acc.namaPersonel).split(',')[0].trim().toLowerCase()) : '';
+        return (idKey && map[idKey]) || (uKey && map[uKey]) || (pFull && map[pFull]) || (pShort && map[pShort]) || '';
+      }
+
+      function setAccountPhoto(acc, dataUrl) {
+        if (!acc) return false;
+        var map = loadStaffPhotosMap();
+        if (acc.idAkun) {
+          if (dataUrl) map['id:' + acc.idAkun] = dataUrl;
+          else delete map['id:' + acc.idAkun];
+        }
+        if (acc.username) {
+          var uk = 'u:' + String(acc.username).toLowerCase();
+          if (dataUrl) map[uk] = dataUrl;
+          else delete map[uk];
+        }
+        if (acc.namaPersonel) {
+          var pk = 'p:' + String(acc.namaPersonel).trim().toLowerCase();
+          var pnk = 'pn:' + String(acc.namaPersonel).split(',')[0].trim().toLowerCase();
+          if (dataUrl) {
+            map[pk] = dataUrl;
+            map[pnk] = dataUrl;
+          } else {
+            delete map[pk];
+            delete map[pnk];
+          }
+        }
+        return saveStaffPhotosMap(map);
+      }
+
+      function updateUsrFormPhotoUi(dataUrl) {
+        var img = byId('usrFormPhotoPreview');
+        var emp = byId('usrFormPhotoEmpty');
+        var clr = byId('btnUsrFormClearPhoto');
+        if (dataUrl) {
+          if (img) { img.src = dataUrl; img.style.display = 'block'; }
+          if (emp) emp.style.display = 'none';
+          if (clr) clr.style.display = 'inline-flex';
+        } else {
+          if (img) { img.src = ''; img.style.display = 'none'; }
+          if (emp) emp.style.display = 'inline-flex';
+          if (clr) clr.style.display = 'none';
+        }
+      }
+
+      function compressStaffPhotoFile(file, callback) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var maxSide = 280;
+            var w = img.width || maxSide;
+            var h = img.height || maxSide;
+            var ratio = Math.min(1, maxSide / Math.max(w, h));
+            var tw = Math.max(64, Math.round(w * ratio));
+            var th = Math.max(64, Math.round(h * ratio));
+            var cvs = document.createElement('canvas');
+            cvs.width = tw;
+            cvs.height = th;
+            var ctx = cvs.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, tw, th);
+            ctx.drawImage(img, 0, 0, tw, th);
+            callback(cvs.toDataURL('image/jpeg', 0.84));
+          };
+          img.onerror = function () { showToast('File gambar tidak dapat dibaca.', 'error'); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function getInitialsText(nameStr) {
+        var parts = String(nameStr || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return 'OK';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
       }
 
       function buildBarcodeCardHtml(acc, compact) {
         var bc = String((acc && acc.kodeBarcode) || '').trim();
         var roleTxt = normalizeLocalRoleValue(acc && acc.username, acc && acc.peran);
         var displayNama = (acc && acc.namaPersonel) || (acc && acc.username) || '-';
-        return '<div class="bc-card-preview">' +
-          '<span class="bc-card-role">' + escapeHtml(roleTxt) + '</span>' +
-          '<div class="bc-card-name">' + escapeHtml(displayNama) + '</div>' +
-          '<div class="bc-card-user">Username: <span class="mono">' + escapeHtml((acc && acc.username) || '-') + '</span></div>' +
-          '<div class="bc-svg-wrap">' + buildCode128Svg(bc, compact ? 44 : 58) + '</div>' +
-          '<div class="bc-code-text">' + escapeHtml(bc) + '</div>' +
+        var uname = (acc && acc.username) || '-';
+        var photoUrl = getAccountPhoto(acc);
+        var initials = getInitialsText(displayNama);
+        var photoHtml = photoUrl
+          ? ('<img class="bc-person-photo" src="' + photoUrl + '" alt="' + escapeHtml(displayNama) + '">')
+          : ('<div class="bc-photo-empty">' +
+               '<div class="bc-photo-initials">' + escapeHtml(initials) + '</div>' +
+               '<div class="bc-photo-hint">Belum ada foto.<br>Upload di tabel akun</div>' +
+             '</div>');
+
+        return '<div class="bc-card-preview' + (compact ? ' compact' : '') + '">' +
+          '<div class="bc-panel-left">' +
+            '<div class="bc-left-wm" aria-hidden="true">REGISTER OK &bull; KAMAR OPERASI &bull; IBS &bull; TIM BEDAH</div>' +
+            '<div class="bc-left-wedge" aria-hidden="true"></div>' +
+            '<div class="bc-left-head">' +
+              '<div class="bc-card-name">' + escapeHtml(displayNama) + '</div>' +
+              '<div class="bc-card-role-sub">' + escapeHtml(roleTxt) + ' &bull; IBS</div>' +
+            '</div>' +
+            '<div class="bc-photo-stage">' + photoHtml + '</div>' +
+          '</div>' +
+          '<div class="bc-panel-right">' +
+            '<div class="bc-qr-wrap" title="QR Login ' + escapeHtml(bc) + '">' +
+              buildQrCodeSvg(bc, compact ? 96 : 118, '#111827', '#FEF08A') +
+            '</div>' +
+            '<div class="bc-mid-info">' +
+              '<div class="bc-icon-dots" aria-hidden="true">' +
+                '<span class="bc-icon-dot"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>' +
+                '<span class="bc-icon-dot"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span>' +
+              '</div>' +
+              '<div class="bc-code-text">' + escapeHtml(bc) + '</div>' +
+              '<div class="bc-card-user">@' + escapeHtml(uname) + ' &bull; RegisterOK</div>' +
+            '</div>' +
+            '<div class="bc-svg-wrap">' + buildCode128Svg(bc, compact ? 28 : 34) + '</div>' +
+          '</div>' +
         '</div>';
       }
 
@@ -1292,7 +1923,7 @@
 
       function generateAutoBarcodeForRole(roleStr) {
         var r = normalizeLocalRoleValue('', roleStr);
-        var pref = (r === 'Penata Anestesi') ? 'OKA-' : ((r === 'Perawat OK') ? 'OKP-' : 'OKU-');
+        var pref = (r === 'Penata Anestesi') ? 'OKA-' : ((r === 'Perawat OK') ? 'OKP-' : ((r === 'Perawat Katim') ? 'OKK-' : 'OKU-'));
         var used = {};
         var accs = state.accounts || [];
         for (var i = 0; i < accs.length; i++) {
@@ -1334,20 +1965,78 @@
       }
 
       function loadLocalUsersMap() {
+        var map = null;
         try {
           var raw = localStorage.getItem(LOCAL_USERS_STORAGE_KEY);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) map = parsed;
           }
         } catch (e) {}
-        var initMap = {
-          admin: { idAkun: 'USR-001', username: 'admin', pass: 'admin123', role: 'Admin', statusAktif: 'Aktif' },
-          admin_bedah: { idAkun: 'USR-002', username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah', statusAktif: 'Aktif' },
-          admin_anestesi: { idAkun: 'USR-003', username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi', statusAktif: 'Aktif' }
-        };
-        try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(initMap)); } catch (e) {}
-        return initMap;
+        var changed = false;
+        if (!map) {
+          map = {
+            admin: { idAkun: 'USR-001', username: 'admin', pass: 'admin123', role: 'Admin', statusAktif: 'Aktif' },
+            admin_bedah: { idAkun: 'USR-002', username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah', statusAktif: 'Aktif' },
+            admin_anestesi: { idAkun: 'USR-003', username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi', statusAktif: 'Aktif' }
+          };
+          changed = true;
+        }
+        var hasAnyBc = false;
+        var hasKatim = false;
+        var maxNum = 3;
+        var usedBc = {};
+        for (var k in map) {
+          if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+          var u = map[k];
+          if (u && (u.kodeBarcode || u.role === 'Perawat OK' || u.role === 'Penata Anestesi')) hasAnyBc = true;
+          if (u && u.kodeBarcode) usedBc[String(u.kodeBarcode).toUpperCase()] = true;
+          if (u && (u.role === 'Perawat Katim' || String(u.username || '').toLowerCase() === 'katim')) hasKatim = true;
+          var mId = /^USR-(\d+)$/i.exec(String((u && u.idAkun) || ''));
+          if (mId) maxNum = Math.max(maxNum, parseInt(mId[1], 10));
+        }
+        if (!hasKatim && !map.katim) {
+          maxNum++;
+          map.katim = {
+            idAkun: 'USR-' + ('00' + maxNum).slice(-3),
+            username: 'katim',
+            pass: 'katim123',
+            role: 'Perawat Katim',
+            namaPersonel: '',
+            kodeBarcode: usedBc['OKK-001'] ? '' : 'OKK-001',
+            statusAktif: 'Aktif',
+            diperbaruiPada: 'Lokal'
+          };
+          changed = true;
+        }
+        if (!hasAnyBc) {
+          var prw = 1;
+          var pnt = 1;
+          for (var s = 0; s < OFFICIAL_STAFF_LIST.length; s++) {
+            var sp = OFFICIAL_STAFF_LIST[s];
+            var isPenata = (sp.peran === 'Penata Anestesi');
+            var firstWord = sp.nama.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/)[0] || 'personel';
+            var uname = firstWord;
+            var suf = 2;
+            while (map[uname]) { uname = firstWord + suf; suf++; }
+            maxNum++;
+            map[uname] = {
+              idAkun: 'USR-' + ('00' + maxNum).slice(-3),
+              username: uname,
+              pass: isPenata ? 'anestesi123' : 'perawat123',
+              role: sp.peran,
+              namaPersonel: sp.nama,
+              kodeBarcode: (isPenata ? 'OKA-' : 'OKP-') + ('00' + (isPenata ? pnt++ : prw++)).slice(-3),
+              statusAktif: 'Aktif',
+              diperbaruiPada: 'Lokal'
+            };
+          }
+          changed = true;
+        }
+        if (changed) {
+          try { localStorage.setItem(LOCAL_USERS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+        }
+        return map;
       }
 
       function saveLocalUsersMap(map) {
@@ -1592,6 +2281,7 @@
           var allowedRoles = superAdmin
             ? [
                 ['Perawat OK', 'Perawat OK (Login + Logbook Pribadi)'],
+                ['Perawat Katim', 'Perawat Katim (Menu Simulasi Tim Bedah AI + Register)'],
                 ['Penata Anestesi', 'Penata Anestesi (Login + Logbook Pribadi)'],
                 ['Petugas', 'Petugas (User — Edit Inputan Sendiri)'],
                 ['Admin Bedah', 'Admin Bedah (Jadwal & Master Bedah)'],
@@ -1599,7 +2289,7 @@
                 ['Admin', 'Admin Utama (Akses Penuh Semua Divisi)']
               ]
             : (roleLabel === 'Admin Bedah'
-                ? [['Perawat OK', 'Perawat OK (Login + Logbook Pribadi)'], ['Petugas', 'Petugas (User — Edit Inputan Sendiri)'], ['Admin Bedah', 'Admin Bedah (Jadwal & Master Bedah)']]
+                ? [['Perawat OK', 'Perawat OK (Login + Logbook Pribadi)'], ['Perawat Katim', 'Perawat Katim (Menu Simulasi Tim Bedah AI + Register)'], ['Petugas', 'Petugas (User — Edit Inputan Sendiri)'], ['Admin Bedah', 'Admin Bedah (Jadwal & Master Bedah)']]
                 : [['Penata Anestesi', 'Penata Anestesi (Login + Logbook Pribadi)'], ['Petugas', 'Petugas (User — Edit Inputan Sendiri)'], ['Admin Anestesi', 'Admin Anestesi (Jadwal & Master Anestesi)']]);
           var curRoleVal = roleSel.value;
           roleSel.innerHTML = allowedRoles.map(function (o) {
@@ -1769,7 +2459,9 @@
               setVal('myNewRegCode', state.authRegCode);
               renderUsersAndHistory();
             }
-          }, function () {});
+          }, function (err) {
+            showToast('Gagal memuat daftar akun: ' + (err && err.message ? err.message : 'Error'), 'error');
+          });
         }
       }
 
@@ -1809,7 +2501,7 @@
         if (countEl) countEl.textContent = accs.length + ' akun';
         if (tbody) {
           if (accs.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748B;">Belum ada daftar akun termuat.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748B;">Belum ada daftar akun termuat.</td></tr>';
           } else {
             var curNameLow = String((state.authSession && state.authSession.username) || '').toLowerCase();
             var actorRole = getActorRole();
@@ -1821,12 +2513,22 @@
               var isAktif = (String(a.statusAktif || 'Aktif').toLowerCase() !== 'nonaktif');
               var canManage = canActorManageTargetRole(actorRole, accRole);
               var isLocked = (a.idAkun === 'USR-001' || String(a.username || '').toLowerCase() === 'admin' || String(a.username || '').toLowerCase() === curNameLow);
+              var photoSrc = getAccountPhoto(a);
+              var initials = getInitialsText(a.namaPersonel || a.username);
+              var photoCell = '<div class="pg-photo-cell">' +
+                (photoSrc
+                  ? ('<img class="pg-staff-thumb" src="' + photoSrc + '" alt="Foto ' + escapeHtml(a.username) + '">')
+                  : ('<span class="pg-staff-avatar-empty">' + escapeHtml(initials) + '</span>')) +
+                '<button type="button" class="tb-btn soft sm" data-upload-photo="' + escapeHtml(a.idAkun) + '">' + (photoSrc ? 'Ganti' : 'Upload Foto') + '</button>' +
+                (photoSrc ? '<button type="button" class="tb-btn danger sm" data-clear-photo="' + escapeHtml(a.idAkun) + '" title="Hapus Foto">&times;</button>' : '') +
+              '</div>';
               var bcCell = a.kodeBarcode
                 ? ('<span class="mono" style="font-weight:700; color:#4C1D95;">' + escapeHtml(a.kodeBarcode) + '</span> ' +
                    '<button type="button" class="tb-btn soft sm" data-show-barcode="' + escapeHtml(a.idAkun) + '">Kartu</button>')
                 : '<span class="helper-text" style="margin:0;">-</span>';
               h += '<tr>' +
                 '<td class="mono">' + escapeHtml(a.idAkun) + '</td>' +
+                '<td>' + photoCell + '</td>' +
                 '<td><strong>' + escapeHtml(a.username) + '</strong></td>' +
                 '<td><span class="pill-tag ' + roleCls + '">' + escapeHtml(accRole) + '</span></td>' +
                 '<td style="font-size:12px;">' + escapeHtml(a.namaPersonel || '-') + '</td>' +
@@ -1936,6 +2638,8 @@
         setVal('usrNamaPersonelSelect', '');
         setVal('usrNamaPersonel', '');
         setVal('usrKodeBarcode', '');
+        state.draftUserPhoto = undefined;
+        updateUsrFormPhotoUi('');
         byId('usrFormHeading').textContent = 'Tambah / Edit Akun Admin & User';
         byId('usrPasswordLabel').textContent = 'Password Awal (Min. 4 karakter)';
         byId('usrPassword').placeholder = 'Isi password awal';
@@ -1955,6 +2659,8 @@
         setVal('usrStatus', found.statusAktif || 'Aktif');
         setVal('usrNamaPersonel', found.namaPersonel || '');
         setVal('usrKodeBarcode', found.kodeBarcode || '');
+        state.draftUserPhoto = undefined;
+        updateUsrFormPhotoUi(getAccountPhoto(found));
         renderPersonnelSelectOptions();
         byId('usrFormHeading').textContent = 'Edit Akun: ' + found.username + ' (' + found.idAkun + ')';
         byId('usrPasswordLabel').textContent = 'Reset Password Baru (Opsional)';
@@ -1999,8 +2705,9 @@
           }
           if (!editId) {
             if (users[low]) { showToast('Username sudah ada.', 'warn'); return; }
+            var newIdAkun = 'USR-' + ('00' + (Object.keys(users).length + 1)).slice(-3);
             users[low] = {
-              idAkun: 'USR-' + ('00' + (Object.keys(users).length + 1)).slice(-3),
+              idAkun: newIdAkun,
               username: uname,
               pass: pass,
               role: peran,
@@ -2009,6 +2716,7 @@
               statusAktif: statusAktif,
               diperbaruiPada: 'Lokal'
             };
+            if (state.draftUserPhoto !== undefined) setAccountPhoto({ idAkun: newIdAkun, username: uname }, state.draftUserPhoto);
           } else {
             for (var k in users) {
               if (users[k].idAkun === editId) {
@@ -2024,6 +2732,7 @@
                   statusAktif: (low === 'admin' ? 'Aktif' : statusAktif),
                   diperbaruiPada: 'Lokal'
                 };
+                if (state.draftUserPhoto !== undefined) setAccountPhoto({ idAkun: editId, username: uname }, state.draftUserPhoto);
                 break;
               }
             }
@@ -2051,6 +2760,16 @@
           if (res && res.ok) {
             state.accounts = res.accounts || [];
             state.history = res.history || [];
+            if (state.draftUserPhoto !== undefined) {
+              var matchedAcc = null;
+              for (var ai = 0; ai < state.accounts.length; ai++) {
+                if ((editId && state.accounts[ai].idAkun === editId) || String(state.accounts[ai].username || '').toLowerCase() === uname.toLowerCase()) {
+                  matchedAcc = state.accounts[ai];
+                  break;
+                }
+              }
+              setAccountPhoto(matchedAcc || { idAkun: editId, username: uname }, state.draftUserPhoto);
+            }
             resetManagedUserForm();
             renderUsersAndHistory();
             showToast('Data akun disimpan permanen ke tab AkunAdmin Google Sheets.', 'success');
@@ -2299,6 +3018,46 @@
         byId('btnPrintSingleBarcode').addEventListener('click', function () {
           if (state.activeBarcodeAcc) printBarcodeCards([state.activeBarcodeAcc]);
         });
+        if (byId('btnUsrFormUploadPhoto')) {
+          byId('btnUsrFormUploadPhoto').addEventListener('click', function () {
+            state.pendingPhotoTargetId = '__FORM__';
+            var inp = byId('staffPhotoFileInput');
+            if (inp) { inp.value = ''; inp.click(); }
+          });
+        }
+        if (byId('btnUsrFormClearPhoto')) {
+          byId('btnUsrFormClearPhoto').addEventListener('click', function () {
+            state.draftUserPhoto = '';
+            updateUsrFormPhotoUi('');
+          });
+        }
+        if (byId('staffPhotoFileInput')) {
+          byId('staffPhotoFileInput').addEventListener('change', function (ev) {
+            var file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            var targetId = state.pendingPhotoTargetId;
+            compressStaffPhotoFile(file, function (dataUrl) {
+              if (targetId === '__FORM__') {
+                state.draftUserPhoto = dataUrl;
+                updateUsrFormPhotoUi(dataUrl);
+                showToast('Foto siap disimpan bersama akun.', 'success');
+                return;
+              }
+              var targetAcc = null;
+              for (var i = 0; i < (state.accounts || []).length; i++) {
+                if (state.accounts[i].idAkun === targetId) { targetAcc = state.accounts[i]; break; }
+              }
+              if (!targetAcc) return;
+              if (setAccountPhoto(targetAcc, dataUrl)) {
+                renderUsersAndHistory();
+                if (state.activeBarcodeAcc && state.activeBarcodeAcc.idAkun === targetAcc.idAkun && byId('barcodeCardModal').classList.contains('open')) {
+                  byId('barcodeModalContent').innerHTML = buildBarcodeCardHtml(targetAcc, false);
+                }
+                showToast('Foto ' + (targetAcc.namaPersonel || targetAcc.username) + ' diunggah ke Kartu Barcode.', 'success');
+              }
+            });
+          });
+        }
 
         var pgOv = byId('pgAuthOverlay');
         if (pgOv) {
@@ -2514,6 +3273,27 @@
             openBarcodeModal(showBc.getAttribute('data-show-barcode'));
             return;
           }
+          var upPhoto = ev.target.closest('[data-upload-photo]');
+          if (upPhoto) {
+            state.pendingPhotoTargetId = upPhoto.getAttribute('data-upload-photo');
+            var pInp = byId('staffPhotoFileInput');
+            if (pInp) { pInp.value = ''; pInp.click(); }
+            return;
+          }
+          var clrPhoto = ev.target.closest('[data-clear-photo]');
+          if (clrPhoto) {
+            var cid = clrPhoto.getAttribute('data-clear-photo');
+            var cAcc = null;
+            for (var ci = 0; ci < (state.accounts || []).length; ci++) {
+              if (state.accounts[ci].idAkun === cid) { cAcc = state.accounts[ci]; break; }
+            }
+            if (cAcc) {
+              setAccountPhoto(cAcc, '');
+              renderUsersAndHistory();
+              showToast('Foto ' + (cAcc.namaPersonel || cAcc.username) + ' dihapus.', 'warn');
+            }
+            return;
+          }
           var delU = ev.target.closest('[data-del-user]');
           if (delU) {
             handleDeleteManagedUser(delU.getAttribute('data-del-user'));
@@ -2570,5 +3350,6 @@
       });
     })();
   </script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>
