@@ -12845,6 +12845,55 @@
       /* =====================================================================
        * KAMERA, KOMPRESI GAMBAR, BARCODE & OCR / AI VISION HYBRID
        * ===================================================================== */
+      function compressImageFile(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onerror = function () {
+            reject(new Error('Gagal membaca berkas gambar.'));
+          };
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onerror = function () {
+              reject(new Error('Format gambar tidak didukung.'));
+            };
+            img.onload = function () {
+              var maxW = 1400;
+              var w = img.width;
+              var h = img.height;
+              if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+              resolve({ dataUrl: dataUrl, canvas: canvas });
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function loadZxingBarcodeScript() {
+        if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+          if (!appState.zxingReader) {
+            appState.zxingReader = new window.ZXing.BrowserMultiFormatReader();
+          }
+          return Promise.resolve(appState.zxingReader);
+        }
+        if (appState.zxingPromise) {
+          return appState.zxingPromise;
+        }
+        appState.zxingPromise = new Promise(function (resolve, reject) {
+          var script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+          script.async = true;
+          script.onload = function () {
+            if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
               appState.zxingReader = new window.ZXing.BrowserMultiFormatReader();
               resolve(appState.zxingReader);
             } else {
@@ -16755,3 +16804,53 @@
           rst.__boundReset = true;
           rst.addEventListener('click', function () {
             var finish = function () { window.location.reload(); };
+            try {
+              if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                }).then(function () {
+                  if (window.caches && caches.keys) {
+                    return caches.keys().then(function (ks) {
+                      return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+                    });
+                  }
+                }).then(finish).catch(finish);
+                return;
+              }
+            } catch (e) {}
+            finish();
+          });
+        }
+      };
+
+      window.addEventListener('error', function (ev) {
+        if (!window.__REGOK_BOOT_OK__) {
+          window.__REGOK_BOOT_ERR__ = (ev && ev.message) ? ev.message : 'Kesalahan skrip saat memuat halaman.';
+        }
+      });
+
+      var checkBootWatchdog = function () {
+        setTimeout(function () {
+          if (window.__REGOK_BOOT_OK__) return;
+          var ov = document.getElementById('adminAuthOverlay');
+          var sh = document.getElementById('appShellRoot');
+          var ovVisible = !!(ov && ov.classList.contains('open'));
+          var shVisible = !!(sh && sh.style.display !== 'none');
+          if (!ovVisible && !shVisible) {
+            window.__showIdxBootFallback__(window.__REGOK_BOOT_ERR__ || 'Skrip utama tidak selesai berjalan atau file terpotong / tertahan cache.');
+          }
+        }, 900);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', checkBootWatchdog);
+      } else {
+        checkBootWatchdog();
+      }
+    })();
+  </script>
+  <script src="pwa.js" defer></script>
+</body>
+
+</html>
+```n
