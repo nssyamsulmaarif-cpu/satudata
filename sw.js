@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'registerok-pwa-v1-99';
+var CACHE_NAME = 'registerok-pwa-v2-04';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -56,8 +56,9 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Cache bobot AI model & script @vladmandic/face-api agar Scan Wajah cepat & tetap jalan offline setelah pemuatan pertama
-  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('face-api') !== -1) {
+  // Cache bobot AI model & script CDN (@vladmandic/face-api & SheetJS xlsx) agar cepat & siap offline setelah pemuatan pertama
+  if ((url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('face-api') !== -1) ||
+      (url.hostname === 'cdn.sheetjs.com' && url.pathname.indexOf('xlsx') !== -1)) {
     event.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;
@@ -85,7 +86,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  var isHtmlNav = (req.mode === 'navigate') || /\.html?$/i.test(url.pathname) || url.pathname.slice(-1) === '/';
+  var isHtmlNav = (req.mode === 'navigate') || /\.html?$/i.test(url.pathname) || url.pathname.slice(-1) === '/' || /\/(pwa\.js|manifest\.webmanifest)$/i.test(url.pathname);
 
   if (isHtmlNav) {
     event.respondWith(
