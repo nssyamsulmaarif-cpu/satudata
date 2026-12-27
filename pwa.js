@@ -7,9 +7,16 @@
   var GAS_KEY = 'registerok_gas_api_url';
   var DISMISS_KEY = 'registerok_pwa_install_dismissed';
 
+  try {
+    var gasParam = new URLSearchParams(window.location.search || '').get('gas');
+    if (gasParam && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(gasParam.trim())) {
+      localStorage.setItem(GAS_KEY, gasParam.trim());
+    }
+  } catch (eGas) {}
+
   if (DEFAULT_HOSTED_GAS_API_URL) {
     try {
-      if (!localStorage.getItem(GAS_KEY)) {
+      if (localStorage.getItem(GAS_KEY) !== DEFAULT_HOSTED_GAS_API_URL) {
         localStorage.setItem(GAS_KEY, DEFAULT_HOSTED_GAS_API_URL);
       }
     } catch (e) {}
