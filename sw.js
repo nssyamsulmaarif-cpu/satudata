@@ -1,12 +1,13 @@
 'use strict';
 
-var CACHE_NAME = 'registerok-pwa-v2-04';
+var CACHE_NAME = 'registerok-pwa-v2-10';
 var CORE_ASSETS = [
   './',
   './index.html',
   './logbook.html',
   './jadwal.html',
   './pengaturan.html',
+  './laporan.html',
   './manifest.webmanifest',
   './pwa.js',
   './icons/icon-192.png',
