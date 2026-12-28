@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laporan — Database Bulanan Google Sheets (RegisterOK)</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="RegisterOK">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --border: #CBD5E1;
+      --border-soft: #E2E8F0;
+      --navy: #0F172A;
+      --navy-soft: #1E293B;
+      --teal: #0F766E;
+      --teal-dark: #115E59;
+      --teal-soft: #CCFBF1;
+      --blue: #0284C7;
+      --blue-soft: #E0F2FE;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --rose: #BE123C;
+      --rose-soft: #FFE4E6;
+      --emerald: #047857;
+      --emerald-soft: #D1FAE5;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-light: #64748B;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .boot-fallback-banner {
+      display: none;
+      max-width: 720px;
+      margin: 16px auto;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid #FCD34D;
+      background: #FEF3C7;
+      color: #78350F;
+      font-size: 13px;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 16px;
+    }
+
+    .top-header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-back-home:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-sub {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: #94A3B8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .status-pill.live {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #A7F3D0;
+    }
+
+    .status-pill.local {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #FDE68A;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #F8FAFC;
+    }
+
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+    }
+
+    /* Drive Archive Hero Bar */
+    .archive-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+    }
+
+    .archive-hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .archive-folder-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      font-size: 11px;
+      font-weight: 700;
+      color: #CCFBF1;
+    }
+
+    .archive-hero-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .archive-hero-meta {
+      margin: 0;
+      font-size: 12.5px;
+      color: #CBD5E1;
+      line-height: 1.45;
+    }
+
+    .archive-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-dark);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #FFFFFF;
+    }
+
+    .btn-glass:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-emerald {
+      background: #059669;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+
+    .btn-amber {
+      background: #D97706;
+      border-color: #D97706;
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Strip Tren 12 Bulan Interaktif */
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .month-chip-card {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .month-chip-card:hover {
+      border-color: var(--teal);
+      background: #F0FDFA;
+      transform: translateY(-2px);
+    }
+
+    .month-chip-card.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+    }
+
+    .month-bar-track {
+      width: 100%;
+      height: 32px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .month-bar-fill {
+      width: 14px;
+      min-height: 4px;
+      border-radius: 5px 5px 2px 2px;
+      background: #94A3B8;
+      transition: height 0.3s ease;
+    }
+
+    .month-chip-card.has-data .month-bar-fill {
+      background: var(--teal);
+    }
+
+    .month-chip-card.active .month-bar-fill {
+      background: #34D399;
+    }
+
+    .month-short {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .month-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .month-chip-card.active .month-count {
+      color: #FFFFFF;
+    }
+
+    /* Ringkasan Eksekutif IBS (Grid Anti-Tumpuk) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .kpi-val {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .exec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .exec-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .exec-box-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .exec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .exec-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .exec-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .exec-badge {
+      flex-shrink: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Toolbar Filter & Download */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 160px 180px minmax(200px, 1.4fr) 150px 150px 170px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .control-input {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    .control-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .download-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .preset-pills {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      gap: 3px;
+    }
+
+    .preset-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .download-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tabel Responsif & Baris Rapi */
+    .table-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    table.rep-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    table.rep-table th {
+      position: sticky;
+      top: 0;
+      background: #F8FAFC;
+      color: var(--navy);
+      font-weight: 700;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+
+    table.rep-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+      color: var(--text-main);
+      line-height: 1.4;
+      min-width: 90px;
+    }
+
+    table.rep-table tbody tr {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    table.rep-table tbody tr:hover {
+      background: #F0FDFA;
+    }
+
+    .cell-mono {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .st-selesai { background: var(--emerald-soft); color: var(--emerald); }
+    .st-berlangsung { background: var(--blue-soft); color: var(--blue); }
+    .st-menunggu { background: var(--amber-soft); color: var(--amber); }
+    .st-batal { background: var(--rose-soft); color: var(--rose); }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Kop & Tanda Tangan Khusus Print / PDF */
+    .print-only-header,
+    .print-only-sign {
+      display: none;
+    }
+
+    /* Modal & Toast Kustom */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F8FAFC;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      font-size: 12.5px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+    }
+
+    .detail-key {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+    }
+
+    .detail-val {
+      margin-top: 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 120;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-box.err { background: #991B1B; }
+    .toast-box.ok { background: #065F46; }
+
+    /* Responsif Tablet & Mobile */
+    @media (max-width: 1120px) {
+      .controls-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .month-strip-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .controls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .exec-grid {
+        grid-template-columns: 1fr;
+      }
+      .month-strip-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+      table.rep-table {
+        font-size: 11px;
+      }
+      table.rep-table th, table.rep-table td {
+        padding: 7px 7px;
+      }
+    }
+
+    /* Mode Cetak / Simpan PDF Resmi */
+    @media print {
+      body {
+        background: #FFFFFF;
+        color: #000000;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-shell {
+        max-width: 100%;
+        padding: 0;
+        gap: 8px;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #CBD5E1;
+        padding: 10px;
+      }
+      .print-only-header {
+        display: block;
+        border-bottom: 2px solid #0F172A;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+      }
+      .print-only-sign {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 24px;
+        page-break-inside: avoid;
+      }
+      .table-scroll {
+        overflow: visible;
+        border: none;
+      }
+      table.rep-table {
+        font-size: 9.5px;
+      }
+      table.rep-table th, table.rep-table td {
+        padding: 4px 5px;
+        border: 1px solid #94A3B8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="lapBootError" class="boot-fallback-banner">
+    <strong>Halaman Laporan belum termuat penuh.</strong>
+    <span id="lapBootErrText">Terjadi kendala saat inisialisasi skrip atau cache lama tertahan.</span>
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="window.location.reload()">Muat Ulang</button>
+    </div>
+  </div>
+
+  <header class="top-header no-print">
+    <div class="top-header-inner">
+      <div class="brand-cluster">
+        <button type="button" class="btn-back-home" id="btnBackHome" title="Kembali ke Beranda RegisterOK">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Beranda
+        </button>
+        <div class="header-title-wrap">
+          <h1 class="header-title">Laporan Database Bulanan</h1>
+          <p class="header-sub" id="hdrSubInfo">Arsip Google Sheets per Tahun &bull; Sheet Januari s/d Desember</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="status-pill local" id="btnSourceStatus" title="Klik untuk atur atau cek koneksi Google Sheets (/exec)">
+          <span id="sourceDot" style="width:7px;height:7px;border-radius:50%;background:currentColor;"></span>
+          <span id="sourceStatusText">Mode Lokal</span>
+        </button>
+        <span class="user-chip" id="userBadgeText">Tamu</span>
+        <button type="button" class="btn btn-sm" id="btnRefreshReport" title="Muat ulang data terbaru dari Google Sheets">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Kop Cetak PDF -->
+    <div class="print-only-header">
+      <div style="font-size:15px; font-weight:800; color:#0F172A;">INSTALASI KAMAR OPERASI (IBS) &mdash; LAPORAN DATABASE REGISTER</div>
+      <div id="printMetaLine" style="font-size:11px; color:#334155; margin-top:2px;">Periode: - &bull; File Arsip: -</div>
+    </div>
+
+    <!-- Banner File Arsip Tahun & Folder Google Drive -->
+    <section class="card archive-hero no-print">
+      <div class="archive-hero-left">
+        <span class="archive-folder-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Folder Drive: <span id="heroFolderName">Register Operasi</span>
+        </span>
+        <h2 class="archive-hero-title" id="heroArchiveTitle">Laporan Register IBS 2026</h2>
+        <p class="archive-hero-meta" id="heroArchiveMeta">Memuat daftar tahun &amp; 12 sheet bulan (Januari &ndash; Desember)...</p>
+      </div>
+      <div class="archive-hero-actions">
+        <a href="#" target="_blank" rel="noopener" class="btn btn-glass" id="btnOpenOriginalSheet" style="display:none;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          Buka Google Sheets Asli
+        </a>
+        <button type="button" class="btn btn-glass" id="btnPrepareNextYear">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="12" y1="11" x2="12" y2="17"></line>
+            <line x1="9" y1="14" x2="15" y2="14"></line>
+          </svg>
+          <span id="btnPrepareNextYearLabel">Siapkan Register IBS 2027</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Strip Tren 12 Bulan Interaktif -->
+    <section class="card no-print">
+      <div class="section-head-row">
+        <h3 class="section-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          Grafik Data 12 Sheet Bulan (Klik Bulan untuk Membuka)
+        </h3>
+        <button type="button" class="btn btn-sm" id="btnSelectAllMonths">Lihat Rekap Semua Bulan (1 Tahun)</button>
+      </div>
+      <div class="month-strip-grid" id="monthStripGrid"></div>
+    </section>
+
+    <!-- Ringkasan Eksekutif IBS -->
+    <section>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><span class="kpi-dot" style="background:#0F172A;"></span>Total Operasi Terentri</div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="kpi-sub" id="kpiPeriodSub">Periode terpilih</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span class="kpi-dot" style="background:#059669;"></span>Operasi Selesai</div>
+          <div class="kpi-val" id="kpiSelesai" style="color:#047857;">0</div>
+          <div class="kpi-sub" id="kpiSelesaiPct">0% selesai</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span class="kpi-dot" style="background:#0284C7;"></span>Proses / Menunggu</div>
+          <div class="kpi-val" id="kpiProses" style="color:#0284C7;">0</div>
+          <div class="kpi-sub" id="kpiProsesSub">0 berlangsung &bull; 0 tunggu</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span class="kpi-dot" style="background:#B45309;"></span>Penjamin BPJS / Umum</div>
+          <div class="kpi-val" id="kpiBpjs">0</div>
+          <div class="kpi-sub" id="kpiPenjaminSub">Umum: 0 &bull; Batal: 0</div>
+        </div>
+      </div>
+
+      <div class="exec-grid no-print">
+        <div class="exec-box">
+          <h4 class="exec-box-title">Distribusi Kamar OK &amp; Anestesi</h4>
+          <div class="exec-list" id="execRoomList"><div class="exec-item"><span class="exec-name">Belum ada data</span></div></div>
+        </div>
+        <div class="exec-box">
+          <h4 class="exec-box-title">Top DPJP / Dokter Operator</h4>
+          <div class="exec-list" id="execDoctorList"><div class="exec-item"><span class="exec-name">Belum ada data</span></div></div>
+        </div>
+        <div class="exec-box">
+          <h4 class="exec-box-title">Top Jenis Tindakan Operasi</h4>
+          <div class="exec-list" id="execProcList"><div class="exec-item"><span class="exec-name">Belum ada data</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Filter & Tombol Download -->
+    <section class="card no-print">
+      <div class="controls-grid">
+        <div class="field-group">
+          <label class="field-label" for="selTahun">Tahun Google Sheet</label>
+          <select id="selTahun" class="control-input"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="selBulan">Sheet Bulan</label>
+          <select id="selBulan" class="control-input"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inpSearch">Cari Pasien / RM / Tindakan</label>
+          <input type="text" id="inpSearch" class="control-input" placeholder="Ketik No. RM, nama, diagnosa, dokter...">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="selKamar">Filter Kamar OK</label>
+          <select id="selKamar" class="control-input">
+            <option value="ALL">Semua Kamar OK</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="selStatus">Filter Status</label>
+          <select id="selStatus" class="control-input">
+            <option value="ALL">Semua Status</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Berlangsung">Berlangsung</option>
+            <option value="Menunggu">Menunggu</option>
+            <option value="Batal">Batal</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="selDpjp">Filter DPJP</label>
+          <select id="selDpjp" class="control-input">
+            <option value="ALL">Semua DPJP</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="download-toolbar">
+        <div class="preset-pills" role="group" aria-label="Preset Kolom Laporan">
+          <button type="button" class="preset-btn active" id="btnPresetRingkas" data-preset="compact">Ringkas Manajemen (14 Kolom)</button>
+          <button type="button" class="preset-btn" id="btnPresetLengkap" data-preset="full">Lengkap Database (66 Kolom)</button>
+        </div>
+
+        <div class="download-btns">
+          <button type="button" class="btn btn-emerald" id="btnDownloadXlsx">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Excel (.xlsx)
+          </button>
+          <button type="button" class="btn btn-primary" id="btnDownloadYearXlsx">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            Excel 1 Tahun (12 Sheet)
+          </button>
+          <button type="button" class="btn" id="btnDownloadCsv">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download CSV
+          </button>
+          <button type="button" class="btn btn-navy" id="btnPrintPdf">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            Cetak / PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Database -->
+    <section class="card">
+      <div class="table-header-bar no-print">
+        <div class="section-title">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span id="tableScopeTitle">Database Bulan Terpilih</span>
+        </div>
+        <span id="tableCountBadge" style="font-size:12px; font-weight:700; color:#475569;">Menampilkan 0 data</span>
+      </div>
+
+      <div class="table-scroll">
+        <table class="rep-table" id="reportTable">
+          <thead id="reportTableHead"></thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar no-print">
+        <span id="paginationInfo" style="font-size:12px; color:#64748B;">Klik baris pasien untuk melihat rincian lengkap 66 kolom.</span>
+        <button type="button" class="btn btn-sm" id="btnLoadMore" style="display:none;">Muat Lebih Banyak</button>
+      </div>
+    </section>
+
+    <!-- Blok Tanda Tangan Cetak PDF -->
+    <div class="print-only-sign">
+      <div style="text-align:center; width:260px; font-size:11px; color:#0F172A;">
+        <div id="printSignDate">Dicetak pada: -</div>
+        <div style="margin-top:4px; font-weight:700;">Mengetahui, Kepala / Katim IBS</div>
+        <div style="height:56px;"></div>
+        <div style="border-top:1px solid #0F172A; padding-top:4px; font-weight:700;">( ................................................ )</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Detail Lengkap 66 Kolom -->
+  <div id="detailModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="detailModalTitle" class="modal-title">Detail Lengkap Register (66 Kolom)</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseDetailModal">Tutup</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan URL /exec -->
+  <div id="gasModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="gasModalTitle">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 id="gasModalTitle" class="modal-title">Hubungkan URL Web App Google Sheets (/exec)</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseGasModal">Tutup</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+        <p style="margin:0; color:#475569; line-height:1.5;">
+          Tempel URL Web App Google Apps Script berakhiran <strong>/exec</strong> agar halaman Laporan menarik seluruh database langsung dari Google Sheets.
+        </p>
+        <input type="url" id="inpGasUrl" class="control-input" placeholder="https://script.google.com/macros/s/.../exec">
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" class="btn btn-sm" id="btnTestGasPing">Uji Koneksi</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveGasUrl">Simpan &amp; Muat Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script>
+    window.__LAPORAN_BOOT_OK__ = false;
+    (function () {
+      var GAS_URL_STORAGE_KEY = 'registerok_gas_api_url';
+      var ADMIN_SESSION_STORAGE_KEY = 'registerok_admin_session_v1';
+      var LOCAL_PREVIEW_STORAGE_KEY = 'registerok_local_preview_v1';
+
+      var MONTH_NAMES = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      var MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      var HEADERS_REGISTER = [
+        'IDRegister', 'WaktuInput', 'NoRM', 'NamaPasien', 'NoRegistrasi', 'TanggalRegistrasi',
+        'NoKunjungan', 'WaktuMasuk', 'Ruangan', 'DPJP', 'Penjamin', 'NoKartuPenjamin',
+        'Kelas', 'NoSEP', 'Diagnosa', 'JenisTindakan', 'JenisAnestesi', 'StatusOperasi',
+        'Catatan', 'SumberScan', 'NIK', 'TanggalLahir', 'JenisKelamin', 'Alamat',
+        'TanggalOperasi', 'DokterOperator', 'DokterAnestesi', 'Asisten1', 'Asisten2', 'Instrumen',
+        'Sirkuler', 'Penata', 'TimeOut', 'NeedleHolder', 'ScapleHandle', 'KleamForceps',
+        'KocherForceps', 'PincetAnatomis', 'PincetCirugis', 'Hak', 'Rectangle', 'Bowl',
+        'KidneyTray', 'Babcock', 'Elice', 'DukKleam', 'SpongeHolding', 'GuntingBenang',
+        'GuntingJaringan', 'LainLainInstrumen', 'KassaBiasa', 'KassaXRay', 'KassaPotong', 'Darmkast',
+        'Benang', 'Spuit1', 'Bisturi1', 'Cauter', 'NetralCauter', 'Spuit2',
+        'Bisturi2', 'BHPLainnya', 'KamarOperasi', 'Penggunaan', 'SignOut', 'Penginput'
+      ];
+
+      // 14 kolom inti manajemen (indeks merujuk ke posisi HEADERS_REGISTER)
+      var COMPACT_COL_INDICES = [24, 2, 3, 22, 14, 15, 62, 9, 26, 16, 10, 17, 27, 29];
+      var COMPACT_LABELS = [
+        'Tgl Operasi', 'No. RM', 'Nama Pasien', 'JK', 'Diagnosa', 'Jenis Tindakan',
+        'Kamar OK', 'DPJP', 'Dr. Anestesi', 'Anestesi', 'Penjamin', 'Status', 'Asisten 1', 'Instrumen'
+      ];
+
+      var state = {
+        isGas: typeof google !== 'undefined' && google.script && google.script.run,
+        tahun: String(new Date().getFullYear()),
+        bulan: ('0' + (new Date().getMonth() + 1)).slice(-2),
+        query: '',
+        kamarOk: 'ALL',
+        status: 'ALL',
+        dpjp: 'ALL',
+        preset: 'compact',
+        limit: 50,
+        offset: 0,
+        hasMore: false,
+        totalFiltered: 0,
+        items: [],
+        rawRows: [],
+        headers: HEADERS_REGISTER.slice(),
+        monthCounts: [],
+        yearArchives: [],
+        archiveMeta: null,
+        summary: null,
+        loading: false,
+        searchTimer: null
+      };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function escHtml(str) {
+        return String(str === undefined || str === null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type) {
+        var box = byId('toastBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.className = 'toast-box show' + (type === 'err' ? ' err' : (type === 'ok' ? ' ok' : ''));
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          box.className = 'toast-box';
+        }, 3600);
+      }
+
+      function getGasApiUrl() {
+        try {
+          return String(localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function getStoredSession() {
+        try {
+          var raw = localStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function hasLiveBackend() {
+        return !!(state.isGas || getGasApiUrl());
+      }
+
+      function callBackend(methodName, argsArray, onSuccess, onFailure) {
+        var args = Array.isArray(argsArray) ? argsArray : [];
+        if (state.isGas) {
+          var runner = google.script.run
+            .withSuccessHandler(function (res) {
+              if (typeof onSuccess === 'function') onSuccess(res);
+            })
+            .withFailureHandler(function (err) {
+              if (typeof onFailure === 'function') onFailure(err);
+            });
+          runner[methodName].apply(runner, args);
+          return;
+        }
+        var apiUrl = getGasApiUrl();
+        if (!apiUrl) {
+          if (typeof onFailure === 'function') onFailure(new Error('Mode Lokal aktif (belum terhubung ke /exec Google Sheets).'));
+          return;
+        }
+        fetch(apiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: methodName, args: args })
+        }).then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        }).then(function (txt) {
+          var parsed = JSON.parse(txt);
+          if (parsed && parsed.ok === false && parsed.error) {
+            throw new Error(parsed.error);
+          }
+          if (typeof onSuccess === 'function') onSuccess(parsed);
+        }).catch(function (err) {
+          if (typeof onFailure === 'function') onFailure(err);
+        });
+      }
+
+      function itemTo66Row(it) {
+        if (!it) return new Array(66).join('.').split('.').map(function () { return ''; });
+        return [
+          it.idRegister || '', it.waktuInput || '', it.noRM || '', it.namaPasien || '',
+          it.noRegistrasi || '', it.tanggalRegistrasi || '', it.noKunjungan || '', it.waktuMasuk || '',
+          it.ruangan || '', it.dpjp || '', it.penjamin || '', it.noKartuPenjamin || '',
+          it.kelas || '', it.noSEP || '', it.diagnosa || '', it.jenisTindakan || '',
+          it.jenisAnestesi || '', it.statusOperasi || 'Menunggu', it.catatan || '', it.sumberScan || '',
+          it.nik || '', it.tanggalLahir || '', it.jenisKelamin || '', it.alamat || '',
+          it.tanggalOperasi || '', it.dokterOperator || it.dpjp || '', it.dokterAnestesi || '', it.asisten1 || '',
+          it.asisten2 || '', it.instrumen || '', it.sirkuler || '', it.penata || '',
+          it.timeOut || '', it.needleHolder || '', it.scapleHandle || '', it.kleamForceps || '',
+          it.kocherForceps || '', it.pincetAnatomis || '', it.pincetCirugis || '', it.hak || '',
+          it.rectangle || '', it.bowl || '', it.kidneyTray || '', it.babcock || '',
+          it.elice || '', it.dukKleam || '', it.spongeHolding || '', it.guntingBenang || '',
+          it.guntingJaringan || '', it.lainLainInstrumen || '', it.kassaBiasa || '', it.kassaXRay || '',
+          it.kassaPotong || '', it.darmkast || '', it.benang || '', it.spuit1 || '',
+          it.bisturi1 || '', it.cauter || '', it.netralCauter || '', it.spuit2 || '',
+          it.bisturi2 || '', it.bhpLainnya || '', it.kamarOperasi || '', it.penggunaan || '',
+          it.signOut || '', it.penginput || ''
+        ];
+      }
+
+      function buildLocalReportResponse(params) {
+        var p = params || {};
+        var reqYear = String(p.tahun || state.tahun);
+        var reqBulan = String(p.bulan || state.bulan);
+        var localItems = [];
+        try {
+          var raw = localStorage.getItem(LOCAL_PREVIEW_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.registers)) {
+              localItems = parsed.registers.slice();
+            }
+          }
+        } catch (e) {}
+
+        var monthCounts = [];
+        var selectedRows = [];
+        var kamarOptMap = {};
+        var dpjpOptMap = {};
+
+        for (var m = 1; m <= 12; m++) {
+          var mStr = m < 10 ? '0' + m : String(m);
+          var countM = 0;
+          for (var i = 0; i < localItems.length; i++) {
+            var it = localItems[i];
+            var tgl = String(it.tanggalOperasi || it.waktuInput || '');
+            var per = String(it.sourcePeriode || (tgl.length >= 7 ? tgl.substring(0, 7) : ''));
+            if (per === (reqYear + '-' + mStr)) {
+              countM++;
+              if (reqBulan === 'ALL' || reqBulan === mStr) {
+                selectedRows.push({ periode: per, namaBulan: MONTH_NAMES[m - 1], item: it, row: itemTo66Row(it) });
+              }
+            }
+            if (it.kamarOperasi) kamarOptMap[it.kamarOperasi] = true;
+            if (it.dokterOperator || it.dpjp) dpjpOptMap[it.dokterOperator || it.dpjp] = true;
+          }
+          monthCounts.push({ bulan: mStr, namaBulan: MONTH_NAMES[m - 1], periode: reqYear + '-' + mStr, count: countM, hasSheet: true });
+        }
+
+        var fq = String(p.query || '').trim().toLowerCase();
+        var fs = String(p.status || 'ALL').trim().toLowerCase();
+        var fk = String(p.kamarOk || 'ALL').trim().toLowerCase();
+        var fd = String(p.dpjp || 'ALL').trim().toLowerCase();
+
+        var filtered = [];
+        var summary = {
+          total: 0, selesai: 0, berlangsung: 0, menunggu: 0, batal: 0,
+          bpjs: 0, umum: 0, penjaminLain: 0,
+          penjaminBreakdown: [], anestesiBreakdown: [], kamarBreakdown: [], topDoctors: [], topProcedures: []
+        };
+        var penMap = {}; var anesMap = {}; var kamMap = {}; var docMap = {}; var procMap = {};
+
+        for (var j = 0; j < selectedRows.length; j++) {
+          var ent = selectedRows[j];
+          var itm = ent.item;
+          var st = String(itm.statusOperasi || 'Menunggu');
+          if (fs !== 'all' && fs !== 'semua' && st.toLowerCase() !== fs) continue;
+          var km = String(itm.kamarOperasi || itm.ruangan || '');
+          if (fk !== 'all' && fk !== 'semua' && km.toLowerCase() !== fk) continue;
+          var dp = String(itm.dokterOperator || itm.dpjp || '');
+          if (fd !== 'all' && fd !== 'semua' && dp.toLowerCase() !== fd) continue;
+          if (fq) {
+            var hay = [itm.idRegister, itm.noRM, itm.namaPasien, itm.diagnosa, itm.jenisTindakan, dp, itm.noSEP].join(' ').toLowerCase();
+            if (hay.indexOf(fq) === -1) continue;
+          }
+          filtered.push(ent);
+          summary.total++;
+          var stL = st.toLowerCase();
+          if (stL === 'selesai') summary.selesai++;
+          else if (stL === 'berlangsung') summary.berlangsung++;
+          else if (stL === 'batal') summary.batal++;
+          else summary.menunggu++;
+
+          var pj = String(itm.penjamin || 'Tidak Diisi');
+          if (pj.toLowerCase().indexOf('bpjs') !== -1) summary.bpjs++;
+          else if (pj.toLowerCase().indexOf('umum') !== -1) summary.umum++;
+          else summary.penjaminLain++;
+          penMap[pj] = (penMap[pj] || 0) + 1;
+
+          var an = String(itm.jenisAnestesi || 'Belum Diisi');
+          anesMap[an] = (anesMap[an] || 0) + 1;
+          var kmL = km || 'Belum Diisi OK';
+          kamMap[kmL] = (kamMap[kmL] || 0) + 1;
+          var dpL = dp || 'Belum Diisi DPJP';
+          docMap[dpL] = (docMap[dpL] || 0) + 1;
+          var prL = String(itm.jenisTindakan || itm.diagnosa || 'Belum Diisi');
+          procMap[prL] = (procMap[prL] || 0) + 1;
+        }
+
+        function sortMap(m) {
+          return Object.keys(m).map(function (k) { return { nama: k, total: m[k] }; }).sort(function (a, b) { return b.total - a.total; }).slice(0, 8);
+        }
+        summary.penjaminBreakdown = sortMap(penMap);
+        summary.anestesiBreakdown = sortMap(anesMap);
+        summary.kamarBreakdown = sortMap(kamMap);
+        summary.topDoctors = sortMap(docMap);
+        summary.topProcedures = sortMap(procMap);
+
+        var lim = p.includeAllRows ? 5000 : (p.limit || 50);
+        var off = p.includeAllRows ? 0 : (p.offset || 0);
+        var slice = filtered.slice(off, off + lim);
+
+        return {
+          ok: true,
+          tahun: reqYear,
+          bulan: reqBulan,
+          namaBulan: reqBulan === 'ALL' ? 'Semua Bulan (Januari - Desember)' : (MONTH_NAMES[parseInt(reqBulan, 10) - 1] || reqBulan),
+          folderName: 'Register Operasi',
+          archiveMeta: { tahun: reqYear, namaFile: 'Mode Lokal (' + reqYear + ')', spreadsheetUrl: '' },
+          yearExists: true,
+          yearArchives: [{ tahun: reqYear, namaFile: 'Mode Lokal (' + reqYear + ')', spreadsheetUrl: '' }],
+          monthCounts: monthCounts,
+          headers: HEADERS_REGISTER.slice(),
+          items: slice.map(function (x) { x.item.namaBulan = x.namaBulan; return x.item; }),
+          rawRows: slice.map(function (x) { return x.row; }),
+          totalFiltered: filtered.length,
+          hasMore: (off + slice.length) < filtered.length,
+          summary: summary,
+          kamarOptions: Object.keys(kamarOptMap).sort(),
+          dpjpOptions: Object.keys(dpjpOptMap).sort()
+        };
+      }
+
+      function syncSourceHeaderUI() {
+        var sess = getStoredSession();
+        var userTxt = byId('userBadgeText');
+        if (userTxt) {
+          userTxt.textContent = sess && (sess.namaPersonel || sess.username)
+            ? (sess.namaPersonel || sess.username) + (sess.role ? (' (' + sess.role + ')') : '')
+            : 'Tamu / Lokal';
+        }
+        var pill = byId('btnSourceStatus');
+        var statusTxt = byId('sourceStatusText');
+        if (pill && statusTxt) {
+          if (hasLiveBackend()) {
+            pill.className = 'status-pill live';
+            statusTxt.textContent = state.isGas ? 'Apps Script Langsung' : 'Google Sheets Terhubung';
+          } else {
+            pill.className = 'status-pill local';
+            statusTxt.textContent = 'Mode Lokal (Atur /exec)';
+          }
+        }
+      }
+
+      function populateYearAndMonthSelectors() {
+        var selTahun = byId('selTahun');
+        var selBulan = byId('selBulan');
+        if (!selTahun || !selBulan) return;
+
+        var yearsSeen = {};
+        var yearList = [];
+        var curYear = String(new Date().getFullYear());
+        (state.yearArchives || []).forEach(function (arc) {
+          if (arc && arc.tahun && !yearsSeen[arc.tahun]) {
+            yearsSeen[arc.tahun] = true;
+            yearList.push(arc);
+          }
+        });
+        if (!yearsSeen[curYear]) {
+          yearsSeen[curYear] = true;
+          yearList.unshift({ tahun: curYear, namaFile: 'Register IBS ' + curYear });
+        }
+        if (!yearsSeen[state.tahun]) {
+          yearsSeen[state.tahun] = true;
+          yearList.push({ tahun: state.tahun, namaFile: 'Register IBS ' + state.tahun });
+        }
+        yearList.sort(function (a, b) { return a.tahun < b.tahun ? 1 : -1; });
+
+        var yHtml = '';
+        for (var i = 0; i < yearList.length; i++) {
+          var y = yearList[i];
+          var lbl = y.tahun + (y.namaFile ? (' — ' + y.namaFile) : '');
+          yHtml += '<option value="' + escHtml(y.tahun) + '"' + (y.tahun === state.tahun ? ' selected' : '') + '>' + escHtml(lbl) + '</option>';
+        }
+        selTahun.innerHTML = yHtml;
+
+        var bHtml = '<option value="ALL"' + (state.bulan === 'ALL' ? ' selected' : '') + '>Semua Bulan (Januari - Desember)</option>';
+        for (var m = 1; m <= 12; m++) {
+          var mStr = m < 10 ? '0' + m : String(m);
+          var mc = null;
+          for (var k = 0; k < state.monthCounts.length; k++) {
+            if (state.monthCounts[k].bulan === mStr) { mc = state.monthCounts[k]; break; }
+          }
+          var cntTxt = mc ? (' (' + mc.count + ' data)') : '';
+          bHtml += '<option value="' + mStr + '"' + (state.bulan === mStr ? ' selected' : '') + '>' + escHtml(MONTH_NAMES[m - 1] + cntTxt) + '</option>';
+        }
+        selBulan.innerHTML = bHtml;
+      }
+
+      function populateDynamicFilters(kamarOpts, dpjpOpts) {
+        var selKamar = byId('selKamar');
+        var selDpjp = byId('selDpjp');
+        if (selKamar) {
+          var kHtml = '<option value="ALL">Semua Kamar OK</option>';
+          (kamarOpts || []).forEach(function (k) {
+            kHtml += '<option value="' + escHtml(k) + '"' + (state.kamarOk.toLowerCase() === k.toLowerCase() ? ' selected' : '') + '>' + escHtml(k) + '</option>';
+          });
+          selKamar.innerHTML = kHtml;
+        }
+        if (selDpjp) {
+          var dHtml = '<option value="ALL">Semua DPJP</option>';
+          (dpjpOpts || []).forEach(function (d) {
+            dHtml += '<option value="' + escHtml(d) + '"' + (state.dpjp.toLowerCase() === d.toLowerCase() ? ' selected' : '') + '>' + escHtml(d) + '</option>';
+          });
+          selDpjp.innerHTML = dHtml;
+        }
+      }
+
+      function renderArchiveHeroAndPrintHeader() {
+        var meta = state.archiveMeta || {};
+        var fileName = meta.namaFile || ('Register IBS ' + state.tahun);
+        var periodeLabel = state.bulan === 'ALL'
+          ? ('Januari - Desember ' + state.tahun)
+          : ((MONTH_NAMES[parseInt(state.bulan, 10) - 1] || state.bulan) + ' ' + state.tahun);
+
+        byId('heroFolderName').textContent = 'Register Operasi';
+        byId('heroArchiveTitle').textContent = fileName;
+        byId('heroArchiveMeta').textContent = 'Menampilkan sheet: ' + periodeLabel + ' • Total terfilter: ' + state.totalFiltered + ' tindakan operasi.';
+        byId('tableScopeTitle').textContent = 'Database Sheet ' + periodeLabel;
+        byId('printMetaLine').textContent = 'Periode: ' + periodeLabel + ' • File Arsip: ' + fileName + ' (Folder: Register Operasi)';
+        byId('printSignDate').textContent = 'Dicetak pada: ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+        var openBtn = byId('btnOpenOriginalSheet');
+        if (openBtn) {
+          if (meta.spreadsheetUrl) {
+            openBtn.href = meta.spreadsheetUrl;
+            openBtn.style.display = 'inline-flex';
+          } else {
+            openBtn.style.display = 'none';
+          }
+        }
+
+        var nextYear = String(parseInt(state.tahun, 10) + 1);
+        var prepLabel = byId('btnPrepareNextYearLabel');
+        if (prepLabel) {
+          prepLabel.textContent = 'Siapkan Register IBS ' + nextYear;
+        }
+      }
+
+      function render12MonthStrip() {
+        var grid = byId('monthStripGrid');
+        if (!grid) return;
+        var counts = state.monthCounts || [];
+        var maxCount = 1;
+        for (var i = 0; i < counts.length; i++) {
+          if (counts[i].count > maxCount) maxCount = counts[i].count;
+        }
+
+        var html = '';
+        for (var m = 1; m <= 12; m++) {
+          var mStr = m < 10 ? '0' + m : String(m);
+          var cObj = null;
+          for (var j = 0; j < counts.length; j++) {
+            if (counts[j].bulan === mStr) { cObj = counts[j]; break; }
+          }
+          var cnt = cObj ? cObj.count : 0;
+          var hPct = cnt > 0 ? Math.max(18, Math.round((cnt / maxCount) * 100)) : 12;
+          var cls = 'month-chip-card' + (cnt > 0 ? ' has-data' : '') + (state.bulan === mStr ? ' active' : '');
+          html += '<button type="button" class="' + cls + '" data-month-pick="' + mStr + '" title="Buka sheet ' + escHtml(MONTH_NAMES[m - 1] + ' ' + state.tahun + ': ' + cnt + ' data') + '">';
+          html += '<div class="month-bar-track"><div class="month-bar-fill" style="height:' + hPct + '%;"></div></div>';
+          html += '<span class="month-short">' + MONTH_SHORT[m - 1] + '</span>';
+          html += '<span class="month-count">' + cnt + '</span>';
+          html += '</button>';
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderSummaryAndExec() {
+        var s = state.summary || { total: 0, selesai: 0, berlangsung: 0, menunggu: 0, batal: 0, bpjs: 0, umum: 0, penjaminLain: 0 };
+        byId('kpiTotal').textContent = String(s.total || 0);
+        byId('kpiSelesai').textContent = String(s.selesai || 0);
+        var pct = s.total > 0 ? Math.round(((s.selesai || 0) / s.total) * 100) : 0;
+        byId('kpiSelesaiPct').textContent = pct + '% selesai dari total entri';
+        byId('kpiProses').textContent = String((s.berlangsung || 0) + (s.menunggu || 0));
+        byId('kpiProsesSub').textContent = (s.berlangsung || 0) + ' berlangsung • ' + (s.menunggu || 0) + ' tunggu';
+        byId('kpiBpjs').textContent = String(s.bpjs || 0);
+        byId('kpiPenjaminSub').textContent = 'Umum: ' + (s.umum || 0) + ' • Lainnya: ' + (s.penjaminLain || 0) + ' • Batal: ' + (s.batal || 0);
+        byId('kpiPeriodSub').textContent = state.bulan === 'ALL'
+          ? ('12 Sheet Tahun ' + state.tahun)
+          : ('Sheet ' + (MONTH_NAMES[parseInt(state.bulan, 10) - 1] || state.bulan) + ' ' + state.tahun);
+
+        function renderExecList(elId, arr, emptyMsg) {
+          var box = byId(elId);
+          if (!box) return;
+          if (!arr || arr.length === 0) {
+            box.innerHTML = '<div class="exec-item"><span class="exec-name" style="color:#64748B;">' + escHtml(emptyMsg) + '</span></div>';
+            return;
+          }
+          var h = '';
+          for (var i = 0; i < Math.min(arr.length, 5); i++) {
+            h += '<div class="exec-item">';
+            h += '<span class="exec-name">' + escHtml(arr[i].nama) + '</span>';
+            h += '<span class="exec-badge">' + escHtml(arr[i].total) + '</span>';
+            h += '</div>';
+          }
+          box.innerHTML = h;
+        }
+
+        renderExecList('execRoomList', (s.kamarBreakdown || []).concat((s.anestesiBreakdown || []).slice(0, 2).map(function (a) {
+          return { nama: 'Anestesi: ' + a.nama, total: a.total };
+        })), 'Belum ada distribusi kamar OK');
+        renderExecList('execDoctorList', s.topDoctors, 'Belum ada data DPJP');
+        renderExecList('execProcList', s.topProcedures, 'Belum ada data tindakan');
+      }
+
+      function getStatusBadgeClass(st) {
+        var low = String(st || 'Menunggu').toLowerCase();
+        if (low === 'selesai') return 'st-selesai';
+        if (low === 'berlangsung') return 'st-berlangsung';
+        if (low === 'batal') return 'st-batal';
+        return 'st-menunggu';
+      }
+
+      function renderTable() {
+        var head = byId('reportTableHead');
+        var body = byId('reportTableBody');
+        var badge = byId('tableCountBadge');
+        var loadMoreBtn = byId('btnLoadMore');
+        if (!head || !body) return;
+
+        var isFull = state.preset === 'full';
+        var colIndices = [];
+        var colTitles = [];
+        if (isFull) {
+          for (var c = 0; c < state.headers.length; c++) {
+            colIndices.push(c);
+            colTitles.push(state.headers[c]);
+          }
+        } else {
+          colIndices = COMPACT_COL_INDICES;
+          colTitles = COMPACT_LABELS;
+        }
+
+        var thHtml = '<tr><th style="min-width:44px;">No</th>';
+        if (state.bulan === 'ALL') {
+          thHtml += '<th>Bulan</th>';
+        }
+        for (var h = 0; h < colTitles.length; h++) {
+          thHtml += '<th>' + escHtml(colTitles[h]) + '</th>';
+        }
+        thHtml += '</tr>';
+        head.innerHTML = thHtml;
+
+        if (!state.rawRows || state.rawRows.length === 0) {
+          var spanCols = colTitles.length + (state.bulan === 'ALL' ? 2 : 1);
+          body.innerHTML = '<tr><td colspan="' + spanCols + '" class="empty-state">Tidak ada data pada filter &amp; sheet bulan yang dipilih.</td></tr>';
+        } else {
+          var tbHtml = '';
+          for (var r = 0; r < state.rawRows.length; r++) {
+            var rowArr = state.rawRows[r];
+            var metaItem = state.items[r] || {};
+            tbHtml += '<tr data-row-idx="' + r + '">';
+            tbHtml += '<td class="cell-mono">' + (r + 1) + '</td>';
+            if (state.bulan === 'ALL') {
+              tbHtml += '<td><strong>' + escHtml(metaItem.namaBulan || '-') + '</strong></td>';
+            }
+            for (var ci = 0; ci < colIndices.length; ci++) {
+              var idx = colIndices[ci];
+              var val = (idx < rowArr.length && rowArr[idx]) ? rowArr[idx] : '-';
+              if (idx === 17) {
+                tbHtml += '<td><span class="status-badge ' + getStatusBadgeClass(val) + '">' + escHtml(val) + '</span></td>';
+              } else if (idx === 2 || idx === 24 || idx === 0) {
+                tbHtml += '<td class="cell-mono">' + escHtml(val) + '</td>';
+              } else {
+                tbHtml += '<td>' + escHtml(val) + '</td>';
+              }
+            }
+            tbHtml += '</tr>';
+          }
+          body.innerHTML = tbHtml;
+        }
+
+        if (badge) {
+          badge.textContent = 'Menampilkan ' + state.rawRows.length + ' dari ' + state.totalFiltered + ' data';
+        }
+        if (loadMoreBtn) {
+          loadMoreBtn.style.display = state.hasMore ? 'inline-flex' : 'none';
+          loadMoreBtn.disabled = state.loading;
+        }
+      }
+
+      function fetchReport(appendMode) {
+        if (state.loading) return;
+        state.loading = true;
+        var refreshBtn = byId('btnRefreshReport');
+        if (refreshBtn) refreshBtn.disabled = true;
+        if (!appendMode) state.offset = 0;
+
+        var sess = getStoredSession();
+        var reqParams = {
+          tahun: state.tahun,
+          bulan: state.bulan,
+          query: state.query,
+          status: state.status,
+          kamarOk: state.kamarOk,
+          dpjp: state.dpjp,
+          limit: state.limit,
+          offset: state.offset,
+          includeAllRows: false,
+          authToken: sess && sess.token ? sess.token : ''
+        };
+
+        function onDone(res) {
+          state.loading = false;
+          if (refreshBtn) refreshBtn.disabled = false;
+          if (!res || res.ok === false) {
+            showToast((res && res.error) ? res.error : 'Gagal memuat laporan.', 'err');
+            return;
+          }
+          state.tahun = res.tahun || state.tahun;
+          state.bulan = res.bulan || state.bulan;
+          state.archiveMeta = res.archiveMeta || null;
+          state.yearArchives = res.yearArchives || [];
+          state.monthCounts = res.monthCounts || [];
+          state.headers = res.headers || HEADERS_REGISTER.slice();
+          state.summary = res.summary || null;
+          state.totalFiltered = res.totalFiltered || 0;
+          state.hasMore = !!res.hasMore;
+
+          if (appendMode) {
+            state.items = state.items.concat(res.items || []);
+            state.rawRows = state.rawRows.concat(res.rawRows || []);
+          } else {
+            state.items = res.items || [];
+            state.rawRows = res.rawRows || [];
+          }
+
+          populateYearAndMonthSelectors();
+          populateDynamicFilters(res.kamarOptions || [], res.dpjpOptions || []);
+          renderArchiveHeroAndPrintHeader();
+          render12MonthStrip();
+          renderSummaryAndExec();
+          renderTable();
+        }
+
+        function onErr(err) {
+          state.loading = false;
+          if (refreshBtn) refreshBtn.disabled = false;
+          showToast((err && err.message) ? err.message : 'Gagal menghubungi server Google Sheets.', 'err');
+        }
+
+        if (!hasLiveBackend()) {
+          onDone(buildLocalReportResponse(reqParams));
+          return;
+        }
+        callBackend('getMonthlyDatabaseReport', [reqParams], onDone, onErr);
+      }
+
+      function fetchFullDatasetForExport(bulanOverride, callback) {
+        var sess = getStoredSession();
+        var reqParams = {
+          tahun: state.tahun,
+          bulan: bulanOverride || state.bulan,
+          query: bulanOverride === 'ALL' ? '' : state.query,
+          status: bulanOverride === 'ALL' ? 'ALL' : state.status,
+          kamarOk: bulanOverride === 'ALL' ? 'ALL' : state.kamarOk,
+          dpjp: bulanOverride === 'ALL' ? 'ALL' : state.dpjp,
+          limit: 5000,
+          offset: 0,
+          includeAllRows: true,
+          authToken: sess && sess.token ? sess.token : ''
+        };
+        if (!hasLiveBackend()) {
+          callback(null, buildLocalReportResponse(reqParams));
+          return;
+        }
+        callBackend('getMonthlyDatabaseReport', [reqParams], function (res) {
+          callback(null, res);
+        }, function (err) {
+          callback(err, null);
+        });
+      }
+
+      function buildWorksheetFromRows(headers, rowsMatrix) {
+        var aoa = [headers].concat(rowsMatrix);
+        var ws = XLSX.utils.aoa_to_sheet(aoa);
+        // Paksa seluruh sel menjadi teks agar No. RM (00.xx.xx), NIK, dan tanggal tetap utuh
+        var range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+        var colWidths = [];
+        for (var C = range.s.c; C <= range.e.c; C++) {
+          var maxLen = String(headers[C] || '').length;
+          for (var R = range.s.r; R <= range.e.r; R++) {
+            var addr = XLSX.utils.encode_cell({ c: C, r: R });
+            if (ws[addr]) {
+              ws[addr].t = 's';
+              ws[addr].v = String(ws[addr].v === undefined || ws[addr].v === null ? '' : ws[addr].v);
+              if (ws[addr].v.length > maxLen) maxLen = Math.min(42, ws[addr].v.length);
+            }
+          }
+          colWidths.push({ wch: Math.max(12, Math.min(40, maxLen + 3)) });
+        }
+        ws['!cols'] = colWidths;
+        return ws;
+      }
+
+      function getSelectedColumnSlices(headers, rawRows) {
+        if (state.preset === 'full') {
+          return { headers: headers.slice(), rows: rawRows.slice() };
+        }
+        var hOut = [];
+        for (var i = 0; i < COMPACT_LABELS.length; i++) hOut.push(COMPACT_LABELS[i]);
+        var rOut = [];
+        for (var r = 0; r < rawRows.length; r++) {
+          var line = [];
+          for (var c = 0; c < COMPACT_COL_INDICES.length; c++) {
+            var idx = COMPACT_COL_INDICES[c];
+            line.push(rawRows[r][idx] || '');
+          }
+          rOut.push(line);
+        }
+        return { headers: hOut, rows: rOut };
+      }
+
+      function handleDownloadSingleXlsx() {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library Excel belum siap. Gunakan Download CSV atau muat ulang saat online.', 'err');
+          return;
+        }
+        var btn = byId('btnDownloadXlsx');
+        if (btn) btn.disabled = true;
+        showToast('Menyiapkan file Excel (.xlsx)...', 'ok');
+
+        fetchFullDatasetForExport(state.bulan, function (err, res) {
+          if (btn) btn.disabled = false;
+          if (err || !res) {
+            showToast((err && err.message) ? err.message : 'Gagal mengambil data penuh untuk Excel.', 'err');
+            return;
+          }
+          var sliced = getSelectedColumnSlices(res.headers || HEADERS_REGISTER, res.rawRows || []);
+          var wb = XLSX.utils.book_new();
+          var sheetTitle = state.bulan === 'ALL'
+            ? ('Tahun ' + state.tahun)
+            : (MONTH_NAMES[parseInt(state.bulan, 10) - 1] || state.bulan);
+
+          var wsData = buildWorksheetFromRows(sliced.headers, sliced.rows);
+          XLSX.utils.book_append_sheet(wb, wsData, sheetTitle.substring(0, 31));
+
+          // Sheet 2: Ringkasan Eksekutif
+          var s = res.summary || {};
+          var sumAoa = [
+            ['LAPORAN RINGKASAN EKSEKUTIF IBS — REGISTEROK'],
+            ['Tahun Arsip', state.tahun],
+            ['Bulan / Sheet', sheetTitle],
+            ['Nama File Arsip', (res.archiveMeta && res.archiveMeta.namaFile) || ('Register IBS ' + state.tahun)],
+            ['Folder Google Drive', res.folderName || 'Register Operasi'],
+            ['Waktu Unduh', new Date().toLocaleString('id-ID')],
+            [],
+            ['METRIK UTAMA', 'JUMLAH'],
+            ['Total Operasi Terentri', String(s.total || 0)],
+            ['Selesai', String(s.selesai || 0)],
+            ['Berlangsung', String(s.berlangsung || 0)],
+            ['Menunggu', String(s.menunggu || 0)],
+            ['Batal', String(s.batal || 0)],
+            ['Penjamin BPJS / JKN', String(s.bpjs || 0)],
+            ['Penjamin Umum / Pribadi', String(s.umum || 0)],
+            ['Penjamin Lainnya', String(s.penjaminLain || 0)],
+            [],
+            ['DISTRIBUSI KAMAR OK', 'TOTAL TINDAKAN']
+          ];
+          (s.kamarBreakdown || []).forEach(function (k) { sumAoa.push([k.nama, String(k.total)]); });
+          sumAoa.push([]);
+          sumAoa.push(['TOP DPJP / DOKTER OPERATOR', 'TOTAL TINDAKAN']);
+          (s.topDoctors || []).forEach(function (d) { sumAoa.push([d.nama, String(d.total)]); });
+          sumAoa.push([]);
+          sumAoa.push(['TOP JENIS TINDAKAN', 'TOTAL TINDAKAN']);
+          (s.topProcedures || []).forEach(function (p) { sumAoa.push([p.nama, String(p.total)]); });
+
+          var wsSum = XLSX.utils.aoa_to_sheet(sumAoa);
+          wsSum['!cols'] = [{ wch: 36 }, { wch: 24 }];
+          XLSX.utils.book_append_sheet(wb, wsSum, 'Ringkasan Bulanan');
+
+          var fName = 'Laporan_Register_IBS_' + state.tahun + '_' + sheetTitle.replace(/\s+/g, '_') + '.xlsx';
+          XLSX.writeFile(wb, fName);
+          showToast('Berhasil mengunduh ' + fName + ' (' + sliced.rows.length + ' baris).', 'ok');
+        });
+      }
+
+      function handleDownloadFullYear12Sheets() {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library Excel belum siap. Gunakan Download CSV atau muat ulang.', 'err');
+          return;
+        }
+        var btn = byId('btnDownloadYearXlsx');
+        if (btn) btn.disabled = true;
+        showToast('Mengambil data 12 bulan (Januari - Desember ' + state.tahun + ')...', 'ok');
+
+        fetchFullDatasetForExport('ALL', function (err, res) {
+          if (btn) btn.disabled = false;
+          if (err || !res) {
+            showToast((err && err.message) ? err.message : 'Gagal mengambil database 1 tahun penuh.', 'err');
+            return;
+          }
+          var wb = XLSX.utils.book_new();
+          var headers = res.headers || HEADERS_REGISTER;
+          var allItems = res.items || [];
+          var allRaw = res.rawRows || [];
+
+          // Tab 1: Rekap Tahunan Jan - Des
+          var recAoa = [
+            ['REKAPITULASI TAHUNAN REGISTER IBS ' + state.tahun],
+            ['Folder Drive', res.folderName || 'Register Operasi'],
+            ['Total Data 1 Tahun', String(allRaw.length)],
+            [],
+            ['No', 'Bulan', 'Periode', 'Jumlah Entri']
+          ];
+          (res.monthCounts || []).forEach(function (mc, idx) {
+            recAoa.push([String(idx + 1), mc.namaBulan, mc.periode, String(mc.count || 0)]);
+          });
+          var wsRecap = XLSX.utils.aoa_to_sheet(recAoa);
+          wsRecap['!cols'] = [{ wch: 8 }, { wch: 20 }, { wch: 14 }, { wch: 16 }];
+          XLSX.utils.book_append_sheet(wb, wsRecap, 'Rekap Tahunan');
+
+          // Tab 2..13: Januari s/d Desember
+          for (var m = 1; m <= 12; m++) {
+            var mName = MONTH_NAMES[m - 1];
+            var mStr = m < 10 ? '0' + m : String(m);
+            var targetPer = state.tahun + '-' + mStr;
+            var mRows = [];
+            for (var r = 0; r < allRaw.length; r++) {
+              var it = allItems[r] || {};
+              if (it.namaBulan === mName || it.sourcePeriode === targetPer) {
+                mRows.push(allRaw[r]);
+              }
+            }
+            var sliced = getSelectedColumnSlices(headers, mRows);
+            var wsMonth = buildWorksheetFromRows(sliced.headers, sliced.rows);
+            XLSX.utils.book_append_sheet(wb, wsMonth, mName);
+          }
+
+          var fName = 'Register_IBS_' + state.tahun + '_Lengkap_12_Bulan.xlsx';
+          XLSX.writeFile(wb, fName);
+          showToast('Berhasil mengunduh ' + fName + ' (13 tab termasuk Januari-Desember).', 'ok');
+        });
+      }
+
+      function csvEscape(v) {
+        var s = String(v === undefined || v === null ? '' : v);
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function handleDownloadCsv() {
+        var btn = byId('btnDownloadCsv');
+        if (btn) btn.disabled = true;
+        showToast('Menyiapkan file CSV...', 'ok');
+
+        fetchFullDatasetForExport(state.bulan, function (err, res) {
+          if (btn) btn.disabled = false;
+          if (err || !res) {
+            showToast((err && err.message) ? err.message : 'Gagal mengambil data CSV.', 'err');
+            return;
+          }
+          var sliced = getSelectedColumnSlices(res.headers || HEADERS_REGISTER, res.rawRows || []);
+          var lines = [sliced.headers.map(csvEscape).join(',')];
+          for (var i = 0; i < sliced.rows.length; i++) {
+            lines.push(sliced.rows[i].map(csvEscape).join(','));
+          }
+          var csvStr = '\uFEFF' + lines.join('\r\n');
+          var blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var sheetTitle = state.bulan === 'ALL'
+            ? ('Tahun_' + state.tahun)
+            : (MONTH_NAMES[parseInt(state.bulan, 10) - 1] || state.bulan);
+          a.href = url;
+          a.download = 'Laporan_Register_IBS_' + state.tahun + '_' + sheetTitle + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('File CSV berhasil diunduh (' + sliced.rows.length + ' baris).', 'ok');
+        });
+      }
+
+      function handlePrepareNextYear() {
+        var nextYear = String(parseInt(state.tahun, 10) + 1);
+        if (!hasLiveBackend()) {
+          showToast('Hubungkan URL /exec Google Apps Script terlebih dahulu untuk membuat file Drive "' + 'Register IBS ' + nextYear + '".', 'err');
+          byId('gasModal').classList.add('open');
+          return;
+        }
+        var btn = byId('btnPrepareNextYear');
+        if (btn) btn.disabled = true;
+        var sess = getStoredSession();
+        showToast('Membuat file Google Sheets Register IBS ' + nextYear + ' + 12 sheet di folder Register Operasi...', 'ok');
+
+        callBackend('prepareYearSpreadsheet', [{
+          tahun: nextYear,
+          authToken: sess && sess.token ? sess.token : ''
+        }], function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || res.ok === false) {
+            showToast((res && res.error) ? res.error : 'Gagal menyiapkan file tahun baru.', 'err');
+            return;
+          }
+          state.tahun = nextYear;
+          state.bulan = '01';
+          showToast('Berhasil menyiapkan "' + res.fileName + '" di folder "' + res.folderName + '" (12 sheet Januari-Desember).', 'ok');
+          fetchReport(false);
+        }, function (err) {
+          if (btn) btn.disabled = false;
+          showToast((err && err.message) ? err.message : 'Gagal membuat file tahun baru.', 'err');
+        });
+      }
+
+      function openDetailModal(rowIndex) {
+        var rowArr = state.rawRows[rowIndex];
+        var itemMeta = state.items[rowIndex] || {};
+        if (!rowArr) return;
+        byId('detailModalTitle').textContent = (itemMeta.namaPasien || 'Detail Pasien') + ' — ' + (itemMeta.noRM || '-');
+        var html = '<div class="detail-grid">';
+        for (var i = 0; i < state.headers.length; i++) {
+          var key = state.headers[i] || ('Kolom ' + (i + 1));
+          var val = (i < rowArr.length && rowArr[i]) ? rowArr[i] : '-';
+          html += '<div class="detail-item"><div class="detail-key">' + escHtml(key) + '</div><div class="detail-val">' + escHtml(val) + '</div></div>';
+        }
+        html += '</div>';
+        byId('detailModalBody').innerHTML = html;
+        byId('detailModal').classList.add('open');
+      }
+
+      function bindEvents() {
+        byId('btnBackHome').addEventListener('click', function () {
+          if (state.isGas) {
+            var ref = document.referrer || '';
+            if (ref && ref.indexOf('/exec') !== -1) {
+              window.location.href = ref.split('?')[0];
+            } else {
+              window.history.back();
+            }
+            return;
+          }
+          window.location.href = 'index.html';
+        });
+
+        byId('btnRefreshReport').addEventListener('click', function () {
+          fetchReport(false);
+        });
+
+        byId('selTahun').addEventListener('change', function (e) {
+          state.tahun = e.target.value;
+          fetchReport(false);
+        });
+
+        byId('selBulan').addEventListener('change', function (e) {
+          state.bulan = e.target.value;
+          fetchReport(false);
+        });
+
+        byId('btnSelectAllMonths').addEventListener('click', function () {
+          state.bulan = 'ALL';
+          fetchReport(false);
+        });
+
+        byId('monthStripGrid').addEventListener('click', function (e) {
+          var card = e.target.closest('[data-month-pick]');
+          if (!card) return;
+          state.bulan = card.getAttribute('data-month-pick');
+          fetchReport(false);
+        });
+
+        byId('inpSearch').addEventListener('input', function (e) {
+          state.query = e.target.value;
+          clearTimeout(state.searchTimer);
+          state.searchTimer = setTimeout(function () {
+            fetchReport(false);
+          }, 320);
+        });
+
+        byId('selKamar').addEventListener('change', function (e) {
+          state.kamarOk = e.target.value;
+          fetchReport(false);
+        });
+
+        byId('selStatus').addEventListener('change', function (e) {
+          state.status = e.target.value;
+          fetchReport(false);
+        });
+
+        byId('selDpjp').addEventListener('change', function (e) {
+          state.dpjp = e.target.value;
+          fetchReport(false);
+        });
+
+        byId('btnPresetRingkas').addEventListener('click', function () {
+          state.preset = 'compact';
+          byId('btnPresetRingkas').classList.add('active');
+          byId('btnPresetLengkap').classList.remove('active');
+          renderTable();
+        });
+
+        byId('btnPresetLengkap').addEventListener('click', function () {
+          state.preset = 'full';
+          byId('btnPresetLengkap').classList.add('active');
+          byId('btnPresetRingkas').classList.remove('active');
+          renderTable();
+        });
+
+        byId('btnLoadMore').addEventListener('click', function () {
+          state.offset += state.limit;
+          fetchReport(true);
+        });
+
+        byId('reportTableBody').addEventListener('click', function (e) {
+          var tr = e.target.closest('tr[data-row-idx]');
+          if (!tr) return;
+          var idx = parseInt(tr.getAttribute('data-row-idx'), 10);
+          if (!isNaN(idx)) openDetailModal(idx);
+        });
+
+        byId('btnCloseDetailModal').addEventListener('click', function () {
+          byId('detailModal').classList.remove('open');
+        });
+        byId('detailModal').addEventListener('click', function (e) {
+          if (e.target === byId('detailModal')) byId('detailModal').classList.remove('open');
+        });
+
+        byId('btnSourceStatus').addEventListener('click', function () {
+          if (state.isGas) {
+            showToast('Aplikasi berjalan langsung di server Google Apps Script.', 'ok');
+            return;
+          }
+          byId('inpGasUrl').value = getGasApiUrl();
+          byId('gasModal').classList.add('open');
+        });
+
+        byId('btnCloseGasModal').addEventListener('click', function () {
+          byId('gasModal').classList.remove('open');
+        });
+
+        byId('btnTestGasPing').addEventListener('click', function () {
+          var url = String(byId('inpGasUrl').value || '').trim();
+          if (!url) { showToast('Masukkan URL /exec terlebih dahulu.', 'err'); return; }
+          var sep = url.indexOf('?') === -1 ? '?' : '&';
+          fetch(url + sep + 'ping=1').then(function (r) { return r.json(); }).then(function (d) {
+            if (d && d.ok) {
+              showToast('Terhubung! Versi API: ' + (d.apiVersion || '-'), 'ok');
+            } else {
+              showToast('Respons tidak valid.', 'err');
+            }
+          }).catch(function () {
+            showToast('Gagal menghubungi URL tersebut.', 'err');
+          });
+        });
+
+        byId('btnSaveGasUrl').addEventListener('click', function () {
+          var url = String(byId('inpGasUrl').value || '').trim();
+          try {
+            if (url) localStorage.setItem(GAS_URL_STORAGE_KEY, url);
+            else localStorage.removeItem(GAS_URL_STORAGE_KEY);
+          } catch (e) {}
+          byId('gasModal').classList.remove('open');
+          syncSourceHeaderUI();
+          fetchReport(false);
+        });
+
+        byId('btnDownloadXlsx').addEventListener('click', handleDownloadSingleXlsx);
+        byId('btnDownloadYearXlsx').addEventListener('click', handleDownloadFullYear12Sheets);
+        byId('btnDownloadCsv').addEventListener('click', handleDownloadCsv);
+        byId('btnPrintPdf').addEventListener('click', function () { window.print(); });
+        byId('btnPrepareNextYear').addEventListener('click', handlePrepareNextYear);
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          syncSourceHeaderUI();
+          bindEvents();
+          fetchReport(false);
+          window.__LAPORAN_BOOT_OK__ = true;
+        } catch (err) {
+          var ban = byId('lapBootError');
+          var txt = byId('lapBootErrText');
+          if (txt) txt.textContent = (err && err.message) ? err.message : String(err);
+          if (ban) ban.style.display = 'block';
+        }
+      });
+    })();
+  </script>
+  <script>
+    setTimeout(function () {
+      if (!window.__LAPORAN_BOOT_OK__) {
+        var ban = document.getElementById('lapBootError');
+        if (ban) ban.style.display = 'block';
+      }
+    }, 2800);
+  </script>
+  <script src="pwa.js" defer></script>
+</body>
+</html>
