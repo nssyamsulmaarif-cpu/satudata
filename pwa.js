@@ -3,7 +3,7 @@
 
   // Opsional: isi URL Web App Google Apps Script (/exec) Anda di sini agar seluruh perangkat PWA
   // langsung terhubung ke Google Sheets secara otomatis tanpa perlu mengetik manual di Pengaturan.
-  var DEFAULT_HOSTED_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxjngx78T_0xaProrEUTSRw9IQGqA94rp25L3kpNL5Xf73vIQzUHvlgBCQxKK1BCqzmgQ/exec';
+  var DEFAULT_HOSTED_GAS_API_URL = 'https://script.google.com/macros/s/AKfycby5E31BvnJO4HTVRgL9TPdHEk1S8EKkF5-LRoaT9dfwwbhhzi-EBVQ48el9JB3SO1ncXg/exec';
   var GAS_KEY = 'registerok_gas_api_url';
   var DISMISS_KEY = 'registerok_pwa_install_dismissed';
 
