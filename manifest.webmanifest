@@ -49,6 +49,12 @@
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {
+      "name": "Laporan Database Bulanan",
+      "short_name": "Laporan",
+      "url": "./laporan.html",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "Pengaturan & Barcode",
       "short_name": "Pengaturan",
       "url": "./pengaturan.html",
