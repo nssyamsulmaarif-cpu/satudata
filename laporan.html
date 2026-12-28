@@ -895,9 +895,193 @@
         border: 1px solid #94A3B8;
       }
     }
+
+    /* Gerbang Login Terpadu 1 Kesatuan RegisterOK */
+    body:not(.auth-unlocked) .top-header,
+    body:not(.auth-unlocked) .page-shell {
+      display: none !important;
+    }
+
+    .lap-auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: linear-gradient(135deg, #06283D 0%, #0A4D68 48%, #0F766E 100%);
+      overflow-y: auto;
+    }
+
+    .lap-auth-overlay.open {
+      display: flex;
+    }
+
+    .lap-auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 26px 24px 24px;
+      box-shadow: 0 24px 60px rgba(6, 40, 61, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lap-auth-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lap-auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      color: #0F766E;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .lap-auth-title {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .lap-auth-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .lap-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .lap-auth-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      height: 36px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lap-auth-tab.active {
+      background: linear-gradient(135deg, #06283D 0%, #0D9488 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+
+    .lap-auth-err {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .lap-auth-err.show {
+      display: block;
+    }
+
+    .lap-auth-submit {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06283D 0%, #0A4D68 50%, #0D9488 100%);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lap-auth-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(13, 148, 136, 0.28);
+    }
+
+    .lap-auth-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
+  <div id="lapAuthOverlay" class="lap-auth-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="lapAuthTitle">
+    <div class="lap-auth-card">
+      <div class="lap-auth-head">
+        <span class="lap-auth-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Akses Terkunci &bull; RegisterOK
+        </span>
+        <button type="button" class="btn btn-sm" id="btnAuthBackHome">Halaman Utama</button>
+      </div>
+      <div>
+        <h2 id="lapAuthTitle" class="lap-auth-title">Login Diperlukan</h2>
+        <p class="lap-auth-sub">Halaman Laporan Database Bulanan hanya dapat diakses oleh pengguna yang sudah login di RegisterOK.</p>
+      </div>
+
+      <div class="lap-auth-tabs" role="tablist">
+        <button type="button" class="lap-auth-tab active" id="lapTabCreds">Username &amp; Password</button>
+        <button type="button" class="lap-auth-tab" id="lapTabBarcode">Kode Barcode</button>
+      </div>
+
+      <div id="lapAuthErr" class="lap-auth-err"></div>
+
+      <form id="lapLoginForm" onsubmit="event.preventDefault();" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field-group">
+          <label class="field-label" for="lapLoginUser">Username</label>
+          <input type="text" id="lapLoginUser" class="control-input" autocomplete="username" placeholder="Masukkan username akun..." required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lapLoginPass">Password</label>
+          <input type="password" id="lapLoginPass" class="control-input" autocomplete="current-password" placeholder="Masukkan password..." required>
+        </div>
+        <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#475569; cursor:pointer;">
+          <input type="checkbox" id="lapRememberMe" checked>
+          Ingat sesi login di perangkat ini
+        </label>
+        <button type="submit" class="lap-auth-submit" id="btnLapLoginSubmit">Masuk ke Laporan</button>
+      </form>
+
+      <form id="lapBarcodeForm" onsubmit="event.preventDefault();" style="display:none; flex-direction:column; gap:10px;">
+        <div class="field-group">
+          <label class="field-label" for="lapBarcodeInput">Kode Barcode Personel</label>
+          <input type="text" id="lapBarcodeInput" class="control-input" placeholder="Scan atau ketik kode (mis. OKP-001)..." required>
+        </div>
+        <button type="submit" class="lap-auth-submit" id="btnLapBarcodeSubmit">Masuk dengan Barcode</button>
+      </form>
+    </div>
+  </div>
   <div id="lapBootError" class="boot-fallback-banner">
     <strong>Halaman Laporan belum termuat penuh.</strong>
     <span id="lapBootErrText">Terjadi kendala saat inisialisasi skrip atau cache lama tertahan.</span>
@@ -934,6 +1118,14 @@
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
           </svg>
           Refresh
+        </button>
+        <button type="button" class="btn btn-sm" id="btnLogoutReport" title="Keluar dari sesi login" style="background:#FEE2E2; border-color:#FECACA; color:#991B1B;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Keluar
         </button>
       </div>
     </div>
@@ -1283,12 +1475,98 @@
       }
 
       function getStoredSession() {
-        try {
-          var raw = localStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-          return null;
+        var nowMs = Date.now();
+        var stores = [localStorage, sessionStorage];
+        for (var i = 0; i < stores.length; i++) {
+          try {
+            var raw = stores[i].getItem(ADMIN_SESSION_STORAGE_KEY);
+            if (!raw) continue;
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.token && Number(parsed.expiresAt || 0) > nowMs) {
+              return parsed;
+            }
+          } catch (e) {}
         }
+        return null;
+      }
+
+      function saveSession(sess, rememberMe) {
+        var payload = JSON.stringify(sess);
+        try { localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try {
+          if (rememberMe !== false) localStorage.setItem(ADMIN_SESSION_STORAGE_KEY, payload);
+          else sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, payload);
+        } catch (e) {}
+      }
+
+      function clearSession() {
+        try { localStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY); } catch (e) {}
+      }
+
+      function showAuthError(msg) {
+        var box = byId('lapAuthErr');
+        if (!box) return;
+        if (msg) {
+          box.textContent = msg;
+          box.classList.add('show');
+        } else {
+          box.textContent = '';
+          box.classList.remove('show');
+        }
+      }
+
+      function lockToLogin(msg) {
+        document.body.classList.remove('auth-unlocked');
+        state.items = [];
+        state.rawRows = [];
+        state.summary = null;
+        var ov = byId('lapAuthOverlay');
+        if (ov) ov.classList.add('open');
+        showAuthError(msg || '');
+      }
+
+      function unlockReportApp(sess) {
+        document.body.classList.add('auth-unlocked');
+        var ov = byId('lapAuthOverlay');
+        if (ov) ov.classList.remove('open');
+        showAuthError('');
+        syncSourceHeaderUI();
+      }
+
+      function loadLocalFallbackUsers() {
+        var defaults = {
+          'admin': { username: 'admin', pass: 'admin123', role: 'Admin', namaPersonel: 'Admin Utama', kodeBarcode: '' },
+          'admin_bedah': { username: 'admin_bedah', pass: 'bedah123', role: 'Admin Bedah', namaPersonel: 'Admin Bedah', kodeBarcode: '' },
+          'admin_anestesi': { username: 'admin_anestesi', pass: 'anestesi123', role: 'Admin Anestesi', namaPersonel: 'Admin Anestesi', kodeBarcode: '' },
+          'katim': { username: 'katim', pass: 'katim123', role: 'Perawat Katim', namaPersonel: 'Perawat Katim', kodeBarcode: 'OKK-001' }
+        };
+        try {
+          var raw = localStorage.getItem('registerok_local_users_v1');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              Object.keys(parsed).forEach(function (k) {
+                defaults[k] = parsed[k];
+              });
+            }
+          }
+        } catch (e) {}
+        return defaults;
+      }
+
+      function navigateHomePage() {
+        if (state.isGas) {
+          var ref = document.referrer || '';
+          if (ref && ref.indexOf('/exec') !== -1) {
+            window.location.href = ref.split('?')[0];
+          } else {
+            window.history.back();
+          }
+          return;
+        }
+        window.location.href = 'index.html';
       }
 
       function hasLiveBackend() {
@@ -1744,6 +2022,12 @@
         if (!appendMode) state.offset = 0;
 
         var sess = getStoredSession();
+        if (!sess || !sess.token) {
+          state.loading = false;
+          if (refreshBtn) refreshBtn.disabled = false;
+          lockToLogin('Sesi login tidak ditemukan atau telah berakhir. Silakan login kembali.');
+          return;
+        }
         var reqParams = {
           tahun: state.tahun,
           bulan: state.bulan,
@@ -1793,7 +2077,13 @@
         function onErr(err) {
           state.loading = false;
           if (refreshBtn) refreshBtn.disabled = false;
-          showToast((err && err.message) ? err.message : 'Gagal menghubungi server Google Sheets.', 'err');
+          var msg = (err && err.message) ? err.message : 'Gagal menghubungi server Google Sheets.';
+          if (msg.indexOf('Akses ditolak') !== -1 || msg.indexOf('Sesi login') !== -1) {
+            clearSession();
+            lockToLogin(msg);
+            return;
+          }
+          showToast(msg, 'err');
         }
 
         if (!hasLiveBackend()) {
@@ -1805,6 +2095,12 @@
 
       function fetchFullDatasetForExport(bulanOverride, callback) {
         var sess = getStoredSession();
+        if (!sess || !sess.token) {
+          state.loading = false;
+          if (refreshBtn) refreshBtn.disabled = false;
+          lockToLogin('Sesi login tidak ditemukan atau telah berakhir. Silakan login kembali.');
+          return;
+        }
         var reqParams = {
           tahun: state.tahun,
           bulan: bulanOverride || state.bulan,
@@ -2079,18 +2375,161 @@
       }
 
       function bindEvents() {
-        byId('btnBackHome').addEventListener('click', function () {
-          if (state.isGas) {
-            var ref = document.referrer || '';
-            if (ref && ref.indexOf('/exec') !== -1) {
-              window.location.href = ref.split('?')[0];
-            } else {
-              window.history.back();
+        byId('btnBackHome').addEventListener('click', navigateHomePage);
+        if (byId('btnAuthBackHome')) {
+          byId('btnAuthBackHome').addEventListener('click', navigateHomePage);
+        }
+
+        if (byId('lapTabCreds') && byId('lapTabBarcode')) {
+          byId('lapTabCreds').addEventListener('click', function () {
+            byId('lapTabCreds').classList.add('active');
+            byId('lapTabBarcode').classList.remove('active');
+            byId('lapLoginForm').style.display = 'flex';
+            byId('lapBarcodeForm').style.display = 'none';
+            showAuthError('');
+          });
+          byId('lapTabBarcode').addEventListener('click', function () {
+            byId('lapTabBarcode').classList.add('active');
+            byId('lapTabCreds').classList.remove('active');
+            byId('lapBarcodeForm').style.display = 'flex';
+            byId('lapLoginForm').style.display = 'none';
+            showAuthError('');
+            if (byId('lapBarcodeInput')) byId('lapBarcodeInput').focus();
+          });
+        }
+
+        if (byId('lapLoginForm')) {
+          byId('lapLoginForm').addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var uname = String(byId('lapLoginUser').value || '').trim();
+            var pass = String(byId('lapLoginPass').value || '');
+            var rem = !!(byId('lapRememberMe') && byId('lapRememberMe').checked);
+            if (!uname || !pass) return;
+            var btn = byId('btnLapLoginSubmit');
+            if (btn) { btn.disabled = true; btn.textContent = 'Memeriksa...'; }
+            showAuthError('');
+
+            if (!hasLiveBackend()) {
+              if (btn) { btn.disabled = false; btn.textContent = 'Masuk ke Laporan'; }
+              var users = loadLocalFallbackUsers();
+              var rec = users[uname.toLowerCase()];
+              if (!rec || rec.pass !== pass) {
+                showAuthError('Username atau password salah.');
+                return;
+              }
+              var ttl = rem ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000);
+              var sess = {
+                token: 'LOCAL-' + Date.now(),
+                username: rec.username,
+                role: rec.role || 'Petugas',
+                namaPersonel: rec.namaPersonel || rec.username,
+                expiresAt: Date.now() + ttl,
+                rememberMe: rem
+              };
+              saveSession(sess, rem);
+              unlockReportApp(sess);
+              fetchReport(false);
+              return;
             }
-            return;
-          }
-          window.location.href = 'index.html';
-        });
+
+            callBackend('loginAdmin', [uname, pass, rem], function (res) {
+              if (btn) { btn.disabled = false; btn.textContent = 'Masuk ke Laporan'; }
+              if (res && res.ok && res.token) {
+                var sess = {
+                  token: res.token,
+                  username: res.username,
+                  role: res.role || ((String(res.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas'),
+                  namaPersonel: res.namaPersonel || '',
+                  expiresAt: res.expiresAt,
+                  rememberMe: rem
+                };
+                saveSession(sess, rem);
+                unlockReportApp(sess);
+                fetchReport(false);
+              } else {
+                showAuthError((res && res.error) ? res.error : 'Login gagal.');
+              }
+            }, function (err) {
+              if (btn) { btn.disabled = false; btn.textContent = 'Masuk ke Laporan'; }
+              showAuthError((err && err.message) ? err.message : 'Username atau password salah.');
+            });
+          });
+        }
+
+        if (byId('lapBarcodeForm')) {
+          byId('lapBarcodeForm').addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var code = String(byId('lapBarcodeInput').value || '').trim();
+            if (!code) return;
+            var btn = byId('btnLapBarcodeSubmit');
+            if (btn) { btn.disabled = true; btn.textContent = 'Memeriksa Barcode...'; }
+            showAuthError('');
+
+            if (!hasLiveBackend()) {
+              if (btn) { btn.disabled = false; btn.textContent = 'Masuk dengan Barcode'; }
+              var users = loadLocalFallbackUsers();
+              var matched = null;
+              Object.keys(users).forEach(function (k) {
+                var u = users[k];
+                if (u.kodeBarcode && String(u.kodeBarcode).toLowerCase() === code.toLowerCase()) {
+                  matched = u;
+                }
+              });
+              if (!matched) {
+                showAuthError('Kode barcode tidak ditemukan pada pratinjau lokal.');
+                return;
+              }
+              var sess = {
+                token: 'LOCAL-' + Date.now(),
+                username: matched.username,
+                role: matched.role || 'Perawat OK',
+                namaPersonel: matched.namaPersonel || matched.username,
+                expiresAt: Date.now() + (7 * 24 * 3600 * 1000),
+                rememberMe: true
+              };
+              saveSession(sess, true);
+              unlockReportApp(sess);
+              fetchReport(false);
+              return;
+            }
+
+            callBackend('loginWithBarcode', [code, true], function (res) {
+              if (btn) { btn.disabled = false; btn.textContent = 'Masuk dengan Barcode'; }
+              if (res && res.ok && res.token) {
+                var sess = {
+                  token: res.token,
+                  username: res.username,
+                  role: res.role || 'Perawat OK',
+                  namaPersonel: res.namaPersonel || '',
+                  expiresAt: res.expiresAt,
+                  rememberMe: true
+                };
+                saveSession(sess, true);
+                unlockReportApp(sess);
+                fetchReport(false);
+              } else {
+                showAuthError((res && res.error) ? res.error : 'Kode barcode tidak valid.');
+              }
+            }, function (err) {
+              if (btn) { btn.disabled = false; btn.textContent = 'Masuk dengan Barcode'; }
+              showAuthError((err && err.message) ? err.message : 'Kode barcode tidak dikenal.');
+            });
+          });
+        }
+
+        if (byId('btnLogoutReport')) {
+          byId('btnLogoutReport').addEventListener('click', function () {
+            var sess = getStoredSession();
+            var tok = sess && sess.token;
+            clearSession();
+            if (byId('lapLoginPass')) byId('lapLoginPass').value = '';
+            lockToLogin('');
+            if (hasLiveBackend() && tok) {
+              callBackend('logoutAdmin', [tok], function () {}, function () {});
+            }
+            showToast('Anda telah keluar dari sesi RegisterOK.', 'ok');
+          });
+        }
 
         byId('btnRefreshReport').addEventListener('click', function () {
           fetchReport(false);
@@ -2224,8 +2663,36 @@
         try {
           syncSourceHeaderUI();
           bindEvents();
-          fetchReport(false);
           window.__LAPORAN_BOOT_OK__ = true;
+
+          var existing = getStoredSession();
+          if (!existing || !existing.token) {
+            lockToLogin('');
+            return;
+          }
+
+          if (!hasLiveBackend()) {
+            unlockReportApp(existing);
+            fetchReport(false);
+            return;
+          }
+
+          callBackend('verifyAdminSession', [existing.token], function (res) {
+            if (res && res.valid) {
+              existing.username = res.username || existing.username;
+              existing.role = res.role || existing.role || ((String(existing.username || '').toLowerCase() === 'admin') ? 'Admin' : 'Petugas');
+              existing.namaPersonel = res.namaPersonel || existing.namaPersonel || '';
+              existing.expiresAt = res.expiresAt || existing.expiresAt;
+              saveSession(existing, existing.rememberMe !== false);
+              unlockReportApp(existing);
+              fetchReport(false);
+            } else {
+              clearSession();
+              lockToLogin('Sesi login telah berakhir. Silakan login kembali.');
+            }
+          }, function (err) {
+            lockToLogin((err && err.message) ? err.message : 'Gagal memverifikasi sesi login. Silakan masuk ulang.');
+          });
         } catch (err) {
           var ban = byId('lapBootError');
           var txt = byId('lapBootErrText');
