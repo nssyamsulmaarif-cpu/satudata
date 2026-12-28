@@ -1474,16 +1474,39 @@
 
     .bottom-nav-inner {
       width: 100%;
-      max-width: 660px;
+      max-width: 760px;
       height: var(--nav-height);
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 2px;
       padding: 4px 6px;
     }
 
     body.can-katim-sim .bottom-nav-inner {
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
+    }
+
+    @media (max-width: 520px) {
+      .bottom-nav-inner,
+      body.can-katim-sim .bottom-nav-inner {
+        display: flex;
+        justify-content: flex-start;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .bottom-nav-inner::-webkit-scrollbar {
+        display: none;
+      }
+
+      .bottom-nav-inner .nav-item {
+        flex: 0 0 auto;
+        min-width: 62px;
+        padding: 4px 6px;
+      }
     }
 
     #btnBottomKatimSim {
@@ -8156,6 +8179,16 @@
               <line x1="16" y1="17" x2="8" y2="17"></line>
             </svg></span>
           <span>Logbook</span>
+        </button>
+        <button type="button" class="nav-item" data-action="open-laporan" id="btnBottomLaporan">
+          <span class="nav-icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <path d="M12 18v-6"></path>
+              <path d="M9 15l3 3 3-3"></path>
+            </svg></span>
+          <span>Laporan</span>
         </button>
       </div>
     </nav>
