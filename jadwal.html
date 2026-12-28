@@ -2022,6 +2022,24 @@
     </div>
   </div>
 
+  <!-- Modal Hubungkan Google Sheets (/exec) Cepat untuk Jadwal OK -->
+  <div class="modal-backdrop" id="jdGasConnectModal" style="z-index:220; display:none;">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 class="modal-title" style="margin:0; font-size:16px;">Hubungkan Google Sheets (/exec)</h2>
+        <button type="button" class="tb-btn" id="btnCloseJdGasModal">Tutup</button>
+      </div>
+      <p style="margin:0 0 10px; font-size:12px; color:#475569; line-height:1.45;">
+        Tempel URL Web App Google Apps Script berakhiran <code>/exec</code> agar <strong>Jadwal OK</strong> otomatis tersimpan ke tab <code>JadwalPetugas</code> Google Sheets.
+      </p>
+      <input type="url" id="inpJdGasUrl" class="tb-control" style="width:100%; height:38px; margin-bottom:10px;" placeholder="https://script.google.com/macros/s/.../exec">
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="tb-btn" id="btnClearJdGasUrl">Putuskan</button>
+        <button type="button" class="tb-btn primary" id="btnSaveJdGasUrl">Uji &amp; Hubungkan</button>
+      </div>
+    </div>
+  </div>
+
   <div id="jdProtectedApp" style="display:none;">
     <header class="toolbar-wrap">
       <div class="toolbar-inner">
@@ -2029,7 +2047,7 @@
           <button type="button" class="tb-btn" id="btnBackRegister">&larr; Kembali ke Register</button>
           <button type="button" class="tb-btn" id="btnOpenLogbook">Logbook</button>
           <input type="month" id="jdPeriodeInput" class="tb-control" aria-label="Pilih Bulan Jadwal">
-          <span class="env-badge" id="jdEnvBadge">Pratinjau Lokal</span>
+          <button type="button" class="env-badge" id="jdEnvBadge" style="cursor:pointer; border:1px solid #FDE68A;" title="Klik untuk atur koneksi Google Sheets (/exec)">Pratinjau Lokal</button>
           <span class="env-badge" id="jdAutoSaveBadge"
             style="display:none; background:#DCFCE7; color:#166534; border-color:#86EFAC;"></span>
         </div>
@@ -2394,6 +2412,10 @@
 
       function getGasApiUrl() {
         try {
+          var gp = new URLSearchParams(window.location.search || '').get('gas');
+          if (gp && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(gp.trim())) {
+            localStorage.setItem(GAS_URL_STORAGE_KEY, gp.trim());
+          }
           return String(localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
         } catch (e) {
           return '';
@@ -2856,7 +2878,7 @@
             badge.textContent = 'Terhubung Google Sheets';
             badge.className = 'env-badge live';
           } else {
-            badge.textContent = 'Pratinjau Lokal';
+            badge.textContent = 'Mode Lokal (Hubungkan /exec)';
             badge.className = 'env-badge';
           }
         }
@@ -4400,6 +4422,50 @@
           byId('jdLoginPass').value = '';
           if (hasLiveBackend() && tok) callBackend('logoutAdmin', [tok], function () { }, function () { });
         });
+        if (byId('jdEnvBadge')) {
+          byId('jdEnvBadge').addEventListener('click', function () {
+            if (state.isGas) return;
+            var modal = byId('jdGasConnectModal');
+            if (byId('inpJdGasUrl')) byId('inpJdGasUrl').value = getGasApiUrl();
+            if (modal) modal.style.display = 'flex';
+          });
+        }
+        if (byId('btnCloseJdGasModal')) {
+          byId('btnCloseJdGasModal').addEventListener('click', function () {
+            if (byId('jdGasConnectModal')) byId('jdGasConnectModal').style.display = 'none';
+          });
+        }
+        if (byId('btnClearJdGasUrl')) {
+          byId('btnClearJdGasUrl').addEventListener('click', function () {
+            try { localStorage.removeItem(GAS_URL_STORAGE_KEY); } catch (e) {}
+            if (byId('jdGasConnectModal')) byId('jdGasConnectModal').style.display = 'none';
+            renderScheduleMatrix();
+            showToast('Koneksi /exec dihapus (Mode Lokal aktif).', 'warn');
+          });
+        }
+        if (byId('btnSaveJdGasUrl')) {
+          byId('btnSaveJdGasUrl').addEventListener('click', function () {
+            var rawUrl = String(byId('inpJdGasUrl') ? byId('inpJdGasUrl').value : '').trim();
+            if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(rawUrl)) {
+              showToast('Masukkan URL Google Apps Script yang valid (https://script.google.com/macros/s/.../exec).', 'error');
+              return;
+            }
+            var btnSave = byId('btnSaveJdGasUrl');
+            if (btnSave) { btnSave.disabled = true; btnSave.textContent = 'Menguji...'; }
+            var sep = rawUrl.indexOf('?') === -1 ? '?' : '&';
+            fetch(rawUrl + sep + 'ping=1').then(function (r) { return r.json(); }).then(function (d) {
+              if (btnSave) { btnSave.disabled = false; btnSave.textContent = 'Uji & Hubungkan'; }
+              if (!d || !d.ok) throw new Error('Respon server tidak valid.');
+              try { localStorage.setItem(GAS_URL_STORAGE_KEY, rawUrl); } catch (e) {}
+              if (byId('jdGasConnectModal')) byId('jdGasConnectModal').style.display = 'none';
+              showToast('Terhubung ke Google Sheets! Memuat Jadwal OK...', 'success');
+              fetchJadwalPeriode(state.periode || getCurrentPeriode());
+            }).catch(function (err) {
+              if (btnSave) { btnSave.disabled = false; btnSave.textContent = 'Uji & Hubungkan'; }
+              showToast('Gagal terhubung ke /exec: ' + (err && err.message ? err.message : 'Error'), 'error');
+            });
+          });
+        }
         initJadwalAuthOnBoot();
       });
     })();
